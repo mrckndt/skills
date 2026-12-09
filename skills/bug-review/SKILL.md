@@ -2,6 +2,7 @@
 name: bug-review
 description: "Review code changes for bugs with the OpenAI Codex /review rubric, run in a fresh-context subagent. Targets: uncommitted changes, a base branch, a commit, a range, or custom instructions; an optional spec or plan gives the author's intent. Report only. Use when the user asks for a bug review, a Codex-style review, or a correctness check of a diff."
 argument-hint: "[--uncommitted | --base <branch> | --commit <sha> [--title <title>] | --range <A..B> | <instructions>] [--spec <path>]"
+disable-model-invocation: true
 ---
 
 # Bug Review
