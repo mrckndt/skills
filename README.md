@@ -9,11 +9,11 @@ Install per project. Don't mix with the full [mattpocock/skills](https://github.
 **Claude Code** (plugin; skills appear as `skills:<name>`, updates with the repo):
 
 ```bash
-claude plugin marketplace add mrckndt/skills --scope project
+claude plugin marketplace add mrckndt/skills
 claude plugin install skills@mrckndt --scope project
 ```
 
-Without `--scope project` both default to user scope.
+The marketplace is registered once per user; `--scope project` limits the plugin install to this project (without it, user scope).
 
 **Cursor / cursor-agent** (plugin): in the editor, open **Customize**, choose **From GitHub Repository**, enter `https://github.com/mrckndt/skills`, then **Install** the `skills` plugin with project scope. cursor-agent loads installed plugins; it has no install command of its own. Untested: the repo is its own plugin (`"source": "./"` in `.cursor-plugin/marketplace.json`), which Cursor's docs don't show. If the import fails, use the copy route below.
 
@@ -38,12 +38,12 @@ Create the target folder first (`mkdir -p`).
 
 Skill names below are written bare. Call them as `/skills:<name>` in Claude Code and `@<name>` in opencode.
 
-- **Small change:** plan mode (or `grilling` if the idea is vague) -> `implement` -> optional `bug-review`.
-- **Long-lived work:** `grill-with-docs` -> `/opsx:propose` (OpenSpec) -> `implement openspec/changes/<id>/` -> optional `bug-review` -> `/opsx:archive`.
-- **Plan review and final human review:** `intent-review plan` before coding, `intent-review review` after; run by hand.
+- **Small change:** plan mode (or `grill-with-docs` if the idea is vague) -> `implement`.
+- **Long-lived work:** `grill-with-docs` -> `/openspec-propose` (OpenSpec) -> `implement openspec/changes/<id>/` -> `/openspec-archive-change`.
+- **Reviews (run by hand):** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
 
 Notes:
 
-- Ask the plan or `/opsx:propose` for a "Test seams" section; `tdd` uses it instead of asking you.
+- Ask the plan or `/openspec-propose` for a "Test seams" section; `tdd` uses it instead of asking you.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
 - OpenSpec is optional: `implement`, `tdd` and `code-review` work the same from a plan file or a plan in the conversation.
