@@ -81,7 +81,7 @@ Do not paste the diff into the prompt; the reviewer runs git itself.
 
 The hint `{{hint}}` is `current changes`, `changes against '<branch>'`, `commit <first 7 chars of sha>: <title>` (or `commit <first 7 chars of sha>` without a title), or the custom text.
 
-Print `>> Code review started: {{hint}} <<`.
+Print ``` `>> Code review started: {{hint}} <<` ``` as an inline code span (backticks included), so markdown does not turn the leading `>>` into a nested blockquote.
 
 Start one subagent with a fresh context. Its prompt, in this order, as separate paragraphs:
 
@@ -100,13 +100,13 @@ The reviewer answers in the rubric's JSON. A valid result is a JSON object with 
 2. Failing that, the text from the first `{` to the last `}` as a valid result.
 3. Failing that, treat the whole message as `overall_explanation` with no findings.
 
-Print `<< Code review finished >>`, then the review text, inside one fenced `text` block:
+Print ``` `<< Code review finished >>` ``` as an inline code span, then the review text, inside one fenced `text` block:
 
 - `overall_explanation`, trimmed, if not empty.
 - If there are findings: (after a blank line, if an explanation was printed) the header `Full review comments:` (more than one finding) or `Review comment:` (one), then for each finding a blank line, the line `- <title> — <absolute_file_path>:<start>-<end>`, and each line of `body` indented two spaces.
 - If both are empty: `Reviewer failed to output a response.`
 
-If the subagent failed or was interrupted, print `<< Code review finished >>`, then `Review was interrupted. Please re-run /bug-review and wait for it to complete.`
+If the subagent failed or was interrupted, print ``` `<< Code review finished >>` ``` as an inline code span, then `Review was interrupted. Please re-run /bug-review and wait for it to complete.`
 
 `overall_correctness` and the confidence scores are not printed (Codex does not show them either). Do not fix anything; the user picks which findings to resolve.
 
