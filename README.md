@@ -47,7 +47,7 @@ Without `--scope project` both default to user scope.
 { "$schema": "https://opencode.ai/config.json", "skills": ["~/src/skills/skills"] }
 ```
 
-Call a skill with `@<name>`. For `/token-saver`, also copy `.opencode/commands/token-saver.md` into the project's `.opencode/commands/`.
+Call a skill with `@<name>` followed by its arguments, e.g. `@token-saver off`. This also loads manual-only skills (`disable-model-invocation: true` only hides a skill from the model's list).
 
 **Copy route** (any host): `mkdir -p <project>/.agents/skills && cp -R skills/* <project>/.agents/skills/`. opencode and Cursor read `.agents/skills/`; Claude Code reads `.claude/skills/`.
 
@@ -70,9 +70,6 @@ skills/
     ├── SOURCE.md     # Ported skills: origin, commit, changes
     ├── LICENSE       # Ported skills: upstream license
     └── references/   # Optional: documentation
-.opencode/
-└── commands/
-    └── <skill-name>.md
 ```
 
 Each skill is a directory whose name matches the `name` field in its `SKILL.md` frontmatter. See the specification for required fields (`name`, `description`) and optional ones (`license`, `compatibility`, `metadata`, `allowed-tools`); skills may also include host-specific frontmatter fields (`argument-hint`, `disable-model-invocation`).
