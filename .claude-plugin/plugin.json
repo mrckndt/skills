@@ -1,0 +1,11 @@
+{
+  "name": "skills",
+  "version": "0.1.0",
+  "description": "Small, portable engineering skill set: grilling, domain modeling, codebase design, TDD, implement, code review (Pocock), bug review (Codex rubric), intent review, token saver.",
+  "author": {
+    "name": "Marco"
+  },
+  "repository": "https://github.com/mrckndt/skills",
+  "license": "MIT AND Apache-2.0",
+  "keywords": ["skills", "tdd", "code-review", "openspec"]
+}

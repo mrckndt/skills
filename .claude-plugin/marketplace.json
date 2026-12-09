@@ -1,0 +1,15 @@
+{
+  "name": "mrckndt",
+  "owner": {
+    "name": "Marco"
+  },
+  "description": "Marco's skills as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "skills",
+      "source": "./",
+      "description": "Small, portable engineering skill set: grilling, domain modeling, codebase design, TDD, implement, code review, bug review, intent review, token saver.",
+      "category": "engineering"
+    }
+  ]
+}

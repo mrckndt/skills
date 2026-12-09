@@ -34,3 +34,6 @@ nvim.log
 # Local IDE and research copies (papers are linked, not redistributed)
 .cursor/
 skills/*/research/
+
+# Upstream clones and working notes for porting
+research/
