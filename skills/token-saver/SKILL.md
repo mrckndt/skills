@@ -1,6 +1,7 @@
 ---
 name: token-saver
 description: Toggle session-scoped telegraphic compression on direct chat replies via single-option commands (status, on, off). Manual invocation only.
+argument-hint: "[status | on | off]"
 disable-model-invocation: true
 metadata:
   paper_abs: "https://arxiv.org/abs/2606.24083"
