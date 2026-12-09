@@ -47,4 +47,4 @@ Notes:
 - `grill-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `grill-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
 - Ask the plan or `/openspec-propose` for a "Test seams" section; `tdd` uses it instead of asking you.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
-- OpenSpec is optional: `implement`, `tdd` and `code-review` work the same from a plan file or a plan in the conversation.
+- OpenSpec is optional: `grill-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.
