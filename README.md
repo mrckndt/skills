@@ -2,20 +2,6 @@
 
 A small, portable set of Agent Skills, following the [Agent Skills specification](https://agentskills.io/specification). Ported skills keep a `SOURCE.md` (origin, commit, changes) and their upstream `LICENSE` in their folder.
 
-## Workflows
-
-Skill names below are written bare. Call them as `/skills:<name>` in Claude Code and `@<name>` in opencode.
-
-- **Small change:** plan mode (or `grilling` if the idea is vague) -> `implement` -> optional `bug-review`.
-- **Long-lived work:** `grill-with-docs` -> `/opsx:propose` (OpenSpec) -> `implement openspec/changes/<id>/` -> optional `bug-review` -> `/opsx:archive`.
-- **Plan review and final human review:** `intent-review plan` before coding, `intent-review review` after; run by hand.
-
-Notes:
-
-- Ask the plan or `/opsx:propose` for a "Test seams" section; `tdd` uses it instead of asking you.
-- `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
-- OpenSpec is optional: `implement`, `tdd` and `code-review` work the same from a plan file or a plan in the conversation.
-
 ## Install
 
 Install per project. Don't mix with the full [mattpocock/skills](https://github.com/mattpocock/skills) suite unless the host namespaces plugin skills (`implement`, `tdd` and `code-review` clash).
@@ -47,3 +33,17 @@ cp -R skills/* <project>/.claude/skills/   # Claude Code (opencode reads this to
 ```
 
 Create the target folder first (`mkdir -p`).
+
+## Workflows
+
+Skill names below are written bare. Call them as `/skills:<name>` in Claude Code and `@<name>` in opencode.
+
+- **Small change:** plan mode (or `grilling` if the idea is vague) -> `implement` -> optional `bug-review`.
+- **Long-lived work:** `grill-with-docs` -> `/opsx:propose` (OpenSpec) -> `implement openspec/changes/<id>/` -> optional `bug-review` -> `/opsx:archive`.
+- **Plan review and final human review:** `intent-review plan` before coding, `intent-review review` after; run by hand.
+
+Notes:
+
+- Ask the plan or `/opsx:propose` for a "Test seams" section; `tdd` uses it instead of asking you.
+- `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
+- OpenSpec is optional: `implement`, `tdd` and `code-review` work the same from a plan file or a plan in the conversation.
