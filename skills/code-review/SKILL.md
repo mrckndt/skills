@@ -24,9 +24,8 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 If the user or a calling skill passed a spec (a path, a plan, an OpenSpec change folder, or the text itself), use it. Otherwise look for the originating spec, in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched with `gh` or `glab` when available; otherwise skip this source.
-2. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature, or an OpenSpec change folder `openspec/changes/<id>/` (`proposal.md`, `design.md`, `specs/`, `tasks.md`) matching it.
-3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature, or an OpenSpec change folder `openspec/changes/<id>/` (`proposal.md`, `design.md`, `specs/`, `tasks.md`) matching it.
+2. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 

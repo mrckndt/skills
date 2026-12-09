@@ -10,8 +10,10 @@
 
 `SKILL.md`:
 
-- Ticket references: fetched with `gh` or `glab` when available (upstream: "from the issue tracker", configured by
-  `setup-matt-pocock-skills`, which is not ported); ask if it can't be fetched.
+- Removed the ticket-reference paragraph ("If the user passes a ticket reference, fetch it (and its spec, if any) from
+  the issue tracker ..."). Upstream's issue tracker is the `docs/agents/issue-tracker.md` written by
+  `setup-matt-pocock-skills` (GitHub, GitLab, local `.scratch/` markdown, or a freeform workflow), which is not ported.
+  Tickets can still be passed as text or a file path, like a spec.
 - New paragraph: OpenSpec change folders (`openspec instructions apply --change <id> --json` when the CLI exists,
   else read the change files; stop if it reports blocked or all done; tick task checkboxes as each task is done;
   `/openspec-archive-change` warns about open boxes and asks before archiving).

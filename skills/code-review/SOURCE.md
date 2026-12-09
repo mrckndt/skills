@@ -12,9 +12,11 @@
 
 - Removed the line "The issue tracker should have been provided to you. If not, tell the user to run
   `/setup-matt-pocock-skills`." (setup skill not ported).
-- Spec source 1: issue references fetched with `gh` or `glab` when available, otherwise skipped (upstream: "via the
-  workflow in the tracker doc").
+- Removed spec source 1 ("Issue references in the commit messages ..., fetched via the workflow in the tracker doc").
+  Upstream's tracker doc is the `docs/agents/issue-tracker.md` written by `setup-matt-pocock-skills` (GitHub, GitLab,
+  local `.scratch/` markdown, or a freeform workflow), which is not ported.
 - Spec sources: a spec passed by the user or a calling skill (path, plan, OpenSpec change folder, or text) now comes
   first, before the numbered search; the former item 2 ("A path the user passed as an argument") was folded into it,
-  so later items are renumbered. Reason: `implement` passes the spec or plan and must not be overridden by issue refs.
+  so later items are renumbered (with source 1 also removed, upstream items 3 and 4 are now 1 and 2). Reason:
+  `implement` passes the spec or plan, and a spec found by searching must not override it.
 - Spec file search: also looks for a matching OpenSpec change folder `openspec/changes/<id>/`.
