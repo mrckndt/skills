@@ -14,7 +14,7 @@
   `setup-matt-pocock-skills`, which is not ported); ask if it can't be fetched.
 - New paragraph: OpenSpec change folders (`openspec instructions apply --change <id> --json` when the CLI exists,
   else read the change files; stop if it reports blocked or all done; tick task checkboxes as each task is done;
-  `/opsx:archive` warns about open boxes and asks before archiving).
+  `/openspec-archive-change` warns about open boxes and asks before archiving).
 - New line: note the current commit before starting (after committing an uncommitted OpenSpec change folder, when
   working from one).
 - "at pre-agreed seams" became "at the seams the spec or plan names, or else the seams you state (see `tdd`)",
