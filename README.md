@@ -15,36 +15,52 @@ claude plugin install skills@mrckndt --scope project
 
 The marketplace is registered once per user; `--scope project` limits the plugin install to this project (without it, user scope).
 
-**Cursor / cursor-agent** (plugin): in the editor, open **Customize**, choose **From GitHub Repository**, enter `https://github.com/mrckndt/skills`, then **Install** the `skills` plugin with project scope. cursor-agent loads installed plugins; it has no install command of its own. Untested: the repo is its own plugin (`"source": "./"` in `.cursor-plugin/marketplace.json`), which Cursor's docs don't show. If the import fails, use the copy route below.
+**opencode and Cursor** (skill folders, no settings file): copy the skills into the project's `.agents/skills`, which both read. Tell the agent:
 
-**opencode** (no plugin format for skills): clone this repo once (the example uses `~/src/skills`) and list its `skills/` folder in the project's `opencode.json`; `git pull` updates it:
-
-```json
-{ "$schema": "https://opencode.ai/config.json", "skills": ["~/src/skills/skills"] }
+```text
+Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md
 ```
 
-Call a skill with `@<name>` followed by its arguments, e.g. `@token-saver off`. This also loads manual-only skills (`disable-model-invocation: true` only hides a skill from the model's list).
-
-**Copy route** (any host, no updates): copy `skills/*` into the project's skill folder.
+Or run it yourself (project scope; `INSTALL.md` has the global `~/.agents/skills` variant):
 
 ```bash
-cp -R skills/* <project>/.agents/skills/   # opencode, Cursor
-cp -R skills/* <project>/.claude/skills/   # Claude Code (opencode reads this too)
+mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .agents/skills skills-main/skills
 ```
 
-Create the target folder first (`mkdir -p`).
+Update by running the same command again. A skill deleted upstream stays behind; remove it by hand.
+
+**opencode, pointer route** (updates with `git pull`): clone under the opencode config folder (not into `plugins/` or `skills/`, which opencode treats specially) and point `opencode.json` at it:
+
+```bash
+git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-repo
+```
+
+```json
+{ "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-repo/skills"] }
+```
+
+Use the project's `opencode.json` for project scope or `~/.config/opencode/opencode.json` for global. Call a skill with `@<name>` followed by its arguments, e.g. `@token-saver off`. This also loads manual-only skills (`disable-model-invocation: true` only hides a skill from the model's list).
+
+**Cursor plugin** (untested past the team admin gate on third-party plugin imports; the install step is interactive):
+
+```bash
+cursor-agent plugin marketplace add https://github.com/mrckndt/skills
+```
+
+Then run `/plugin` inside `cursor-agent`. Update with `cursor-agent plugin marketplace update https://github.com/mrckndt/skills`.
 
 ## Workflows
 
 Skill names below are written bare. Call them as `/skills:<name>` in Claude Code and `@<name>` in opencode.
 
-- **Small change:** plan mode (or `grill-with-docs` if the idea is vague) -> `implement`.
-- **Long-lived work:** `grill-with-docs` and/or `/openspec-explore` -> `/openspec-propose` (OpenSpec) -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
+- **Small change:** plan mode (or `brainstorming-with-docs` if the idea is vague) -> `implement`.
+- **Long-lived work:** `brainstorming-with-docs` and/or `/openspec-explore` -> `/openspec-propose` (OpenSpec) -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
 - **Reviews (run by hand):** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
 
 Notes:
 
-- `grill-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `grill-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
+- `brainstorming-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `brainstorming-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
 - Ask the plan or `/openspec-propose` for a "Test seams" section; `tdd` uses it instead of asking you.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
-- OpenSpec is optional: `grill-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.
+- OpenSpec is optional: `brainstorming-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.
+- `brainstorming` and `brainstorming-with-docs` are alias skills for the ported `grilling` and `grill-with-docs`, which keep their upstream names.
