@@ -4,58 +4,39 @@ A small, portable set of Agent Skills, following the [Agent Skills specification
 
 ## Install
 
-Don't mix with the full [mattpocock/skills](https://github.com/mattpocock/skills) suite: `implement` will collide.
-
 ### Claude Code
 
-Plugin; skills appear as `skills:<name>` and update with the repo:
+Plugin; skills appear as `skills:<name>` and update with the repo. In a session:
 
-```bash
-claude plugin marketplace add mrckndt/skills
-claude plugin install skills@mrckndt --scope project
+```text
+/plugin marketplace add mrckndt/skills
+/plugin install skills@mrckndt-skills
 ```
 
-The marketplace is registered once per user; `--scope project` limits the plugin install to this project (without it, user scope).
+Claude asks for the scope (user, project or local); project is recommended. The CLI equivalents set it directly: `claude plugin marketplace add mrckndt/skills` and `claude plugin install skills@mrckndt-skills --scope project`. The marketplace is registered once per user; with project or local scope the plugin is installed once per clone, and copying `enabledPlugins` into another repo does not install it.
 
 ### OpenCode and Cursor
 
-Skill folders, no settings file: copy the skills into the project's `.agents/skills`, which both read. Tell the agent:
+Skill folders, no settings file: copy the skills into the project's `.agents/skills`, which both read (OpenCode can instead point `opencode.json` at a clone; `INSTALL.md` asks). Tell the agent:
 
 ```text
 Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md
 ```
 
-Or run it yourself (project scope; `INSTALL.md` has the global `~/.agents/skills` variant):
+Update by asking the agent to follow it again. A skill deleted upstream stays behind; remove it by hand.
 
-```bash
-mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .agents/skills skills-main/skills
-```
-
-Update by running the same command again. A skill deleted upstream stays behind; remove it by hand.
-
-### OpenCode pointer route
-
-Updates with `git pull`. Clone under the OpenCode config folder (not into `plugins/` or `skills/`, which OpenCode treats specially) and point `opencode.json` at it:
-
-```bash
-git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-repo
-```
-
-```json
-{ "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-repo/skills"] }
-```
-
-Use the project's `opencode.json` for project scope or `~/.config/opencode/opencode.json` for global. Call a skill with `@<name>` followed by its arguments, e.g. `@token-saver off`. This also loads manual-only skills (`disable-model-invocation: true` only hides a skill from the model's list).
+Skills in `.agents/skills` have no namespace: don't mix with the full [mattpocock/skills](https://github.com/mattpocock/skills) suite there, same-named skills overwrite each other.
 
 ### Cursor plugin
 
-Untested past the team admin gate on third-party plugin imports; the install step is interactive:
+In a `cursor-agent` session:
 
-```bash
-cursor-agent plugin marketplace add https://github.com/mrckndt/skills
+```text
+/plugin marketplace add https://github.com/mrckndt/skills
+/plugin
 ```
 
-Then run `/plugin` inside `cursor-agent`. Update with `cursor-agent plugin marketplace update https://github.com/mrckndt/skills`.
+Install `skills` from the `/plugin` menu. The CLI equivalent of the first step is `cursor-agent plugin marketplace add https://github.com/mrckndt/skills`; update with `cursor-agent plugin marketplace update https://github.com/mrckndt/skills`.
 
 ## Workflows
 
@@ -65,7 +46,7 @@ Then run `/plugin` inside `cursor-agent`. Update with `cursor-agent plugin marke
 
 Notes:
 
-- Call skills as `/skills:<name>` in Claude Code and `@<name>` in OpenCode.
+- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list but can still be called this way.
 - `brainstorming-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `brainstorming-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
 - OpenSpec is optional: `brainstorming-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.

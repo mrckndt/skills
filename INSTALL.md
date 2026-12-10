@@ -28,16 +28,16 @@ Update: run the same command again; it overwrites the files. A skill deleted ups
 Clone once under the OpenCode config folder. Do not name the folder `plugins` or `skills`: OpenCode loads every folder in `plugins/` as a plugin and scans `skills/` itself.
 
 ```bash
-git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-repo
+git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-user/mrckndt-skills
 ```
 
 Add the skills folder to `opencode.json` (project file for project scope, `~/.config/opencode/opencode.json` for global). Keep existing keys:
 
 ```json
-{ "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-repo/skills"] }
+{ "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-user/mrckndt-skills/skills"] }
 ```
 
-Update: `git -C ~/.config/opencode/skills-repo pull`.
+Update: `git -C ~/.config/opencode/skills-user/mrckndt-skills pull`.
 
 ## Check
 
