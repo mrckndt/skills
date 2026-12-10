@@ -4,4 +4,4 @@ description: Alias for grill-with-docs. Brainstorm a plan or design with a relen
 disable-model-invocation: true
 ---
 
-Call the Skill tool for "grill-with-docs".
+Call the Skill tool twice, for "grilling" and "domain-modeling".

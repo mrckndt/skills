@@ -5,3 +5,4 @@
 - Path: `skills/engineering/grill-with-docs`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
 - Changes: none. Files copied verbatim; `agents/openai.yaml` (Codex UI metadata) not copied.
+- Mirrored by `brainstorming-with-docs`, which copies this body (the model can't call a `disable-model-invocation` skill). When the body changes, update that copy too.
