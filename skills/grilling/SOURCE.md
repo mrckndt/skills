@@ -4,4 +4,8 @@
 - Commit: `1fffdf0c54d934d4cde43044cdf7477ec5284dfd`
 - Path: `skills/productivity/grilling`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
-- Changes: none. Files copied verbatim; `agents/openai.yaml` (Codex UI metadata) not copied.
+- Files copied verbatim except `SKILL.md`; `agents/openai.yaml` (Codex UI metadata) not copied.
+- Changes to `SKILL.md` (round format only):
+  - Question line `❓ **Q1** - **<title>**: <body>` is now `**N. <title>**`, followed by a blank line and the body.
+  - Recommendation arrow `➡️` is now `->`.
+  - Multiple choices are listed as `a)`, `b)`, `c)` at the same depth, with the recommended choice first, marked `(Recommended)`.

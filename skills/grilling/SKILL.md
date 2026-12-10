@@ -10,16 +10,23 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 Format a round like so:
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+**1. <question title>**
 
-➡️ <your recommended answer>
+<question body, might be multiple paragraphs>
+
+a) <recommended choice> (Recommended)
+b) <choice>
 
 ---
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+**2. <question title>**
 
-➡️ <your recommended answer>
+<question body, might be multiple paragraphs>
+
+-> <your recommended answer>
 ```
+
+Use the lettered form only when a question has multiple choices, and write every choice to the same depth. Numbers for questions and letters for choices let the user answer a round compactly ("1b, 2 yes").
 
 Word each question so "yes" accepts your recommended answer.
 
