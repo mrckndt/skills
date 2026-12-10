@@ -37,3 +37,9 @@ skills/*/research/
 
 # Upstream clones and working notes for porting
 research/
+
+# Local agent config, notes and planning (not shipped)
+.claude/
+AGENTS.md
+GLOSSARY.md
+openspec/
