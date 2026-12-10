@@ -1,12 +1,14 @@
 # skills
 
-A small, portable set of Agent Skills, following the [Agent Skills specification](https://agentskills.io/specification). Ported skills keep a `SOURCE.md` (origin, commit, changes) and their upstream `LICENSE` in their folder.
+A small, portable set of Agent Skills, following the [Agent Skills specification](https://agentskills.io/specification).
 
 ## Install
 
-Install per project. Don't mix with the full [mattpocock/skills](https://github.com/mattpocock/skills) suite unless the host namespaces plugin skills (`implement`, `tdd` and `code-review` clash).
+Don't mix with the full [mattpocock/skills](https://github.com/mattpocock/skills) suite: `implement` will collide.
 
-**Claude Code** (plugin; skills appear as `skills:<name>`, updates with the repo):
+### Claude Code
+
+Plugin; skills appear as `skills:<name>` and update with the repo:
 
 ```bash
 claude plugin marketplace add mrckndt/skills
@@ -15,7 +17,9 @@ claude plugin install skills@mrckndt --scope project
 
 The marketplace is registered once per user; `--scope project` limits the plugin install to this project (without it, user scope).
 
-**opencode and Cursor** (skill folders, no settings file): copy the skills into the project's `.agents/skills`, which both read. Tell the agent:
+### OpenCode and Cursor
+
+Skill folders, no settings file: copy the skills into the project's `.agents/skills`, which both read. Tell the agent:
 
 ```text
 Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md
@@ -29,7 +33,9 @@ mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/
 
 Update by running the same command again. A skill deleted upstream stays behind; remove it by hand.
 
-**opencode, pointer route** (updates with `git pull`): clone under the opencode config folder (not into `plugins/` or `skills/`, which opencode treats specially) and point `opencode.json` at it:
+### OpenCode pointer route
+
+Updates with `git pull`. Clone under the OpenCode config folder (not into `plugins/` or `skills/`, which OpenCode treats specially) and point `opencode.json` at it:
 
 ```bash
 git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-repo
@@ -41,7 +47,9 @@ git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/ski
 
 Use the project's `opencode.json` for project scope or `~/.config/opencode/opencode.json` for global. Call a skill with `@<name>` followed by its arguments, e.g. `@token-saver off`. This also loads manual-only skills (`disable-model-invocation: true` only hides a skill from the model's list).
 
-**Cursor plugin** (untested past the team admin gate on third-party plugin imports; the install step is interactive):
+### Cursor plugin
+
+Untested past the team admin gate on third-party plugin imports; the install step is interactive:
 
 ```bash
 cursor-agent plugin marketplace add https://github.com/mrckndt/skills
@@ -51,16 +59,18 @@ Then run `/plugin` inside `cursor-agent`. Update with `cursor-agent plugin marke
 
 ## Workflows
 
-Skill names below are written bare. Call them as `/skills:<name>` in Claude Code and `@<name>` in opencode.
-
 - **Small change:** plan mode (or `brainstorming-with-docs` if the idea is vague) -> `implement`.
-- **Long-lived work:** `brainstorming-with-docs` and/or `/openspec-explore` -> `/openspec-propose` (OpenSpec) -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
-- **Reviews (run by hand):** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
+- **Long-lived work:** `brainstorming-with-docs` and/or `/openspec-explore` -> `/openspec-propose` -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
+- **Reviews:** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
 
 Notes:
 
+- Call skills as `/skills:<name>` in Claude Code and `@<name>` in OpenCode.
 - `brainstorming-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `brainstorming-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
-- Ask the plan or `/openspec-propose` for a "Test seams" section; `tdd` uses it instead of asking you.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
 - OpenSpec is optional: `brainstorming-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.
-- `brainstorming` and `brainstorming-with-docs` are alias skills for the ported `grilling` and `grill-with-docs`, which keep their upstream names.
+- `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
+
+## Credits
+
+Some skills are ported from [mattpocock/skills](https://github.com/mattpocock/skills) and other projects. Each ported skill keeps a `SOURCE.md` (origin, commit, changes) and its upstream `LICENSE` in its folder.

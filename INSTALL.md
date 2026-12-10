@@ -1,13 +1,13 @@
 # Install mrckndt/skills
 
-Instructions for an agent (opencode, cursor-agent) and for humans. Skills are installed as plain folders; no settings file is needed for route A.
+Instructions for an agent (OpenCode, cursor-agent) and for humans. Skills are installed as plain folders; no settings file is needed for route A.
 
-Before running anything, stop and ask the user these questions, then wait for the answers:
+Before running anything, stop and ask the user these questions, then wait for the answers. If the user gives no answer, use project scope and route A; never write to the home directory without an explicit answer.
 
 1. Scope: **project** (`.agents/skills` in the current project, the default) or **global** (`~/.agents/skills`, all projects)?
-2. Only if the host is opencode: **route A** (copy, the shared route, works in opencode and Cursor) or **route B** (pointer, opencode only, updates with `git pull`)? In Cursor, always use route A.
+2. Only if the host is OpenCode: **route A** (copy, the shared route, works in OpenCode and Cursor) or **route B** (pointer, OpenCode only, updates with `git pull`)? In Cursor, always use route A.
 
-## Route A: copy (opencode and Cursor)
+## Route A: copy (OpenCode and Cursor)
 
 Project scope:
 
@@ -23,9 +23,9 @@ mkdir -p ~/.agents/skills && curl -fsSL https://github.com/mrckndt/skills/archiv
 
 Update: run the same command again; it overwrites the files. A skill deleted upstream stays behind locally, so remove it by hand.
 
-## Route B: pointer (opencode only)
+## Route B: pointer (OpenCode only)
 
-Clone once under the opencode config folder. Do not name the folder `plugins` or `skills`: opencode loads every folder in `plugins/` as a plugin and scans `skills/` itself.
+Clone once under the OpenCode config folder. Do not name the folder `plugins` or `skills`: OpenCode loads every folder in `plugins/` as a plugin and scans `skills/` itself.
 
 ```bash
 git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-repo
