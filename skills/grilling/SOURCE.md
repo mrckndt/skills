@@ -8,4 +8,4 @@
 - Changes to `SKILL.md` (round format only):
   - Question line `❓ **Q1** - **<title>**: <body>` is now `**N. <title>**`, followed by a blank line and the body.
   - Recommendation arrow `➡️` is now `->`.
-  - Multiple choices are listed as `a)`, `b)`, `c)` at the same depth, with the recommended choice first, marked `(Recommended)`.
+  - Multiple choices are listed as `a)`, `b)`, `c)`, with the recommended choice first, marked `(Recommended)`.

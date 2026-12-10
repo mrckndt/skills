@@ -26,7 +26,7 @@ b) <choice>
 -> <your recommended answer>
 ```
 
-Use the lettered form only when a question has multiple choices, and write every choice to the same depth. Numbers for questions and letters for choices let the user answer a round compactly ("1b, 2 yes").
+Use the lettered form only when a question has multiple choices. Numbers for questions and letters for choices let the user answer a round compactly ("1b, 2 yes").
 
 Word each question so "yes" accepts your recommended answer.
 
