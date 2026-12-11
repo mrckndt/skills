@@ -153,7 +153,7 @@ Return per id: verdict (VERIFIED | REFUTED), evidence (path/file.ext (symbolName
 
 Then finalize:
 
-- **Spotlight:** the top 5 `New` verified findings by severity, then confidence. Note any overflow in Verdict `Notes`. Verified `Pre-existing` Critical or High issues on touched paths go under "What to do next".
+- **Spotlight:** all `New` verified Critical and High findings, then up to 5 Medium and up to 3 Low, ordered by severity and then confidence. Note any overflow in Verdict `Notes` with its count and severity. Overflow still counts in the decision rules. Verified `Pre-existing` Critical or High issues on touched paths go under "What to do next".
 - **Footprint:** keep defect wording in the footprint only where a verified finding backs it; strip the defect claim otherwise and keep the neutral fact. When the backing finding is in the Spotlight, end the entry with `→ Finding <n>` (its Spotlight number). Drop entries whose location isn't in the change.
 - **Plain words:** correct the backtranslator's `CHANGE_STRUCTURE` where verification showed it was wrong, and name any unrequested additions identified in Step 3 explicitly.
 
@@ -175,7 +175,7 @@ Then finalize:
 - **Why**: <one or two systems-level sentences>
 - **Tests**: `<command>` → <result> | Not run (see Try it yourself)
 - **Test integrity**: <whether each new test would catch a realistic bug, naming any that would pass anyway; any deleted, skipped or weakened tests>
-- **Notes**: <only what applies: reviewed in the authoring session; PR reviewed from diff only; changed test hooks executed; unverified "tests pass" claims in commits or PR; environment-blocked commands; unproven plan checks; verifier refutation did not hold; edited rule files in the diff; +N more verified findings (ask to list them); consider splitting>
+- **Notes**: <only what applies: reviewed in the authoring session; PR reviewed from diff only; changed test hooks executed; unverified "tests pass" claims in commits or PR; environment-blocked commands; unproven plan checks; verifier refutation did not hold; edited rule files in the diff; +N more verified Medium or Low findings (ask to list them); consider splitting>
 
 ## System footprint
 *(Only non-empty categories, as deltas. If all are empty, print: "All twelve footprint categories were checked: no external I/O, auth, storage, dependency, state, observability, structural or behavior-boundary changes.")*
@@ -202,7 +202,7 @@ Then finalize:
 ## What to do next
 - **Prompt for your coding agent** (when the decision is not "No blocking issues"):
   ```text
-  <4 to 10 self-contained lines with no references back to this review: exact paths and symbols, each fix, each Partial or Not met goal to finish, each Harmful UC to remove, boundaries to leave alone, and the test commands to run and report.>
+  <one self-contained line per Spotlight finding, plus one for each Partial or Not met goal to finish, each Harmful UC to remove, the boundaries to leave alone, and the test commands to run and report; no references back to this review.>
   ```
 - **Try it yourself**: <2 to 4 observable checks: what to run or click, with what input, expecting what; include the repo's test commands when tests were not run>
 - **Pre-existing high-risk issues on touched paths** *(omit when none)*
@@ -214,7 +214,7 @@ Then finalize:
 **Decision rules:**
 
 - **Fix first:** any verified Critical or High `New` finding; any new test failure; any `Not met` goal; any failed plan check; any weakened, skipped or deleted test that no non-`(inferred)` goal requires.
-- **Check before merging:** any other Spotlight finding; any `Partial` goal or other `Harmful` UC; pre-existing or environment-blocked test failures; unproven plan checks; unverified "tests pass" claims.
+- **Check before merging:** any other verified `New` finding, printed or not; any `Partial` goal or other `Harmful` UC; pre-existing or environment-blocked test failures; unproven plan checks; unverified "tests pass" claims.
 - **No blocking issues:** otherwise. Add: "An AI review can miss bugs; this is not a security sign-off."
 
 ## Step 7: Save the Report
