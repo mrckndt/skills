@@ -40,7 +40,7 @@ Install `skills` from the `/plugin` menu. The CLI equivalent of the first step i
 
 ## Workflows
 
-- **Small change:** plan mode (or `brainstorming-with-docs` if the idea is vague) -> `implement`.
+- **Small change:** plan mode (or `brainstorming-with-docs`, optionally followed by `to-spec` to write a plan file) -> `implement`.
 - **Long-lived work:** `brainstorming-with-docs` and/or `/openspec-explore` -> `/openspec-propose` -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
 - **Reviews:** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
 
@@ -49,7 +49,7 @@ Notes:
 - Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list but can still be called this way.
 - `brainstorming-with-docs` and `/openspec-explore` can be combined in one conversation: both feed the context that `/openspec-propose` turns into the change files. `brainstorming-with-docs` decides itself whether to write docs (ADRs, glossary); `/openspec-propose` writes the OpenSpec files.
 - `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
-- OpenSpec is optional: `brainstorming-with-docs` -> `implement` works as well, as does `implement` from a plan file or a plan in the conversation.
+- OpenSpec is optional: `brainstorming-with-docs` -> `to-spec` (writes `docs/plans/<slug>.md`, or a path you pass) -> `implement` works without it, as does `brainstorming-with-docs` -> `implement` directly or `implement` from any plan file.
 - `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
 
 ## Credits
