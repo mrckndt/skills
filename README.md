@@ -41,7 +41,7 @@ Install `skills` from the `/plugin` menu. The CLI equivalent of the first step i
 ## Workflows
 
 - **Default:** `brainstorming-with-docs` (or plan mode for a small change) -> `to-spec` -> `implement`. Covers small changes and long-lived work alike; `to-spec` can be skipped for small changes, and `implement` takes any plan file.
-- **Reviews:** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
+- **Reviews:** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review. To fix findings, run `fix-review` (balanced by default, `--auto` or `--yolo` to run unattended) and `simplify-code` for a separate cleanup pass.
 
 Optionally, with [OpenSpec](https://github.com/Fission-AI/OpenSpec), if you prefer its spec and change format or its apply step:
 

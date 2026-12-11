@@ -24,3 +24,5 @@
 - `code-review` call: passes the noted commit as fixed point and the spec or plan (path, or text if it exists only in
   the conversation), so it doesn't stop to ask; names the plugin form `skills:code-review` so Claude Code doesn't pick
   a built-in `code-review` skill.
+- Deliberate local behavior: applies the review's fixes once before committing ("Commit any fixes on top"). Upstream
+  documentation describes no fix action after review. This repo keeps the single fix pass; it is not a loop.

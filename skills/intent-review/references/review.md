@@ -7,6 +7,8 @@ Review a change in two views:
 
 Flow: Intent → (Backtranslator subagent ‖ main-agent hunt) → Drift → optional tests → Verifier subagent → output → saved Report.
 
+With `--handoff`, Steps 6 and 7 are replaced by the machine contract in [handoff.md](handoff.md): one JSON object on stdout, every verified finding, no human report and no saved Report. The Spotlight caps in Step 5 apply only to the human report.
+
 Work best in a fresh session. If this session wrote the code, say so under Verdict `Notes`, because authoring context leaks into Intent.
 
 ## Step 1: Intent
@@ -153,11 +155,15 @@ Return per id: verdict (VERIFIED | REFUTED), evidence (path/file.ext (symbolName
 
 Then finalize:
 
-- **Spotlight:** all `New` verified Critical and High findings, then up to 5 Medium and up to 3 Low, ordered by severity and then confidence. Note any overflow in Verdict `Notes` with its count and severity. Overflow still counts in the decision rules. Verified `Pre-existing` Critical or High issues on touched paths go under "What to do next".
+- **Spotlight:** all `New` verified Critical and High findings, then up to 5 Medium and up to 3 Low, ordered by severity and then confidence. Note any overflow in Verdict `Notes` with its count and severity. Overflow still counts in the decision rules. Verified `Pre-existing` Critical or High issues on touched paths go under "What to do next". The `--handoff` contract carries every verified finding, with no cap.
 - **Footprint:** keep defect wording in the footprint only where a verified finding backs it; strip the defect claim otherwise and keep the neutral fact. When the backing finding is in the Spotlight, end the entry with `→ Finding <n>` (its Spotlight number). Drop entries whose location isn't in the change.
 - **Plain words:** correct the backtranslator's `CHANGE_STRUCTURE` where verification showed it was wrong, and name any unrequested additions identified in Step 3 explicitly.
 
 ## Step 6: Emit the Review
+
+If `--handoff`, emit one JSON object following [handoff.md](handoff.md) on stdout, put progress on stderr, and stop. Do not print the template below and do not continue to Step 7.
+
+Otherwise emit the human review:
 
 ````markdown
 ## In plain words
@@ -219,7 +225,7 @@ Then finalize:
 
 ## Step 7: Save the Report
 
-Always save, after printing the review in chat. The Report is the same review as two files: Markdown to keep and diff, HTML to read.
+Skip this step when `--handoff` is set. Otherwise always save, after printing the review in chat. The Report is the same review as two files: Markdown to keep and diff, HTML to read.
 
 1. **Exclude first:** if `git check-ignore -q docs/reviews/x` fails, append `docs/reviews/` to the file from `git rev-parse --git-path info/exclude`, so Reports never show up in a diff or untracked list. Create `<repo root>/docs/reviews/` if needed.
 2. **Name:** `docs/reviews/<YYYY-MM-DD>-intent-review-<slug>.md` and `.html` with the same stem. `<slug>` is the branch name for the working tree or a branch, `pr-<n>` for a PR, or `<A>-<B>` (short SHAs or ref names) for a range; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `change`). If either file exists, append `-2`, `-3` and so on to the stem; never overwrite.
