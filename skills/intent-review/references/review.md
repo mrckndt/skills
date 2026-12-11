@@ -156,12 +156,13 @@ Return per id: verdict (VERIFIED | REFUTED), evidence (path/file.ext (symbolName
 Then finalize:
 
 - **Spotlight:** all `New` verified Critical and High findings, then up to 5 Medium and up to 3 Low, ordered by severity and then confidence. Note any overflow in Verdict `Notes` with its count and severity. Overflow still counts in the decision rules. Verified `Pre-existing` Critical or High issues on touched paths go under "What to do next". The `--handoff` contract carries every verified finding, with no cap.
+- **Coverage:** for `--handoff`, list every path and symbol actually read during this review in `coverage.reviewed_paths` and `coverage.reviewed_symbols`. A path in the diff is not covered unless someone read it. Set `coverage.complete` only when the review covered its requested scope.
 - **Footprint:** keep defect wording in the footprint only where a verified finding backs it; strip the defect claim otherwise and keep the neutral fact. When the backing finding is in the Spotlight, end the entry with `→ Finding <n>` (its Spotlight number). Drop entries whose location isn't in the change.
 - **Plain words:** correct the backtranslator's `CHANGE_STRUCTURE` where verification showed it was wrong, and name any unrequested additions identified in Step 3 explicitly.
 
 ## Step 6: Emit the Review
 
-If `--handoff`, emit one JSON object following [handoff.md](handoff.md) on stdout, put progress on stderr, and stop. Do not print the template below and do not continue to Step 7.
+If `--handoff`, emit one JSON object following [handoff.md](handoff.md) on stdout, including the coverage arrays, put progress on stderr, and stop. Do not print the template below and do not continue to Step 7.
 
 Otherwise emit the human review:
 

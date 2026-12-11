@@ -26,7 +26,7 @@ This is a cleanup pass, not a defect review and not a feature change. It never r
 ## Safety
 
 - Never push, open a PR, merge or rewrite history.
-- Never add a feature, a flag, an abstraction or a configuration option.
+- Never add a feature, a flag, a public abstraction layer or a configuration option. Extracting a private shared helper to remove duplication is allowed.
 - Never widen scope beyond the target.
 - Never remove tests, weaken assertions or delete a guard as "cleanup".
 - Never remove a feature or an unrequested component without explicit approval. Ask, and wait for the answer.

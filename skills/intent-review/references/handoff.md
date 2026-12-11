@@ -6,7 +6,7 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
 
 - Print exactly one JSON object to stdout. No prose, no fenced block, no trailing text. Put progress on stderr.
 - Include every verified finding. The human Spotlight caps do not apply.
-- Include intent, out-of-scope, checks, drift, unrequested changes, footprint deltas, tests and the decision.
+- Include intent, out-of-scope, checks, drift, unrequested changes, footprint deltas, coverage, tests and the decision.
 - Do not include the ledger, a prior handoff, or anything from `docs/reviews/`.
 - Save no Report. `--handoff` is a read-only mode.
 - The schema version is `1`.
@@ -48,6 +48,7 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
     ],
     "unrequested_changes": [
       {
+        "id": "U1",
         "text": "Adds an audit event for every refund attempt",
         "rating": "beneficial",
         "why": "Makes duplicate attempts observable."
@@ -65,6 +66,11 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
       }
     }
   ],
+  "coverage": {
+    "reviewed_paths": ["src/refunds.ts"],
+    "reviewed_symbols": ["src/refunds.ts:createRefund"],
+    "complete": true
+  },
   "findings": [
     {
       "id": "src/refunds.ts:createRefund:correctness:missing-tenant-filter",
@@ -119,6 +125,8 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
 
 **`drift.goals[].status`** - `met`, `partial` or `not_met`.
 
+**`drift.unrequested_changes[].id`** - stable across rounds, `U1`, `U2` and so on.
+
 **`drift.unrequested_changes[].rating`** - `beneficial`, `neutral` or `harmful`.
 
 **`footprint[].category`** - one of the twelve review categories: `external_http_api`, `auth_permissions_trust`, `db_schema_writes`, `files_storage_subprocesses`, `deps_config_env`, `state_timers_concurrency`, `behavior_shifts`, `observability_diagnostics`, `error_handling_gaps`, `duplication_bypassed_helpers`, `complexity_control_flow`, `performance_scaling`.
@@ -133,9 +141,11 @@ When the action is unclear, use `ask`. Do not let a missing action mean "fix".
 
 **`findings[].id`** - stable across rounds: `<path>:<symbol>:<category>:<claim-slug>`. The claim slug is lowercase words joined by hyphens, at most six words. Never use array position. If a script is available, a short hash of the location and claim is also valid.
 
-**`findings[].status`** - the handoff emits `open`. The ledger owns `fixed`, `verified`, `new`, `regressed`, `ignored` and `needs_human`.
+**`findings[].status`** - the handoff emits `open`. The ledger owns `fixed`, `verified`, `regressed`, `ignored` and `needs_human`. `new` is derived from `first_seen_round`, never stored as a status.
 
 **`new_or_preexisting`** - `new` or `pre-existing`.
+
+**`coverage.reviewed_paths`** - every path the reviewer actually read in this round. `coverage.reviewed_symbols` lists the symbols it read as `path:symbol`. `coverage.complete` is true only when the reviewer covered every path in its requested scope. A finding may become `verified` only when its path and symbol appear in this coverage.
 
 **`tests[].result`** - `pass`, `fail`, `not_run` or `environment_blocked`.
 
@@ -143,10 +153,10 @@ When the action is unclear, use `ask`. Do not let a missing action mean "fix".
 
 ## Validation
 
-The producer must be able to parse its own output. If a host can run a parser, validate before printing:
+The producer must be able to parse its own output. If a host can run a parser, pipe the serialized JSON to it; do not write `handoff.json`:
 
 ```bash
-python3 -m json.tool handoff.json >/dev/null
+python3 -m json.tool >/dev/null
 ```
 
-The fix loop also validates that every finding has `id`, `severity`, `confidence`, `category`, `action`, `status`, `new_or_preexisting`, `location`, `claim`, `trigger`, `what_can_go_wrong`, `how_to_check`, `fix` and `evidence`.
+The fix loop also validates that every finding has `id`, `severity`, `confidence`, `category`, `action`, `status`, `new_or_preexisting`, `location`, `claim`, `trigger`, `what_can_go_wrong`, `how_to_check`, `fix` and `evidence`, and that `coverage.reviewed_paths` and `coverage.reviewed_symbols` are present.
