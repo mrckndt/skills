@@ -52,6 +52,17 @@ Notes:
 - OpenSpec is optional: `brainstorming-with-docs` -> `to-spec` (writes `docs/plans/<slug>.md`, or a path you pass) -> `implement` works without it, as does `brainstorming-with-docs` -> `implement` directly or `implement` from any plan file.
 - `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
 
+## Where skills save files
+
+Skills write into fixed folders of the repo they run in ([ADR 0001](docs/adr/0001-skill-output-directories.md)):
+
+| Path | Written by | Tracked |
+|---|---|---|
+| `docs/plans/<slug>.md` | `to-spec`; the prompt that ends an `intent-review plan` run | yes |
+| `docs/adr/NNNN-<slug>.md` | `domain-modeling` | yes |
+| `GLOSSARY.md` | `domain-modeling` | yes |
+| `docs/reviews/<YYYY-MM-DD>-<skill>-<slug>.{md,html}` | `intent-review review` | no: added to `.git/info/exclude`, never read by later reviews |
+
 ## Credits
 
 Some skills are ported from [mattpocock/skills](https://github.com/mattpocock/skills) and other projects. Each ported skill keeps a `SOURCE.md` (origin, commit, changes) and its upstream `LICENSE` in its folder.

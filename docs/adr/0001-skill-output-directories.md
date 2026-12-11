@@ -1,0 +1,9 @@
+# Fixed directories for skill outputs
+
+Skills write their outputs to fixed folders in the repo they run in, so the files are easy to find and other skills can locate them: plans in `docs/plans/<slug>.md` (tracked), decisions in `docs/adr/NNNN-<slug>.md` (tracked), the glossary in `GLOSSARY.md` at the root, and review Reports in `docs/reviews/<YYYY-MM-DD>-<skill>-<slug>.{md,html}`. Reports are added to the local git exclude file, not committed, and no review ever reads them, because each review must judge the change without seeing earlier verdicts. The skill name in the file name keeps Reports from different review skills apart. Only `intent-review` writes Reports so far, and other review skills follow the same name and template style when they start.
+
+## Considered Options
+
+- **A hidden working folder per skill** (`intent-review` used `.intent-review/` for plan contracts): dropped. A contract was a second copy of the plan's intent that could drift from it, and reading it back would carry one review run's output into the next. Its goals, boundaries, rules and checks now go into the plan file itself.
+- **Committing Reports:** rejected. A tracked Report would appear in the next review's diff, and the review skill would need a carve-out from its read-only rule.
+- **A Markdown Report only:** rejected because long reviews are hard to read in a terminal. The HTML copy has the same content and a layout made for reading, with no scripts and no network access.

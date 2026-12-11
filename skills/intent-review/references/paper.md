@@ -78,8 +78,8 @@ The paper's closing question: "did the agent do what you intended, and where sho
 
 | Paper | Skill |
 |---|---|
-| Intent from conversation, plans and metadata, never from code | `review.md` Step 1: Goal List built before reading any diff hunks (in a fresh CLI session without stored agent conversations, grounded primarily in user-named plans, `.intent-review/` contracts, prompts, commits and PR metadata) |
-| Blind backtranslation | `review.md` Step 2A: a fresh-context subagent that sees only the diff (excluding plan and contract paths) |
+| Intent from conversation, plans and metadata, never from code | `review.md` Step 1: Goal List built before reading any diff hunks (in a fresh CLI session without stored agent conversations, grounded primarily in user-named plans, plan files with their `Checks` sections, prompts, commits and PR metadata) |
+| Blind backtranslation | `review.md` Step 2A: a fresh-context subagent that sees only the diff (excluding plan paths and saved Reports) |
 | Met / partial / unmet, DNF and UC, harmful UCs only | `review.md` Step 3 (scored by the main agent, cross-checking `Partial`/`Not met` against the diff so a backtranslator omission does not trigger a false `Fix first`) |
 | Five drift buckets | `review.md` Step 3, as informational labels only; the decision uses goals, harmful UCs, verified findings and tests, because the middle buckets are unreliable |
 | Non-agentic two-stage reviewer: generator + five-criterion critic | `review.md` Step 2B (main agent generates footprint and candidates in one pass) and Step 5 (one fresh-context Verifier applies the five Spotlight criteria). Adapted as an agentic local workflow (reading callers, siblings and git history for stronger grounding), so ARCTIC's 5x-token / 6x-latency figures do not transfer directly |
@@ -97,4 +97,5 @@ Additions not from the paper:
 - optional test runs with `--with-tests` (`review.md` Step 4);
 - test and guard integrity checks against reward hacking and test tampering by coding agents;
 - prior-commit invariants via `git log -L` on the riskiest blocks;
-- the pre-code plan review and `.intent-review/` contract (`references/plan.md`).
+- the pre-code plan review, whose closing prompt writes goals, boundaries, rules and checks into the plan file (`references/plan.md`);
+- the saved Markdown and HTML Report of each review (`references/review.md` Step 7), never read by later reviews.

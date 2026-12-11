@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!--
+  Intent review Report template (review.md Step 7).
+  Fill every {{PLACEHOLDER}} and repeat the marked blocks; delete these comments and any block marked "omit when empty"
+  that has no content. Same content as the Markdown Report, nothing added or dropped. HTML-escape all text.
+  Keep the CSP meta tag; add no <script>, no external stylesheet, font or image.
+  Inline `code` in the review becomes <code>; **bold** becomes <strong>.
+  A trailing location tag (" - `path` (`symbol`)") becomes <span class="loc"><code>path</code> (<code>symbol</code>)</span>
+  without the dash; it renders on its own muted line under the text.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Intent review: {{TARGET}}</title>
+<style>
+  :root {
+    --bg: #fbfbfa; --fg: #1f2328; --muted: #59636e; --line: #d8dee4; --card: #ffffff; --code: #f3f4f6;
+    --ok: #1a7f37; --ok-bg: #dafbe1; --warn: #9a6700; --warn-bg: #fff8c5; --bad: #cf222e; --bad-bg: #ffebe9;
+    --info: #0969da; --info-bg: #ddf4ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630;
+      --ok: #3fb950; --ok-bg: #12261e; --warn: #d29922; --warn-bg: #272115; --bad: #f85149; --bad-bg: #2d1416;
+      --info: #4493f8; --info-bg: #121d2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .layout { display: grid; grid-template-columns: 13rem minmax(0, 46rem); gap: 3rem; justify-content: center; padding: 2.5rem 1.5rem 5rem; }
+  nav { position: sticky; top: 2rem; align-self: start; font-size: .875rem; }
+  nav a { display: block; padding: .25rem 0 .25rem .75rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--fg); border-color: var(--fg); }
+  @media (max-width: 62rem) { .layout { grid-template-columns: minmax(0, 46rem); } nav { display: none; } }
+  h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 2.75rem 0 .75rem; scroll-margin-top: 1.5rem; }
+  p, ul, ol { margin: 0 0 .75rem; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: .3rem 0; }
+  code, pre { font: .85em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; color: var(--muted); font-size: .875rem; margin: 0 0 1.5rem; }
+  .meta dt { font-weight: 600; } .meta dd { margin: 0; }
+  .verdict { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--info); border-radius: 10px; padding: 1.1rem 1.3rem; }
+  .verdict.ok { border-left-color: var(--ok); } .verdict.warn { border-left-color: var(--warn); } .verdict.bad { border-left-color: var(--bad); }
+  .verdict .decision { font-size: 1.3rem; font-weight: 700; margin: 0 0 .35rem; }
+  .verdict ul { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .95rem; }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; vertical-align: .1em; white-space: nowrap; }
+  .ok-b { color: var(--ok); background: var(--ok-bg); } .warn-b { color: var(--warn); background: var(--warn-bg); }
+  .bad-b { color: var(--bad); background: var(--bad-bg); } .info-b { color: var(--info); background: var(--info-bg); }
+  .muted-b { color: var(--muted); background: var(--code); }
+  .goals { list-style: none; padding: 0; }
+  .goals li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .25rem; }
+  .goals .mark { font-weight: 700; text-align: center; }
+  .met .mark { color: var(--ok); } .partial .mark { color: var(--warn); } .notmet .mark { color: var(--bad); } .uc .mark { color: var(--info); }
+  .note { color: var(--muted); font-style: italic; font-size: .9rem; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: .5rem 0; }
+  summary { cursor: pointer; padding: .6rem .9rem .6rem 2rem; font-weight: 600; position: relative; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; position: absolute; left: .9rem; color: var(--muted); }
+  details[open] > summary::before { content: "▾"; }
+  details > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
+  details > ul { padding-left: 1.25rem; }
+  details > :last-child { margin-bottom: .9rem; }
+  .finding { border-left: 5px solid var(--muted); }
+  .finding.critical, .finding.high { border-left-color: var(--bad); }
+  .finding.medium { border-left-color: var(--warn); } .finding.low { border-left-color: var(--info); }
+  .finding > dl { display: grid; grid-template-columns: max-content 1fr; gap: .85rem 1.25rem; margin: .5rem .9rem 1rem 2rem; }
+  .finding dt { font-weight: 600; color: var(--muted); } .finding dd { margin: 0; }
+  .loc { display: block; color: var(--muted); font-size: .85rem; font-weight: 400; line-height: 1.5; margin-top: .1rem; }
+  .loc code { overflow-wrap: normal; word-break: normal; }
+  .backed::marker { color: var(--bad); font-size: 1.2em; }
+  .backed.medium::marker { color: var(--warn); } .backed.low::marker { color: var(--info); }
+  a.ref { text-decoration: none; margin-left: .35rem; vertical-align: .1em; }
+  a.ref:hover { text-decoration: underline; }
+  .finding { scroll-margin-top: 1.5rem; }
+  @media print {
+    nav { display: none; } .layout { display: block; padding: 0; }
+    details { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Sections">
+  <a href="#verdict">Verdict</a>
+  <a href="#plain-words">In plain words</a>
+  <a href="#intent">Did it do what you asked?</a>
+  <a href="#footprint">System footprint</a>
+  <a href="#spotlight">Spotlight</a>
+  <a href="#next">What to do next</a>
+</nav>
+<main>
+  <h1>Intent review: {{TARGET}}</h1>
+  <dl class="meta">
+    <dt>Date</dt><dd>{{DATE}}</dd>
+    <dt>Repository</dt><dd>{{REPOSITORY}}</dd>
+    <dt>Target</dt><dd>{{TARGET_DETAIL}}</dd>
+    <dt>Base · Head</dt><dd><code>{{BASE_SHA}}</code> · <code>{{HEAD_SHA}}</code></dd>
+    <dt>Intent sources</dt><dd>{{INTENT_SOURCES}}</dd>
+  </dl>
+
+  <!-- Verdict first: it is what the reader needs before anything else. Class: ok = No blocking issues,
+       warn = Check before merging, bad = Fix first. -->
+  <section id="verdict" class="verdict {{ok|warn|bad}}">
+    <p class="decision">{{DECISION}}</p>
+    <p>{{WHY}}</p>
+    <ul>
+      <li><strong>Drift:</strong> <span class="badge {{ok-b|warn-b|bad-b}}">{{DRIFT_LABEL}}</span> {{DRIFT_REASON}}</li>
+      <li><strong>Tests:</strong> {{TESTS}}</li>
+      <li><strong>Test integrity:</strong> {{TEST_INTEGRITY}}</li>
+      <li><strong>Notes:</strong> {{NOTES}}</li>
+    </ul>
+  </section>
+
+  <h2 id="plain-words">In plain words</h2>
+  <p>{{PLAIN_WORDS}}</p>
+
+  <h2 id="intent">Did it do what you asked?</h2>
+  <p class="note">Goals from: {{SOURCES}}; marked (inferred) where you did not state them.</p>
+  <ul class="goals">
+    <!-- One per goal. Class and mark: met ✓, partial ◐, notmet ✗. -->
+    <li class="met"><span class="mark">✓</span><span>{{GOAL}} - {{EVIDENCE}}</span></li>
+    <!-- One per unrequested change. Badge: ok-b Beneficial, muted-b Neutral, bad-b Harmful. -->
+    <li class="uc"><span class="mark">+</span><span>{{CHANGE}} <span class="badge {{ok-b|muted-b|bad-b}}">{{RATING}}</span> {{WHY}}</span></li>
+  </ul>
+  <!-- Plan checks, omit when empty. Badge: ok-b Verified, warn-b Unproven, bad-b Failed. -->
+  <ul>
+    <li><span class="badge {{ok-b|warn-b|bad-b}}">{{CHECK_STATUS}}</span> {{CHECK}}</li>
+  </ul>
+
+  <h2 id="footprint">System footprint</h2>
+  <!-- One <details> per non-empty category, open by default; or the single "All twelve ... were checked" sentence as a <p>.
+       An entry ending in "→ Finding <n>" becomes the second <li> form: class "backed" plus that finding's severity in lowercase,
+       and a link whose badge matches the finding's severity badge. Other entries use the plain form. -->
+  <details open>
+    <summary>{{CATEGORY}} <span class="badge muted-b">{{N}}</span></summary>
+    <ul>
+      <li>{{DELTA}} <span class="loc"><code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></li>
+      <li class="backed {{critical|high|medium|low}}">{{DELTA}} <a class="ref badge {{bad-b|warn-b|info-b}}" href="#f{{N}}">→ Finding {{N}}</a> <span class="loc"><code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></li>
+    </ul>
+  </details>
+
+  <h2 id="spotlight">Spotlight: where to look</h2>
+  <!-- One card per finding, in review order; class is the severity in lowercase. Or <p>Nothing needs a closer look.</p> -->
+  <details id="f{{N}}" class="finding {{critical|high|medium|low}}" open>
+    <summary>{{N}}. <span class="badge {{bad-b|warn-b|info-b}}">{{SEVERITY}}</span> <span class="badge muted-b">{{CATEGORY}}</span> {{TITLE}}
+      <span class="loc">Confidence {{CONFIDENCE}} · <code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></summary>
+    <dl>
+      <dt>What can go wrong</dt><dd>{{WHAT_CAN_GO_WRONG}}</dd>
+      <dt>How to check</dt><dd>{{HOW_TO_CHECK}}</dd>
+      <dt>Fix</dt><dd>{{FIX}}</dd>
+    </dl>
+  </details>
+
+  <h2 id="next">What to do next</h2>
+  <!-- Prompt block omitted when the decision is "No blocking issues". -->
+  <p><strong>Prompt for your coding agent</strong></p>
+  <pre><code>{{PROMPT}}</code></pre>
+  <p><strong>Try it yourself</strong></p>
+  <ul><li>{{CHECK}}</li></ul>
+  <!-- omit when empty -->
+  <p><strong>Pre-existing high-risk issues on touched paths</strong></p>
+  <ul><li>{{ISSUE}}</li></ul>
+  <!-- omit when empty -->
+  <p><strong>Open questions</strong></p>
+  <ul><li>{{QUESTION}}</li></ul>
+
+  <p class="note">Ask about any finding or footprint item for exact source lines, or run <code>intent-review explain</code> on this change for a runtime walkthrough.</p>
+</main>
+</div>
+</body>
+</html>
