@@ -4,7 +4,7 @@ Critique a plan, spec, issue or prompt **before** implementation: is the intent 
 
 ## Step 1: Locate the Plan and Extract Intent
 
-1. **Find the plan**, in order: a path or plan named in the request, or pasted text; a plan visible in this conversation; an OpenSpec change folder (`openspec/changes/<id>/`: `proposal.md`, `design.md`, `specs/`, `tasks.md`); the newest file in `docs/plans/`, `plans/` or `.cursor/plans/` (confirm with the user). Ask before reading outside the repo unless passed. If nothing is found, ask and stop.
+1. **Find the plan**, in order: a path or plan named in the request, or pasted text; a plan visible in this conversation; or auto-discovered from active OpenSpec change folders (`openspec/changes/<id>/`, excluding `openspec/changes/archive/`: `proposal.md`, `design.md`, `specs/`, `tasks.md`) and plan files in `docs/plans/`, `plans/` or `.cursor/plans/` - pick the newest candidate across all of them (ask if ambiguous) and confirm any auto-discovered plan with the user before reviewing. Ask before reading outside the repo unless passed. If nothing is found, ask and stop.
 2. **Extract:** a Goal List (1 to 8 imperative outcome sentences), the focus area the user is least sure about, and `Out of scope`.
 3. **Ask only when needed:** if goals or key boundaries are missing or ambiguous, ask one consolidated question. Otherwise proceed and state assumed defaults.
 

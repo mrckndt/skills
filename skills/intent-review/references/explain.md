@@ -16,7 +16,7 @@ Organize the walkthrough to fit the topic - do **not** force every explanation i
 - **Inline SVG diagrams** (preferred for flows, architecture, state machines, sequence paths and before/after comparisons):
   - One concept per diagram: 2 or 3 focused figures beat one dense diagram.
   - Keep SVG labels to 2-5 words (SVG text does not wrap) and put prose beside or below in HTML.
-  - Size every `<svg>` with `viewBox="0 0 W H"` and generous padding so text never clips or overlaps; use the shell's CSS classes (`box`, `box-info`, `box-ok`, `box-warn`, `box-bad`, `edge`, `label`, `sublabel`) and its `<defs>` arrow marker so light and dark modes work automatically.
+  - Size every `<svg>` with `viewBox="0 0 W H"` and generous padding so text never clips or overlaps; use the shell's CSS classes (`box`, `box-info`, `box-ok`, `box-warn`, `box-bad`, `edge`, `label`, `sublabel`) and its `<defs>` arrow marker with a unique `id` per `<svg>` (for example `arr-1`, `arr-2`) so light and dark modes work automatically and diagrams never collide.
   - Never fake boxes-and-arrows with HTML `<div>` layouts: inline SVG owns diagrams; HTML owns prose, tables, cards and callouts.
 - **HTML primitives** where clearer than prose: `.split` for before/after or normal-vs-failure side-by-side, `<table>` for state transitions or rule matrices, `.callout` for gotchas or claim-vs-code discrepancies, `<details>` for deeper branch traces or "What happens when...?" Q&A.
 

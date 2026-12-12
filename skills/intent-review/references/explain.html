@@ -3,14 +3,14 @@
   Intent review Explain shell (explain.md Step 3).
   Minimal visual wrapper - choose headings, flow, diagrams, tables and callouts to fit the topic.
   HTML-escape all text; keep the CSP meta tag; add no <script>, external stylesheet, font or image.
-  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows, using unique ids if needed):
+  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows; give every <marker> and other <defs> element a document-wide unique id such as arr-1, arr-2 so diagrams never collide or resolve to an id inside a closed <details>):
     <figure class="diagram">
       <svg viewBox="0 0 720 180" role="img" aria-label="Short description">
-        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
+        <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
         <rect class="box box-info" x="20" y="55" width="160" height="60" rx="10"/>
         <text class="label" x="100" y="82">Trigger</text>
         <text class="sublabel" x="100" y="100">short subtitle</text>
-        <line class="edge" x1="180" y1="85" x2="255" y2="85" marker-end="url(#arr)"/>
+        <line class="edge" x1="180" y1="85" x2="255" y2="85" marker-end="url(#arr-1)"/>
       </svg>
       <figcaption>One-line takeaway explaining what the figure shows.</figcaption>
     </figure>
