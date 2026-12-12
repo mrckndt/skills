@@ -48,17 +48,21 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
     ],
     "unrequested_changes": [
       {
-        "id": "U1",
+        "id": "src/refunds.ts:createRefund:adds-audit-event-every-refund",
         "text": "Adds an audit event for every refund attempt",
         "rating": "beneficial",
-        "why": "Makes duplicate attempts observable."
+        "why": "Makes duplicate attempts observable.",
+        "location": {
+          "path": "src/refunds.ts",
+          "symbol": "createRefund"
+        }
       }
     ],
     "label": "Perfect alignment"
   },
   "footprint": [
     {
-      "category": "database_schema_and_writes",
+      "category": "db_schema_writes",
       "delta": "Reads existing refunds before writing a new one",
       "location": {
         "path": "src/refunds.ts",
@@ -123,11 +127,15 @@ Machine contract for `intent-review review --handoff`. The fix loop consumes it;
 
 **`trust`** - `stated` only when the user or a user-named plan states the goal. Everything else is `inferred`. An inferred goal never licenses deleting tests, skipped assertions, or removed runtime or security guards.
 
+**`intent.checks[].status`** - `verified`, `unproven` or `failed`.
+
 **`drift.goals[].status`** - `met`, `partial` or `not_met`.
 
-**`drift.unrequested_changes[].id`** - stable across rounds, `U1`, `U2` and so on.
+**`drift.unrequested_changes[].id`** - stable across rounds: `<path>:<symbol>:<slug>` (or `<path>::<slug>` when file-scoped), using lowercase words joined by hyphens, at most six words. Never use positional numbers like `U1` or array position.
 
 **`drift.unrequested_changes[].rating`** - `beneficial`, `neutral` or `harmful`.
+
+**`drift.unrequested_changes[].location`** - `{ "path": "<path>", "symbol": "<symbol or null>" }` naming the file and symbol so coverage checks can verify removal.
 
 **`footprint[].category`** - one of the twelve review categories: `external_http_api`, `auth_permissions_trust`, `db_schema_writes`, `files_storage_subprocesses`, `deps_config_env`, `state_timers_concurrency`, `behavior_shifts`, `observability_diagnostics`, `error_handling_gaps`, `duplication_bypassed_helpers`, `complexity_control_flow`, `performance_scaling`.
 
@@ -159,4 +167,4 @@ The producer must be able to parse its own output. If a host can run a parser, p
 python3 -m json.tool >/dev/null
 ```
 
-The fix loop also validates that every finding has `id`, `severity`, `confidence`, `category`, `action`, `status`, `new_or_preexisting`, `location`, `claim`, `trigger`, `what_can_go_wrong`, `how_to_check`, `fix` and `evidence`, and that `coverage.reviewed_paths` and `coverage.reviewed_symbols` are present.
+The fix loop also parses the handoff with a JSON parser and validates `schema_version` (`1`), every finding having `id`, `severity`, `confidence`, `category`, `action`, `status`, `new_or_preexisting`, `location`, `claim`, `trigger`, `what_can_go_wrong`, `how_to_check`, `fix` and `evidence`, every unrequested change having `id`, `text`, `rating`, `why` and `location`, and `coverage.reviewed_paths` and `coverage.reviewed_symbols` being present.
