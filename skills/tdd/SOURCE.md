@@ -18,3 +18,7 @@
   When unsure, ask: ...".
 
 Reason: run unattended from `implement` with a plan or OpenSpec change. `tests.md` and `mocking.md` are verbatim.
+
+`SKILL.md`, section "Rules of the loop":
+
+- Pointed the post-loop refactoring note to `simplify-code` instead of `code-review` (which was folded into `simplify-code`).

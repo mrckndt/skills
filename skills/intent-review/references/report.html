@@ -29,11 +29,12 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .layout { display: grid; grid-template-columns: 13rem minmax(0, 46rem); gap: 3rem; justify-content: center; padding: 2.5rem 1.5rem 5rem; }
-  nav { position: sticky; top: 2rem; align-self: start; font-size: .875rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 51rem) minmax(0, 1fr); gap: 2.5rem; padding: 2.5rem 1.5rem 5rem; }
+  nav { position: sticky; top: 2rem; align-self: start; justify-self: end; width: 12rem; font-size: .875rem; }
   nav a { display: block; padding: .25rem 0 .25rem .75rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
   nav a:hover { color: var(--fg); border-color: var(--fg); }
-  @media (max-width: 62rem) { .layout { grid-template-columns: minmax(0, 46rem); } nav { display: none; } }
+  @media (max-width: 83rem) { .layout { grid-template-columns: 12rem minmax(0, 51rem); justify-content: center; } nav { justify-self: start; } }
+  @media (max-width: 66rem) { .layout { grid-template-columns: minmax(0, 51rem); } nav { display: none; } }
   h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 .5rem; }
   h2 { font-size: 1.15rem; margin: 2.75rem 0 .75rem; scroll-margin-top: 1.5rem; }
   p, ul, ol { margin: 0 0 .75rem; }
@@ -43,12 +44,19 @@
   code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
   pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
   pre code { background: none; padding: 0; }
+  pre.prompt { user-select: all; cursor: copy; }
+  .hint { color: var(--muted); font-size: .8rem; font-weight: 400; margin-left: .5rem; }
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; color: var(--muted); font-size: .875rem; margin: 0 0 1.5rem; }
   .meta dt { font-weight: 600; } .meta dd { margin: 0; }
   .verdict { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--info); border-radius: 10px; padding: 1.1rem 1.3rem; }
   .verdict.ok { border-left-color: var(--ok); } .verdict.warn { border-left-color: var(--warn); } .verdict.bad { border-left-color: var(--bad); }
   .verdict .decision { font-size: 1.3rem; font-weight: 700; margin: 0 0 .35rem; }
-  .verdict ul { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .95rem; }
+  .verdict dl { display: grid; grid-template-columns: max-content 1fr; gap: .75rem 1.25rem; margin: 1rem 0 0; padding-top: .85rem; border-top: 1px solid var(--line); font-size: .95rem; }
+  .verdict dt { font-weight: 600; color: var(--muted); }
+  .verdict dd { margin: 0; }
+  .verdict dd ul { margin: 0; padding-left: 1.15rem; list-style: disc; }
+  .verdict dd li { margin: .2rem 0; }
+  @media (max-width: 40rem) { .verdict dl { grid-template-columns: 1fr; gap: .2rem; } .verdict dt { margin-top: .65rem; } }
   .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; vertical-align: .1em; white-space: nowrap; }
   .ok-b { color: var(--ok); background: var(--ok-bg); } .warn-b { color: var(--warn); background: var(--warn-bg); }
   .bad-b { color: var(--bad); background: var(--bad-bg); } .info-b { color: var(--info); background: var(--info-bg); }
@@ -64,7 +72,9 @@
   summary::before { content: "▸"; position: absolute; left: .9rem; color: var(--muted); }
   details[open] > summary::before { content: "▾"; }
   details > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
-  details > ul { padding-left: 1.25rem; }
+  details > ul { list-style: none; margin-left: 2rem; padding-left: 0; }
+  details > ul > li { position: relative; padding-left: 1rem; }
+  details > ul > li::before { content: "•"; position: absolute; left: 0; }
   details > :last-child { margin-bottom: .9rem; }
   .finding { border-left: 5px solid var(--muted); }
   .finding.critical, .finding.high { border-left-color: var(--bad); }
@@ -73,8 +83,9 @@
   .finding dt { font-weight: 600; color: var(--muted); } .finding dd { margin: 0; }
   .loc { display: block; color: var(--muted); font-size: .85rem; font-weight: 400; line-height: 1.5; margin-top: .1rem; }
   .loc code { overflow-wrap: normal; word-break: normal; }
-  .backed::marker { color: var(--bad); font-size: 1.2em; }
-  .backed.medium::marker { color: var(--warn); } .backed.low::marker { color: var(--info); }
+  details > ul > li.backed::before { color: var(--bad); transform: scale(1.25); transform-origin: left center; }
+  details > ul > li.backed.medium::before { color: var(--warn); }
+  details > ul > li.backed.low::before { color: var(--info); }
   a.ref { text-decoration: none; margin-left: .35rem; vertical-align: .1em; }
   a.ref:hover { text-decoration: underline; }
   .finding { scroll-margin-top: 1.5rem; }
@@ -109,12 +120,13 @@
   <section id="verdict" class="verdict {{ok|warn|bad}}">
     <p class="decision">{{DECISION}}</p>
     <p>{{WHY}}</p>
-    <ul>
-      <li><strong>Drift:</strong> <span class="badge {{ok-b|warn-b|bad-b}}">{{DRIFT_LABEL}}</span> {{DRIFT_REASON}}</li>
-      <li><strong>Tests:</strong> {{TESTS}}</li>
-      <li><strong>Test integrity:</strong> {{TEST_INTEGRITY}}</li>
-      <li><strong>Notes:</strong> {{NOTES}}</li>
-    </ul>
+    <dl>
+      <dt>Drift</dt><dd><span class="badge {{ok-b|warn-b|bad-b}}">{{DRIFT_LABEL}}</span> {{DRIFT_REASON}}</dd>
+      <dt>Tests</dt><dd>{{TESTS}}</dd>
+      <dt>Test integrity</dt><dd>{{TEST_INTEGRITY}}</dd>
+      <!-- Use a <ul> inside <dd> when there are multiple notes; omit the pair when empty. -->
+      <dt>Notes</dt><dd>{{NOTES}}</dd>
+    </dl>
   </section>
 
   <h2 id="plain-words">In plain words</h2>
@@ -159,8 +171,8 @@
 
   <h2 id="next">What to do next</h2>
   <!-- Prompt block omitted when the decision is "No blocking issues". -->
-  <p><strong>Prompt for your coding agent</strong></p>
-  <pre><code>{{PROMPT}}</code></pre>
+  <p><strong>Prompt for your coding agent</strong><span class="hint">click to select all, then copy</span></p>
+  <pre class="prompt"><code>{{PROMPT}}</code></pre>
   <p><strong>Try it yourself</strong></p>
   <ul><li>{{CHECK}}</li></ul>
   <!-- omit when empty -->

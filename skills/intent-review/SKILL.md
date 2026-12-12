@@ -2,6 +2,7 @@
 name: intent-review
 description: Systems-level critique of coding-agent work. Plan mode checks a plan against the codebase before coding. Review mode audits uncommitted changes, a branch, a commit range or a PR for intent drift, operational System Footprint shifts, and verified correctness, performance and scaling, security and test-integrity defects. Handoff mode emits the same review as machine JSON for a fix loop. Explain mode walks through runtime behavior without code dumps.
 argument-hint: "[plan | review | explain] [--with-tests] [--handoff] [target]"
+disable-model-invocation: true
 metadata:
   paper_title: "From Code Review to Code Critique: Intent, Drift, and Spotlight for AI-Generated Diffs at Scale"
   paper_abs: "https://arxiv.org/abs/2607.29516v2"

@@ -1,7 +1,7 @@
 ---
 name: fix-review
-description: "Run one bounded review-and-fix round from an intent-review handoff. Balanced mode fixes mechanical findings and pauses on intent-sensitive ones; --auto or --yolo attempts them unattended without merging. Use when the user wants to fix review findings, continue a review loop, or run an unattended fix round."
-argument-hint: "[--auto | --yolo] [--max-rounds <n>] [handoff path]"
+description: "Run a bounded review-fix-simplify loop using intent-review --handoff. Default fixes action: fix findings and pauses on action: ask; --yolo fixes both unattended on the local feature branch."
+argument-hint: "[--yolo] [--max-rounds <n>] [handoff path]"
 disable-model-invocation: true
 ---
 
@@ -9,39 +9,81 @@ disable-model-invocation: true
 
 Input: `$ARGUMENTS`
 
-Read [references/loop.md](references/loop.md) before starting. It owns the ledger, status transitions, reviewer and fixer prompts, stop conditions and the round card.
+Run a bounded review-and-fix loop orchestrated by the main agent, with fresh read-only reviewer and fixer subagents, followed by one forward-only `simplify-code` pass.
 
-## Parse
+## Modes & Arguments
 
-- `--auto` or `--yolo`: unattended mode. They are aliases.
-- `--max-rounds <n>`: default 2, hard cap 3.
-- A path to an existing handoff JSON. Without it, run the review first.
+- **Default (no flag):** follows the `no-mistakes` action model. Auto-fixes all `new` `action: fix` findings (any severity) plus open stated-intent gaps (`partial`/`not_met` goals with `trust: "stated"`, `unproven`/`failed` checks). Pauses and asks you on `action: ask` findings, `partial`/`not_met` `inferred` goals, `harmful` unrequested changes whose remedy is removal, and any Critical/High `pre-existing` `ask`. Skips `action: ignore` and other `pre-existing` findings.
+- **`--yolo`:** hands-off local mode. Attempts both `action: fix` and `action: ask` `new` findings (plus open intent items) without pausing, and lists every `ask` judgment call it made on the final card for your diff review.
+- **`--max-rounds <n>`:** default `2`, hard cap `3`.
+- **`[handoff path]`:** optional existing `intent-review --handoff` JSON file to skip the initial review.
 
-Balanced is the default. It fixes mechanical findings and pauses on `ask`. Unattended attempts `ask` when the remedy is local and reversible, and leaves the rest as notes.
+## State (git-excluded scratch area)
+
+Store loop artifacts under `scratch/fix-review/<slug>/` when `scratch/` exists, otherwise `tmp/fix-review/<slug>/`. Before the first write, if `git check-ignore -q <dir>/x` fails, append `<dir>/` to `git rev-parse --git-path info/exclude`. Never stage it and never use `docs/reviews/`.
+
+- `round-0.json` - baseline review handoff (or copy of user-supplied handoff).
+- `round-<n>.json` - cold post-fix re-review handoff for round `n` (`1..max_rounds`).
+- `decisions.md` - short bullet list of settled human answers to `ask` items (created only when you answer an `ask`).
 
 ## Process
 
-1. **Resolve.** Get the repo root, target and slug. Use `scratch/fix-review/<slug>/` when `scratch/` exists, otherwise `tmp/fix-review/<slug>/`. Add that directory to the target repo's local git exclude (`git rev-parse --git-path info/exclude`) before the first write. Never use `docs/reviews/`.
-2. **Review and validate.** If no handoff is supplied, spawn a fresh subagent that follows `intent-review review --handoff` for the target. Give it `../intent-review/SKILL.md`, `../intent-review/references/review.md` and `../intent-review/references/handoff.md`. It must not read the ledger, a prior handoff or `docs/reviews/`. Parse the handoff with a JSON parser and validate `schema_version`, required finding and unrequested-change fields, and `coverage` arrays before touching the ledger (retry once on malformed subagent output; stop on failure).
-3. **Initialize or load the ledger.** On round 1, write the validated handoff and initialize `action: fix` findings as `open`, `action: ask` findings as `needs_human`, and `action: ignore` findings as `ignored`. Initialize a met goal or verified check as `verified`; a partial or unmet goal, unproven or failed check, and harmful unrequested change as `open`; a beneficial or neutral unrequested change as `ignored`. On later rounds, compare by stable ID and update statuses.
-4. **Select.** Balanced: open `action: fix` findings across all severities (including Critical and High), plus open partial or unmet goals, harmful unrequested changes and unproven or failed checks; keep `action: ask` findings as `needs_human` and skip `action: ignore`. In unattended mode, also attempt `action: ask` when the remedy is local and reversible.
-5. **Fix.** Spawn a fixer subagent with the selected findings and intent items, the intent contract, out-of-scope, footprint and ledger history. Require invariant-complete fixes, removal-first edits, focused verification and no scope expansion. The fixer must not run the full repository suite.
-6. **Re-review.** Spawn a fresh reviewer subagent (with `../intent-review/SKILL.md`, `../intent-review/references/review.md` and `../intent-review/references/handoff.md`) on the fix diff plus every file named by a selected finding or intent item and its sibling sites. It must not read the ledger, the prior handoff or `docs/reviews/`. Validate the returned handoff JSON before updating the ledger.
-7. **Compare.** Update statuses from `coverage.reviewed_paths` and `coverage.reviewed_symbols`, and from the new handoff. A finding or harmful unrequested change clears only when the new review covers its location and no longer reports it, or the user explicitly approves it. A goal or check clears only when the new handoff marks it met or verified, or the user approves it. Silence without coverage does not clear anything.
-8. **Card and stop.** Print the round card. Stop on no open `action: fix` findings, no `needs_human` items and no open intent items; no new fixes; the round cap; the same finding or intent-item set twice; or remaining `needs_human` (`ask`) items in balanced mode.
+1. **Preconditions.** Require a clean worktree on a dedicated feature branch. If `HEAD` is on the default branch, stop and ask for a feature branch. Resolve target, slug, and scratch directory.
+2. **Baseline review (`round-0.json`).** If a handoff path was passed, read and validate it, and confirm its `base` matches the resolved merge-base and its `head` matches `git rev-parse HEAD` (on mismatch, stop and report the stale handoff, or re-run the baseline review). Otherwise run a cold baseline review subagent following `intent-review review --handoff` (pass `<skill-dir>/../intent-review/SKILL.md`, `references/review.md`, and `references/handoff.md`). Validate stdout as JSON (`python3 -m json.tool` or `jq`) checking `schema_version == 1`, `findings[]`, `drift`, and `coverage.reviewed_paths` (retry once on malformed output; stop without writing on failure). Save `round-0.json`.
+3. **Select (round `n`).** From the latest handoff:
+   - **Default:** select `new` findings with `action: fix` (treat missing/unclear `action` as `ask`) plus `partial`/`not_met` `stated` goals and `unproven`/`failed` plan checks. Hold `action: ask` findings, `partial`/`not_met` `inferred` goals, and `harmful` unrequested changes whose remedy is removal for the user.
+   - **`--yolo`:** select `new` findings with `action: fix` or `action: ask`, plus all open intent items.
+   - If nothing is auto-selectable:
+     - In Default mode with open `ask` items, present each `ask` cleanly and ask how to resolve it (fix with instructions, accept as intentional, or skip). Append settled answers to `decisions.md`. If the user chose fixes and rounds remain, run step 4 for those; otherwise go to step 6 only if all asks were settled or explicitly skipped (else skip step 6 and print the card parked on `ask`).
+     - Otherwise go to step 6.
+4. **Fix (fresh fixer subagent).** Give the fixer ONLY the selected findings/intent items, the intent (`goals`, `out_of_scope`, `checks`), and any relevant user instructions from `decisions.md` (not the reviewer's full reasoning).
+   ```text
+   Role: fixer. Fix the selected findings on the current branch. Never push, merge, or rewrite history.
+   Mode: <default | yolo>
+   Selected items: <findings and open intent items>
+   Intent: <goals, trust, out_of_scope, checks>
+   Human instructions: <relevant entries from decisions.md, or NONE>
+
+   Rules:
+   - For each finding, state the violated invariant and enumerate every sibling site in the changed area; close the class in one round with the smallest fix or one shared boundary.
+   - Removal-first: when an unrequired path, fallback, alias, or branch causes a defect, remove it instead of hardening it.
+   - Stay inside intent and out_of_scope. Never delete tests, weaken assertions, or remove guards unless a stated goal or human instruction requires it.
+   - Run focused verification for the changed area (do not run the full repository suite).
+   - Commit only this round's fix changes on the current branch with a clear message. Never stage scratch/ or tmp/. Report fixed items, changed files, test commands/results, and anything blocked.
+   ```
+5. **Cold re-review (`round-<n>.json`).** Spawn a fresh read-only reviewer subagent (passing `<skill-dir>/../intent-review/SKILL.md`, `references/review.md`, and `references/handoff.md`). It must never read `scratch/fix-review/`, `tmp/fix-review/`, prior handoffs, or `docs/reviews/`.
+   ```text
+   Role: independent reviewer. Read-only: change no files, git state, or branches.
+   Target: <target, base..head>
+   Scope: the branch diff (<base>..<head>), with deep coverage of the fix diff, these edited files, and their sibling sites: <paths>
+   Intent: <sources, goals with trust, out_of_scope, checks>
+   Settled decisions (do not re-raise): <decisions.md bullets, or NONE>
+
+   Rules:
+   - Do not read scratch/fix-review/, tmp/fix-review/, docs/reviews/, or any prior handoff.
+   - Follow intent-review review --handoff and emit one valid JSON object on stdout (progress on stderr).
+   - List every changed file you actually read in coverage.reviewed_paths.
+   - Revert-over-patch: if a defect lives in over-engineered code a prior fix round introduced beyond what the issue needed, emit one action: ask finding recommending reverting that fix to the minimal fix instead of piling another patch on top.
+   ```
+   Validate the JSON and save `round-<n>.json`.
+   - **Positive coverage check:** confirm every file edited in step 4 appears in `coverage.reviewed_paths`, or no longer exists at `HEAD` and its finding is no longer reported (so a valid file deletion clears). Silence without coverage never clears a fix; if any still-existing edited file is uncovered, keep those fixes unverified (re-check if rounds remain, otherwise warn and park).
+   - **Stop / continue:**
+     - In Default mode, when no auto-selectable items remain and `ask` items remain, loop back to step 3's ask-presentation branch so the user can settle or skip them before stopping or simplifying.
+     - Stop the defect loop when no blocking items remain, when a fix made no changes (after one retry while rounds remain), when the same findings repeat without progress, or when `n == max_rounds`. Otherwise continue to round `n + 1` at step 3.
+6. **Simplify pass (forward-only, once).** Run `<skill-dir>/../simplify-code/SKILL.md` once on `<base>..HEAD` (in a fresh subagent or directly) only after the defect loop finishes cleanly with all Default-mode `ask` items settled or explicitly skipped (or at the end of `--yolo`). Do not loop back into defect review afterward. Commit any cleanup separately. In `--yolo`, apply refactor-only cleanups directly and list any feature/component removal candidates as notes on the card instead of deleting them.
+7. **Print the card.** Output one compact summary card (never dump raw JSON):
+   ```text
+   Fix Review (<default | yolo>) - <rounds>/<max_rounds> rounds - <status: Clean | Parked on ask | Budget exhausted | Uncovered fix>
+   Fixed: <count> findings, <count> intent items
+   Remaining: <count> open, <count> ask (<short list of ask decisions waiting, or judgment calls made in --yolo>)
+   Simplify: <applied count> applied, <asked/noted count> noted
+   Tests: <focused commands & results>
+   Artifacts: <scratch dir>
+   ```
 
 ## Safety
 
-- Start from a clean worktree or a dedicated branch. If HEAD is the default branch, stop and ask for a feature branch; do not commit there.
-- Do not commit unrelated changes or the ledger and handoff files.
-- Never push, open a PR, merge, rewrite history or touch the remote.
-- Never remove a feature, change auth, permissions, data, dependencies or configuration, or act outside `out_of_scope`.
-- Never approve a finding, lower its severity or drop it.
-- Unattended mode marks every attempted `ask` as `needs_human`.
-- If a fix produces no changes, retry while rounds remain, then park.
-
-## Output
-
-One short round card, not the full review and not the ledger. Include round, finding counts, open goal, check and unrequested-change counts, asks, stop state and the next action. Point to the ledger path.
-
-The human report is owned by `intent-review`; this skill never edits it.
+- Dedicated feature branch only; never commit on the default branch.
+- Never push, open a PR, merge, rewrite history, or touch remotes.
+- Never auto-approve a finding, lower its severity, or silently drop it. A clean round is not a merge approval.
+- Never stage or commit files under `scratch/fix-review/` or `tmp/fix-review/`.
