@@ -43,3 +43,7 @@ research/
 AGENTS.md
 GLOSSARY.md
 openspec/
+
+# Local scratch and loop state
+scratch/
+tmp/

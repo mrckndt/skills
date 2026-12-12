@@ -40,17 +40,17 @@ Install `skills` from the `/plugin` menu. The CLI equivalent of the first step i
 
 ## Workflows
 
-- **Default:** `brainstorming-with-docs` (or plan mode for a small change) -> `to-spec` -> `implement`. Covers small changes and long-lived work alike; `to-spec` can be skipped for small changes, and `implement` takes any plan file.
-- **Reviews:** `intent-review plan` before coding; after coding `bug-review` for bugs and `intent-review review` for intent drift and the final human review.
+Every stage is optional and pluggable - mix skills, plain prompts, plan mode, or [OpenSpec](https://github.com/Fission-AI/OpenSpec) as the task needs:
 
-Optionally, with [OpenSpec](https://github.com/Fission-AI/OpenSpec), if you prefer its spec and change format or its apply step:
-
-- **OpenSpec:** `brainstorming-with-docs` and/or `/openspec-explore` -> `/openspec-propose` -> `implement openspec/changes/<id>/` or `/openspec-apply-change` -> `/openspec-archive-change`.
+- **Plan & align:** `brainstorming-with-docs` (or plan mode, chat, or `/openspec-explore`).
+- **Write plan:** `to-spec` or `/openspec-propose`, plus optional `intent-review plan` before coding.
+- **Build:** `implement` (uses `tdd` where tests apply; accepts any plan file or `openspec/changes/<id>/`), `/openspec-apply-change`, or a plain prompt.
+- **Review & understand:** `intent-review review` for intent drift, footprint, and human review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast bug checks.
+- **Fix & clean:** `fix-review` runs a bounded review-and-fix loop (default fixes `action: fix` findings and pauses on `action: ask`; `--yolo` attempts both hands-off on the local branch) followed by a forward-only `simplify-code` pass. Run `simplify-code` standalone any time for repo-standards and smell cleanup. With OpenSpec, close with `/openspec-archive-change`.
 
 Notes:
 
-- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list but can still be called this way.
-- `implement` runs one `code-review` and fix pass; ask for more rounds when you want them.
+- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list so they add zero context load, and can still be called this way.
 - `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
 
 ## Credits

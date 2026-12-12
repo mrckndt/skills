@@ -14,13 +14,11 @@
   the issue tracker ..."). Upstream's issue tracker is the `docs/agents/issue-tracker.md` written by
   `setup-matt-pocock-skills` (GitHub, GitLab, local `.scratch/` markdown, or a freeform workflow), which is not ported.
   Tickets can still be passed as text or a file path, like a spec.
-- New paragraph: OpenSpec change folders (`openspec instructions apply --change <id> --json` when the CLI exists,
-  else read the change files; stop if it reports blocked or all done; tick task checkboxes as each task is done;
-  `/openspec-archive-change` warns about open boxes and asks before archiving).
-- New line: note the current commit before starting (after committing an uncommitted OpenSpec change folder, when
-  working from one).
+- Added OpenSpec change folder support (`openspec instructions apply --change <id> --json` when the CLI exists, else
+  read the change files; commit an uncommitted OpenSpec folder first; stop if it reports blocked or all done; tick task
+  checkboxes as each task is done).
 - "at pre-agreed seams" became "at the seams the spec or plan names, or else the seams you state (see `tdd`)",
   matching the `tdd` edit.
-- `code-review` call: passes the noted commit as fixed point and the spec or plan (path, or text if it exists only in
-  the conversation), so it doesn't stop to ask; names the plugin form `skills:code-review` so Claude Code doesn't pick
-  a built-in `code-review` skill.
+- Removed the trailing `code-review` call ("Then call the Skill tool with \"code-review\" to review the work. Commit
+  any fixes on top."). Review, fixing, and cleanup are decoupled into optional skills (`intent-review`, `bug-review`,
+  `fix-review`, `simplify-code`) so implementation stays single-purpose and pluggable.
