@@ -7,7 +7,6 @@ Build a clear, visual runtime walkthrough of a component, workflow, algorithm, d
 1. **Target:** a component, file, symbol, workflow, algorithm, diff, range or PR. Resolve changes with `SKILL.md` Step 2; otherwise locate directly. With no target and no current changes, ask one question.
 2. **Trace real code:** follow actual execution, data flow or structure from trigger to outcome. Cover at least one normal path and one failure, blocked or boundary path. For a change, focus on before vs. after.
 3. **Check claims & costs:** use `GLOSSARY.md` vocabulary when present. Flag verified discrepancies between runtime behavior and comments, docs, commits or PR claims. State scaling or I/O costs where they matter (plain Big-O over what `n` counts; flag `O(n^2)` and N+1).
-4. **Stay readable:** make system components, state and data flows the subjects of sentences; define practical mechanisms in one short clause on first use; put exact locations at the end of a line as trailing reference tags; skip code dumps unless asked.
 
 ## Step 2: Pick the Shape and Visuals
 

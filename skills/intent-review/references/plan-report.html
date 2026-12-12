@@ -44,14 +44,15 @@
   pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
   pre code { background: none; padding: 0; }
   pre.prompt { user-select: all; cursor: copy; }
-  .hint { color: var(--muted); font-size: .8rem; font-weight: 400; margin-left: .5rem; }
+  .hint { color: var(--muted); font-size: .8rem; font-weight: 400; }
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; color: var(--muted); font-size: .875rem; margin: 0 0 1.5rem; }
   .meta dt { font-weight: 600; } .meta dd { margin: 0; }
   .verdict { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--info); border-radius: 10px; padding: 1.1rem 1.3rem; }
   .verdict.ok { border-left-color: var(--ok); } .verdict.warn { border-left-color: var(--warn); }
   .verdict .decision { font-size: 1.3rem; font-weight: 700; margin: 0 0 .35rem; }
-  .verdict dl, .kv { display: grid; grid-template-columns: max-content 1fr; gap: .65rem 1.25rem; margin: .85rem 0 0; padding-top: .85rem; border-top: 1px solid var(--line); font-size: .95rem; }
-  .kv { border-top: 0; padding-top: 0; margin-top: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; }
+  .verdict dl, .kv { display: grid; grid-template-columns: max-content 1fr; gap: .65rem 1.25rem; font-size: .95rem; }
+  .verdict dl { margin: .85rem 0 0; padding-top: .85rem; border-top: 1px solid var(--line); }
+  .kv { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; }
   .verdict dt, .kv dt { font-weight: 600; color: var(--muted); }
   .verdict dd, .kv dd { margin: 0; }
   @media (max-width: 40rem) { .verdict dl, .kv { grid-template-columns: 1fr; gap: .2rem; } .verdict dt, .kv dt { margin-top: .65rem; } }
@@ -120,7 +121,7 @@
   </ul>
 
   <h2 id="next">Prompt for your next session</h2>
-  <p class="hint" style="margin-left:0">click to select all, then copy</p>
+  <p class="hint">click to select all, then copy</p>
   <pre class="prompt"><code>{{PROMPT}}</code></pre>
 
   <p class="note">Ask about any boundary, caller or rule for the exact source lines.</p>
