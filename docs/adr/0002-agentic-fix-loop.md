@@ -12,7 +12,7 @@
 ## Consequences
 
 - The human report keeps its existing caps; `--handoff` carries every verified finding.
-- `fix-review` has two clear modes: **Default** (pure `no-mistakes` action model: auto-fixes `action: fix` and stated-goal/check gaps, pauses on `action: ask`, inferred-goal gaps, and component removals) and **`--yolo`** (hands-off local mode attempting both `fix` and `ask`, never pushing or merging), capped at 2 rounds by default (3 max).
+- `fix-review` has two clear modes: **Default** (pure `no-mistakes` action model: auto-fixes `action: fix` and stated-goal/check gaps, pauses on `action: ask`, inferred-goal gaps, and component removals) and **`--yolo`** (hands-off local mode attempting both `fix` and `ask`, never pushing or merging), capped at 1 round by default (2 max).
 - Cold re-reviews receive settled human decisions (`decisions.md`) and the revert-over-patch rule, and never read `scratch/fix-review/`, `tmp/fix-review/`, prior handoffs, or `docs/reviews/`.
 - A fix clears only when the cold re-review covers its edited file in `coverage.reviewed_paths` and no longer reports it.
 - `simplify-code` runs automatically once at the end of `fix-review` (forward-only, never re-entering the defect loop) and remains callable standalone.
