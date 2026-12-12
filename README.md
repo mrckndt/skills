@@ -7,10 +7,10 @@ A small, portable set of Agent Skills, following the [Agent Skills specification
 Every stage is optional and pluggable - mix skills, plain prompts, plan mode, or [OpenSpec](https://github.com/Fission-AI/OpenSpec) as the task needs:
 
 - **Plan & align:** `brainstorming-with-docs` (or plan mode, chat, or `/openspec-explore`).
-- **Write plan:** `to-spec` or `/openspec-propose`, plus optional `intent-review plan` before coding.
-- **Build:** `implement` (uses `tdd` where tests apply; accepts any plan file or `openspec/changes/<id>/`), `/openspec-apply-change`, or a plain prompt.
-- **Review & understand:** `intent-review review` for intent drift, footprint, and human review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast bug checks.
-- **Fix & clean:** `fix-review` runs a bounded review-and-fix loop (default fixes `action: fix` findings and pauses on `action: ask`; `--yolo` attempts both hands-off on the local branch) followed by a forward-only `simplify-code` pass. Run `simplify-code` standalone any time for repo-standards and smell cleanup. With OpenSpec, close with `/openspec-archive-change`.
+- **Write plan:** `to-spec` (or `/openspec-propose`), plus optional `intent-review plan` before coding.
+- **Build:** `implement` (accepts any plan/spec file), a plain prompt, or `/openspec-apply-change`.
+- **Review & understand:** `intent-review review` for intent drift, footprint, and where to focus your review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast, report-only bug checks.
+- **Fix & clean:** `fix-review` runs a bounded review-fix loop that fixes what it can and pauses where a fix needs a judgment call (`--yolo` decides those itself, hands-off, on the local branch), then one `simplify-code` pass. `simplify-code` also runs standalone for repo standards and smell cleanup (`--report` lists candidates without editing). (OpenSpec: close with `/openspec-archive-change`.)
 
 Notes:
 
