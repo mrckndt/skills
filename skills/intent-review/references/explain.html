@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+  Intent review Explain shell (explain.md Step 3).
+  Minimal visual wrapper - choose headings, flow, diagrams, tables and callouts to fit the topic.
+  HTML-escape all text; keep the CSP meta tag; add no <script>, external stylesheet, font or image.
+  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows, using unique ids if needed):
+    <figure class="diagram">
+      <svg viewBox="0 0 720 180" role="img" aria-label="Short description">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
+        <rect class="box box-info" x="20" y="55" width="160" height="60" rx="10"/>
+        <text class="label" x="100" y="82">Trigger</text>
+        <text class="sublabel" x="100" y="100">short subtitle</text>
+        <line class="edge" x1="180" y1="85" x2="255" y2="85" marker-end="url(#arr)"/>
+      </svg>
+      <figcaption>One-line takeaway explaining what the figure shows.</figcaption>
+    </figure>
+  Use trailing locations as <span class="loc"><code>path</code> (<code>symbol</code>)</span>.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Walkthrough: {{TOPIC}}</title>
+<style>
+  :root {
+    --bg: #fbfbfa; --fg: #1f2328; --muted: #59636e; --line: #d8dee4; --card: #ffffff; --code: #f3f4f6;
+    --ok: #1a7f37; --ok-bg: #dafbe1; --warn: #9a6700; --warn-bg: #fff8c5; --bad: #cf222e; --bad-bg: #ffebe9;
+    --info: #0969da; --info-bg: #ddf4ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630;
+      --ok: #3fb950; --ok-bg: #12261e; --warn: #d29922; --warn-bg: #272115; --bad: #f85149; --bad-bg: #2d1416;
+      --info: #4493f8; --info-bg: #121d2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 54rem; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+  h1 { font-size: 1.55rem; line-height: 1.3; margin: 0 0 .45rem; }
+  h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+  p, ul, ol { margin: 0 0 .75rem; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: .3rem 0; }
+  code, pre { font: .85em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: .9rem 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
+  .meta { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; color: var(--muted); font-size: .875rem; margin: 0 0 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: .75rem 0; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: .75rem 0; }
+  @media (max-width: 44rem) { .split { grid-template-columns: 1fr; } }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--info); border-radius: 8px; padding: .85rem 1.1rem; margin: 1rem 0; }
+  .callout.ok { border-left-color: var(--ok); } .callout.warn { border-left-color: var(--warn); } .callout.bad { border-left-color: var(--bad); }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; vertical-align: .1em; white-space: nowrap; }
+  .ok-b { color: var(--ok); background: var(--ok-bg); } .warn-b { color: var(--warn); background: var(--warn-bg); }
+  .bad-b { color: var(--bad); background: var(--bad-bg); } .info-b { color: var(--info); background: var(--info-bg); }
+  .loc { display: block; color: var(--muted); font-size: .85rem; margin-top: .15rem; }
+  .note { color: var(--muted); font-style: italic; font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: .93rem; }
+  th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--code); font-weight: 600; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: .5rem 0; }
+  summary { cursor: pointer; padding: .6rem .9rem .6rem 2rem; font-weight: 600; position: relative; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; position: absolute; left: .9rem; color: var(--muted); }
+  details[open] > summary::before { content: "▾"; }
+  details > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
+  details > :last-child { margin-bottom: .9rem; }
+  figure.diagram { margin: 1.25rem 0; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  figure.diagram svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  figure.diagram figcaption { margin-top: .65rem; font-size: .875rem; color: var(--muted); }
+  svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  svg .box-info { fill: var(--info-bg); stroke: var(--info); }
+  svg .box-ok { fill: var(--ok-bg); stroke: var(--ok); }
+  svg .box-warn { fill: var(--warn-bg); stroke: var(--warn); }
+  svg .box-bad { fill: var(--bad-bg); stroke: var(--bad); }
+  svg .group { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  svg .edge-ok { stroke: var(--ok); } svg .edge-warn { stroke: var(--warn); } svg .edge-bad { stroke: var(--bad); } svg .edge-info { stroke: var(--info); }
+  svg .edge-dashed { stroke-dasharray: 5 4; }
+  svg .label { fill: var(--fg); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+  svg .sublabel { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+  svg .elabel { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+  @media print { main { padding: 0; } figure.diagram, details, .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{TOPIC}}</h1>
+  <div class="meta">
+    <span><strong>Date:</strong> {{DATE}}</span>
+    <span><strong>Repository:</strong> {{REPOSITORY}}</span>
+    <span><strong>Target:</strong> {{TARGET}}</span>
+  </div>
+
+  <!-- Freeform walkthrough content: pick the sections, inline SVG diagrams, tables, splits and callouts that fit the topic. -->
+  {{CONTENT}}
+</main>
+</body>
+</html>

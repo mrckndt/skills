@@ -97,5 +97,6 @@ Additions not from the paper:
 - optional test runs with `--with-tests` (`review.md` Step 4);
 - test and guard integrity checks against reward hacking and test tampering by coding agents;
 - prior-commit invariants via `git log -L` on the riskiest blocks;
-- the pre-code plan review, whose closing prompt writes goals, boundaries, rules and checks into the plan file (`references/plan.md`);
-- the saved Markdown and HTML Report of each review (`references/review.md` Step 7), never read by later reviews.
+- the pre-code plan review, whose closing prompt writes goals, boundaries, rules and checks into the plan file (`references/plan.md`) and saves a Markdown + HTML Report in `docs/reviews/`;
+- the visual runtime walkthrough (`references/explain.md`), saving a topic-driven inline-SVG HTML page in `docs/reviews/`;
+- the saved Markdown and HTML Report of each change review (`references/review.md` Step 7); nothing in `docs/reviews/` is ever read by later reviews.
