@@ -2,6 +2,21 @@
 
 A small, portable set of Agent Skills, following the [Agent Skills specification](https://agentskills.io/specification).
 
+## Workflows
+
+Every stage is optional and pluggable - mix skills, plain prompts, plan mode, or [OpenSpec](https://github.com/Fission-AI/OpenSpec) as the task needs:
+
+- **Plan & align:** `brainstorming-with-docs` (or plan mode, chat, or `/openspec-explore`).
+- **Write plan:** `to-spec` or `/openspec-propose`, plus optional `intent-review plan` before coding.
+- **Build:** `implement` (uses `tdd` where tests apply; accepts any plan file or `openspec/changes/<id>/`), `/openspec-apply-change`, or a plain prompt.
+- **Review & understand:** `intent-review review` for intent drift, footprint, and human review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast bug checks.
+- **Fix & clean:** `fix-review` runs a bounded review-and-fix loop (default fixes `action: fix` findings and pauses on `action: ask`; `--yolo` attempts both hands-off on the local branch) followed by a forward-only `simplify-code` pass. Run `simplify-code` standalone any time for repo-standards and smell cleanup. With OpenSpec, close with `/openspec-archive-change`.
+
+Notes:
+
+- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list so they add zero context load, and can still be called this way.
+- `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
+
 ## Install
 
 ### Claude Code
@@ -37,21 +52,6 @@ In a `cursor-agent` session:
 ```
 
 Install `skills` from the `/plugin` menu. The CLI equivalent of the first step is `cursor-agent plugin marketplace add https://github.com/mrckndt/skills`; update with `cursor-agent plugin marketplace update https://github.com/mrckndt/skills`.
-
-## Workflows
-
-Every stage is optional and pluggable - mix skills, plain prompts, plan mode, or [OpenSpec](https://github.com/Fission-AI/OpenSpec) as the task needs:
-
-- **Plan & align:** `brainstorming-with-docs` (or plan mode, chat, or `/openspec-explore`).
-- **Write plan:** `to-spec` or `/openspec-propose`, plus optional `intent-review plan` before coding.
-- **Build:** `implement` (uses `tdd` where tests apply; accepts any plan file or `openspec/changes/<id>/`), `/openspec-apply-change`, or a plain prompt.
-- **Review & understand:** `intent-review review` for intent drift, footprint, and human review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast bug checks.
-- **Fix & clean:** `fix-review` runs a bounded review-and-fix loop (default fixes `action: fix` findings and pauses on `action: ask`; `--yolo` attempts both hands-off on the local branch) followed by a forward-only `simplify-code` pass. Run `simplify-code` standalone any time for repo-standards and smell cleanup. With OpenSpec, close with `/openspec-archive-change`.
-
-Notes:
-
-- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only skills (`disable-model-invocation: true`) are hidden from the model's list so they add zero context load, and can still be called this way.
-- `brainstorming` and `brainstorming-with-docs` alias `grilling` and `grill-with-docs`, so the agent shows both names.
 
 ## Credits
 
