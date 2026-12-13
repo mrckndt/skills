@@ -10,7 +10,7 @@ Every stage is optional and pluggable - mix skills, plain prompts, plan mode, or
 - **Write plan:** `to-spec` (or `/openspec-propose`), plus optional `intent-review plan` before coding.
 - **Build:** `implement` (accepts any plan/spec file), a plain prompt, or `/openspec-apply-change`.
 - **Review & understand:** `intent-review review` for intent drift, footprint, and where to focus your review; `intent-review explain` for runtime walkthroughs; `bug-review` for fast, report-only bug checks.
-- **Fix & clean:** `fix-review` runs a bounded review-fix loop that fixes what it can and pauses where a fix needs a judgment call (`--yolo` decides those itself, hands-off, on the local branch), then one `simplify-code` pass. `simplify-code` also runs standalone for repo standards and smell cleanup (`--report` lists candidates without editing). (OpenSpec: close with `/openspec-archive-change`.)
+- **Fix & clean:** `fix-review` runs a bounded review-fix loop that fixes what it can and pauses where a fix needs a judgment call (`--yolo` decides those itself except feature/component removals, hands-off, on the local branch), then one `simplify-code` pass. `simplify-code` also runs standalone for repo standards and smell cleanup (`--report` lists candidates without editing). (OpenSpec: close with `/openspec-archive-change`.)
 
 Notes:
 

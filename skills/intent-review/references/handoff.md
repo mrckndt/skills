@@ -7,28 +7,33 @@ Machine contract for `intent-review review --handoff`. `fix-review` consumes it;
 - Print one JSON object to stdout (no prose, no fenced block, no trailing text). Put progress on stderr.
 - Include every verified finding; the human Spotlight caps do not apply.
 - Save no Report and never read `docs/reviews/`, `scratch/fix-review/`, or `tmp/fix-review/`.
-- Schema version is `1`.
+- Never ask interactive questions; when no intent source states a goal, proceed with inferred goals and note it in `notes`.
+- Schema version is `2`.
 
 ## Schema
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "target": "branch feat/example",
-  "base": "abc1234",
-  "head": "def5678",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "head": "89abcdef0123456789abcdef0123456789abcdef",
+  "dirty": false,
   "intent": {
     "sources": ["docs/plans/example.md"],
     "goals": [
       {
+        "id": "G1",
         "text": "Reject duplicate refunds for the same payment",
         "trust": "stated"
       }
     ],
     "out_of_scope": ["Refund UI changes"],
+    "rules_and_limits": ["At most 1 DB query per refund check"],
     "checks": [
       {
         "text": "A second refund for the same payment returns 409",
+        "trust": "stated",
         "status": "verified"
       }
     ]
@@ -36,6 +41,7 @@ Machine contract for `intent-review review --handoff`. `fix-review` consumes it;
   "drift": {
     "goals": [
       {
+        "goal_id": "G1",
         "goal": "Reject duplicate refunds for the same payment",
         "status": "met",
         "evidence": "The refund path checks existing refunds for the payment."
@@ -92,25 +98,31 @@ Machine contract for `intent-review review --handoff`. `fix-review` consumes it;
       "notes": "Focused suite."
     }
   ],
+  "notes": [],
   "decision": "Fix first"
 }
 ```
 
 ## Field rules
 
-- **`trust`** - `stated` only when the user or a user-named plan states the goal; otherwise `inferred`. An inferred goal never licenses deleting tests, weakening assertions, or removing guards.
-- **`intent.checks[].status`** - `verified | unproven | failed`.
-- **`drift.goals[].status`** - `met | partial | not_met`.
-- **`drift.unrequested_changes[].rating`** - `beneficial | neutral | harmful`.
+- **`base`, `head`, `dirty`** - full commit SHAs as printed by `git rev-parse` (supports SHA-1 and SHA-256). Set `dirty: true` for staged or unstaged tracked changes, or non-ignored untracked files (`head` alone does not capture them).
+- **`intent.goals[].id` & `drift.goals[].goal_id`** - stable, unique, non-empty IDs (`G1`, `G2`, ...) with an exact 1-to-1 link between `intent.goals[]` and `drift.goals[]`. For `trust` (`stated | inferred`) on goals and `intent.checks[]`, follow `review.md` Step 1.
+- **`intent.rules_and_limits`** - list of `Rules and Scaling Limits` constraints loaded from the plan or OpenSpec change (`[]` when none).
+- **`intent.checks[].status`** - `verified | unproven | failed`; each check carries `trust`: `stated | inferred` and optional `settled: true` (default `false`).
+- **`drift.goals[].status`** - `met | partial | not_met`, with optional `settled: true` (default `false`).
+- **`drift.unrequested_changes[].rating`** - `beneficial | neutral | harmful`, with optional `settled: true` (default `false`).
+- **`settled` (optional boolean on `drift.goals[]`, `intent.checks[]`, `drift.unrequested_changes[]`)** - set `true` only when matching a caller-supplied human exception (never autonomously). Preserves factual `status`/`rating` while excluding the item from selection and its goal/check/UC Decision trigger (real test-failure and test-integrity rules still apply).
+- **`drift.label`** - `Perfect alignment | Minor drift | Moderate drift | Significant drift | Major drift`.
 - **`footprint[].category`** - one of the twelve review categories: `external_http_api`, `auth_permissions_trust`, `db_schema_writes`, `files_storage_subprocesses`, `deps_config_env`, `state_timers_concurrency`, `behavior_shifts`, `observability_diagnostics`, `error_handling_gaps`, `duplication_bypassed_helpers`, `complexity_control_flow`, `performance_scaling`.
-- **`findings[].action`** (classify by both topic and remedy):
-  - `fix` - objective, non-user-visible defect (`new` only) whose minimal remedy stays inside stated intent and out-of-scope (correctness, error handling, security, performance).
-  - `ask` - touches product behavior, author intent, or access-policy ambiguity; OR the smallest honest remedy adds durable state, a schema change, background/retry/persistence machinery, a new subsystem, or otherwise extends the change beyond stated intent; OR an unrequired component whose recommended remedy is removal. When unclear or omitted, default to `ask`.
-  - `ignore` - informational, duplicate, or `pre-existing` outside change scope. Never mark `pre-existing` as `fix` (use `ask` only for Critical/High pre-existing hazards on touched paths).
-- **`new_or_preexisting`** - `new | pre-existing`.
-- **`coverage.reviewed_paths`** - every changed file the reviewer actually read and judged in this round. Set `complete: true` only when every file in the requested scope was read.
-- **`tests[].result`** - `pass | fail | not_run | environment_blocked`.
-- **`decision`** - `No blocking issues | Check before merging | Fix first`.
+- **`findings[]` enums** - lowercase: `severity` (`critical | high | medium | low`), `confidence` (`high | medium | low`), `category` (`correctness | security | performance | intent | test-integrity | docs`), `new_or_preexisting` (`new | pre-existing`). `location.symbol`, `start_line`, and `end_line` may be `null` for file-level findings.
+- **`findings[].action`** (assigned at Reconcile by both topic and remedy; deduplicate before emitting):
+  - `fix` - objective, non-user-visible `new` defect (`correctness`, `security`, `performance`, `test-integrity`, `docs`) whose minimal remedy stays inside stated intent and out-of-scope.
+  - `ask` - touches product behavior, author intent, or access-policy ambiguity; OR the smallest honest remedy adds durable state, a schema change, background/retry/persistence machinery, a new subsystem, or otherwise extends the change beyond stated intent; OR a Critical/High `pre-existing` hazard on touched paths; OR an unrequired component whose recommended remedy is removal. When unclear or omitted, default to `ask`.
+  - `ignore` - informational or other `pre-existing` findings outside change scope. Never mark `pre-existing` as `fix`.
+- **`coverage.reviewed_paths`** - every changed file actually read and judged in this round. For ordinary scope accounting, lockfiles, generated files, and deleted files inspected via `--stat` and diff headers (`review.md` Step 2B) count as covered and are listed in `coverage.reviewed_paths`; any file edited, deleted, or reverted by a fixer round (even if resulting in an empty net branch diff) requires inspecting the fix diff / relevant changed entries and listing its path in `coverage.reviewed_paths`. Set `complete: true` only when every file in the requested scope (and every fix-round edited path on re-review) is covered.
+- **`tests`** - `[]` when `--with-tests` was not passed; otherwise one entry per command with `result`: `pass | fail | not_run | environment_blocked`.
+- **`notes`** - short strings for Verdict notes (for example: inferred intent, accepted exceptions applied at Reconcile, `"isolation degraded"` if nested subagents were unavailable, unverified `"tests pass"` claims).
+- **`decision`** - `No blocking issues | Check before merging | Fix first`, computed by the Decision rules in `review.md` Step 5. Judges the change only; `pre-existing` `ask` items do not alter `decision`.
 
 ## Validation
 

@@ -4,7 +4,7 @@ Critique a plan, spec, issue or prompt **before** implementation: is the intent 
 
 ## Step 1: Locate the Plan and Extract Intent
 
-1. **Find the plan**, in order: a path or plan named in the request, or pasted text; a plan visible in this conversation; or auto-discovered from active OpenSpec change folders (`openspec/changes/<id>/`, excluding `openspec/changes/archive/`: `proposal.md`, `design.md`, `specs/`, `tasks.md`) and plan files in `docs/plans/`, `plans/` or `.cursor/plans/` - pick the newest candidate across all of them (ask if ambiguous) and confirm any auto-discovered plan with the user before reviewing. Ask before reading outside the repo unless passed. If nothing is found, ask and stop.
+1. **Find the plan**, in order: a path or plan named in the request, or pasted text; a plan visible in this conversation; or auto-discovered from the **plan locations** in `SKILL.md` - pick the newest candidate across all of them (ask if ambiguous) and confirm any auto-discovered plan with the user before reviewing. Ask before reading outside the repo unless passed. If nothing is found, ask and stop.
 2. **Extract:** a Goal List (1 to 8 imperative outcome sentences), the focus area the user is least sure about, and `Out of scope`.
 3. **Ask only when needed:** if goals or key boundaries are missing or ambiguous, ask one consolidated question. Otherwise proceed and state assumed defaults.
 
@@ -14,9 +14,9 @@ Check the repository directly instead of trusting claims in the plan:
 
 1. **Targets, callers & redundancy:** inspect every route, interface, worker, schema or config the plan touches, plus upstream and downstream callers. Search by domain concept (not just the plan's wording) for existing helpers or behavior that already solve part of this with a smaller blast radius.
 2. **Invariants, ADRs & glossary:** load base-revision rules (`SKILL.md` Core Rule 3), `GLOSSARY.md` and `docs/adr/` in the touched area. Record invariants to preserve (tenant scoping, auth checks, idempotency, transaction order, backwards compatibility) and flag only real ADR or terminology conflicts.
-3. **Material footprint & scaling:** note only concrete shifts in external I/O, auth/trust, DB schema/writes, files/subprocesses, config/deps, state/concurrency or existing behavior. Estimate Big-O over what `n` counts and count hot-path costs (N+1 calls, extra round trips, wide locks, unbounded memory); propose a cheaper design when risky.
+3. **Material footprint & scaling:** note only concrete shifts in external I/O, auth/trust, DB schema/writes, files/subprocesses, config/deps, state/concurrency or existing behavior. Flag scaling risks and hot-path costs as counts (superlinear paths, N+1 calls, extra round trips, wide locks, unbounded memory; when scaling is non-linear or risky, use plain-text Big-O like `O(n^2)` and say what `n` counts); propose a cheaper design when risky.
 4. **Door & rollout:** classify as a **two-way door** (cheap to revert) or **one-way door** (hard to reverse: destructive migrations, public contract breaks, auth semantics), name the blast radius, flag-off/rollback behavior, failure visibility, and whether a wide refactor needs **expand-contract** sequencing.
-5. **Design & test seams:** check whether planned modules stay deep behind small interfaces (deletion test) and whether minimal, high-level public **test seams** are named for `tdd`.
+5. **Design & test seams:** check whether planned modules stay deep behind small interfaces (internals changeable without breaking callers) and whether minimal, high-level public **test seams** are named for `tdd`.
 6. **Falsifiable checks:** write concrete positive, negative, boundary, rollback and regression checks so an implementer cannot pass with happy-path or tautological tests.
 
 ## Step 3: Emit the Plan Review
@@ -43,7 +43,7 @@ Check the repository directly instead of trusting claims in the plan:
 - **Simpler alternative**: <existing art or smaller design - `path/file.ext` (`symbolName`)>
 - **Affected callers**: <upstream and downstream effects - `path/file.ext` (`symbolName`)>
 - **Design & test seams**: <module depth and agreed high-level seams for `tdd` - `path/file.ext` (`symbolName`)>
-- **Performance & scaling**: <Big-O over what `n` counts and hot-path costs as counts, or a cheaper design>
+- **Performance & scaling**: <scaling risks and hot-path costs as counts, or a cheaper design>
 - **Rollout & diagnostics**: <flag-off behavior, rollback or expand-contract need, failure visibility>
 
 ## Checks the implementation must pass

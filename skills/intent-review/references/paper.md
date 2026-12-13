@@ -84,7 +84,7 @@ The paper's closing question: "did the agent do what you intended, and where sho
 | Five drift buckets | `review.md` Step 3, as informational labels only; the decision uses goals, harmful UCs, verified findings and tests, because the middle buckets are unreliable |
 | Non-agentic two-stage reviewer: generator + five-criterion critic | `review.md` Step 2B (main agent generates footprint and candidates in one pass) and Step 5 (one fresh-context Verifier applies the five Spotlight criteria). Adapted as an agentic local workflow (reading callers, siblings and git history for stronger grounding), so ARCTIC's 5x-token / 6x-latency figures do not transfer directly |
 | Focused, low-overhead isolation | Only two subagents, both for isolation: the blind backtranslator (must not see intent) and the cold verifier (judges candidates without generator reasoning) |
-| Prioritize correctness, security, performance over nits | `SKILL.md` Core Rule 5 |
+| Prioritize correctness, security, performance over nits | `SKILL.md` Core Rule 5 (subjective design/refactoring and code-quality smells are handed to `simplify-code`) |
 | Change Structure paragraph and goal checklist | "In plain words" and "Did it do what you asked?" output sections |
 | Key Milestones from agent trajectory | Omitted (CLI reviews lack structured trajectory logs; `explain` mode provides a runtime walkthrough instead) |
 | Streamlined path for low-drift, no-finding diffs | "No blocking issues" decision, worded as not a sign-off given the higher revert rate |
@@ -99,4 +99,5 @@ Additions not from the paper:
 - prior-commit invariants via `git log -L` on the riskiest blocks;
 - the pre-code plan review, whose closing prompt writes goals, boundaries, rules and checks into the plan file (`references/plan.md`) and saves a Markdown + HTML Report in `docs/reviews/`;
 - the visual runtime walkthrough (`references/explain.md`), saving a topic-driven inline-SVG HTML page in `docs/reviews/`;
-- the saved Markdown and HTML Report of each change review (`references/review.md` Step 7); nothing in `docs/reviews/` is ever read by later reviews.
+- the saved Markdown and HTML Report of each change review (`references/review.md` Step 7); nothing in `docs/reviews/` is ever read by later reviews;
+- the machine-readable `--handoff` JSON contract (`references/handoff.md`) that feeds the bounded `fix-review` loop without changing the read-only review engine.

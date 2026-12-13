@@ -116,10 +116,11 @@
   </dl>
 
   <!-- Verdict first: it is what the reader needs before anything else. Class: ok = No blocking issues,
-       warn = Check before merging, bad = Fix first. -->
+       warn = Check before merging, bad = Fix first.
+       Drift badge: ok-b = Perfect alignment, warn-b = Minor or Moderate drift, bad-b = Significant or Major drift. -->
   <section id="verdict" class="verdict {{ok|warn|bad}}">
     <p class="decision">{{DECISION}}</p>
-    <p>{{WHY}}</p>
+    <p>{{DECISION_WHY}}</p>
     <dl>
       <dt>Drift</dt><dd><span class="badge {{ok-b|warn-b|bad-b}}">{{DRIFT_LABEL}}</span> {{DRIFT_REASON}}</dd>
       <dt>Tests</dt><dd>{{TESTS}}</dd>
@@ -138,29 +139,33 @@
     <!-- One per goal. Class and mark: met ✓, partial ◐, notmet ✗. -->
     <li class="met"><span class="mark">✓</span><span>{{GOAL}} - {{EVIDENCE}}</span></li>
     <!-- One per unrequested change. Badge: ok-b Beneficial, muted-b Neutral, bad-b Harmful. -->
-    <li class="uc"><span class="mark">+</span><span>{{CHANGE}} <span class="badge {{ok-b|muted-b|bad-b}}">{{RATING}}</span> {{WHY}}</span></li>
+    <li class="uc"><span class="mark">+</span><span>{{CHANGE}} <span class="badge {{ok-b|muted-b|bad-b}}">{{RATING}}</span> {{UC_WHY}}</span></li>
   </ul>
   <!-- Plan checks, omit when empty. Badge: ok-b Verified, warn-b Unproven, bad-b Failed. -->
   <ul>
-    <li><span class="badge {{ok-b|warn-b|bad-b}}">{{CHECK_STATUS}}</span> {{CHECK}}</li>
+    <li><span class="badge {{ok-b|warn-b|bad-b}}">{{CHECK_STATUS}}</span> {{PLAN_CHECK}}</li>
   </ul>
 
   <h2 id="footprint">System footprint</h2>
   <!-- One <details> per non-empty category, open by default; or the single "All twelve ... were checked" sentence as a <p>.
+       Severity badge: bad-b = Critical or High, warn-b = Medium, info-b = Low.
        An entry ending in "→ Finding <n>" becomes the second <li> form: class "backed" plus that finding's severity in lowercase,
-       and a link whose badge matches the finding's severity badge. Other entries use the plain form. -->
+       and a link whose badge matches the finding's severity badge. Other entries use the plain form.
+       Omit (<code>{{SYMBOL}}</code>) or <span class="loc"> when an entry is file-level or has no symbol. -->
   <details open>
-    <summary>{{CATEGORY}} <span class="badge muted-b">{{N}}</span></summary>
+    <summary>{{CATEGORY}} <span class="badge muted-b">{{COUNT}}</span></summary>
     <ul>
       <li>{{DELTA}} <span class="loc"><code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></li>
-      <li class="backed {{critical|high|medium|low}}">{{DELTA}} <a class="ref badge {{bad-b|warn-b|info-b}}" href="#f{{N}}">→ Finding {{N}}</a> <span class="loc"><code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></li>
+      <li class="backed {{critical|high|medium|low}}">{{DELTA}} <a class="ref badge {{bad-b|warn-b|info-b}}" href="#f{{FINDING_N}}">→ Finding {{FINDING_N}}</a> <span class="loc"><code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></li>
     </ul>
   </details>
 
   <h2 id="spotlight">Spotlight: where to look</h2>
-  <!-- One card per printed Spotlight finding, in review order; class is the severity in lowercase. Or <p>Nothing needs a closer look.</p> -->
-  <details id="f{{N}}" class="finding {{critical|high|medium|low}}" open>
-    <summary>{{N}}. <span class="badge {{bad-b|warn-b|info-b}}">{{SEVERITY}}</span> <span class="badge muted-b">{{CATEGORY}}</span> {{TITLE}}
+  <!-- One card per printed Spotlight finding, in review order; class is the severity in lowercase.
+       Severity badge: bad-b = Critical or High, warn-b = Medium, info-b = Low.
+       Omit (<code>{{SYMBOL}}</code>) for file-level findings. Or <p>Nothing needs a closer look.</p> -->
+  <details id="f{{FINDING_N}}" class="finding {{critical|high|medium|low}}" open>
+    <summary>{{FINDING_N}}. <span class="badge {{bad-b|warn-b|info-b}}">{{SEVERITY}}</span> <span class="badge muted-b">{{CATEGORY}}</span> {{TITLE}}
       <span class="loc">Confidence {{CONFIDENCE}} · <code>{{PATH}}</code> (<code>{{SYMBOL}}</code>)</span></summary>
     <dl>
       <dt>What can go wrong</dt><dd>{{WHAT_CAN_GO_WRONG}}</dd>
@@ -174,7 +179,7 @@
   <p><strong>Prompt for your coding agent</strong><span class="hint">click to select all, then copy</span></p>
   <pre class="prompt"><code>{{PROMPT}}</code></pre>
   <p><strong>Try it yourself</strong></p>
-  <ul><li>{{CHECK}}</li></ul>
+  <ul><li>{{TRY_CHECK}}</li></ul>
   <!-- omit when empty -->
   <p><strong>Pre-existing high-risk issues on touched paths</strong></p>
   <ul><li>{{ISSUE}}</li></ul>
