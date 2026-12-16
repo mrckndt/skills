@@ -49,7 +49,7 @@ Match the mode word only as a standalone argument, never inside a flag, path or 
 
 The user may name a plan, spec or issue in plain words in the request ("the plan is in docs/plans/x.md"). Treat it as the intent source in review mode and as the plan to critique in plan mode.
 
-**Plan locations** (shared by plan discovery and backtranslator exclusions): active OpenSpec change folders (`openspec/changes/<id>/`, excluding `openspec/changes/archive/`: `proposal.md`, `design.md`, `specs/`, `tasks.md`) and plan files in `docs/plans/`, `plans/` or `.cursor/plans/`.
+**Plan locations** (shared by plan discovery and backtranslator exclusions): active OpenSpec change folders (`openspec/changes/<id>/`, excluding `openspec/changes/archive/`: `proposal.md`, `design.md`, `specs/`, `tasks.md`), spec files in `docs/specs/`, and plan files in `docs/plans/`, `plans/` or `.cursor/plans/`.
 
 ## Step 2: Resolve the Target
 

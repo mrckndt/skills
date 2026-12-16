@@ -14,7 +14,7 @@
 - Removed the line "The issue tracker and triage label vocabulary should have been provided to you. If not, tell the
   user to run `/setup-matt-pocock-skills`." (setup skill not ported).
 - Step 3: "publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional
-  triage." became writing the spec to `docs/plans/<slug>.md` (creating `docs/plans/` if needed), or to the path the
+  triage." became writing the spec to `docs/specs/<slug>.md` (creating `docs/specs/` if needed), or to the path the
   user passed.
 
 `<spec-template>` is verbatim.

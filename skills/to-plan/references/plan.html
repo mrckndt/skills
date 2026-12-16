@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  to-plan HTML template (SKILL.md Step 4).
+  Same content as the Markdown plan, nothing added or dropped. HTML-escape all text.
+  Keep the CSP meta tag; add no <script>, external stylesheet, font or image.
+  Inline `code` becomes <code>; **bold** becomes <strong>.
+  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows; give every <marker> id a document-wide unique id such as arr-1, arr-2):
+    <figure class="diagram">
+      <svg viewBox="0 0 720 180" role="img" aria-label="Short description">
+        <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
+        <rect class="box box-info" x="20" y="55" width="160" height="60" rx="10"/>
+        <text class="label" x="100" y="82">State</text>
+        <text class="sublabel" x="100" y="100">short note</text>
+        <line class="edge" x1="180" y1="85" x2="255" y2="85" marker-end="url(#arr-1)"/>
+      </svg>
+      <figcaption>One-line takeaway explaining what the figure shows.</figcaption>
+    </figure>
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Plan: {{TITLE}}</title>
+<style>
+  :root {
+    --bg: #fbfbfa; --fg: #1f2328; --muted: #59636e; --line: #d8dee4; --card: #ffffff; --code: #f3f4f6;
+    --ok: #1a7f37; --ok-bg: #dafbe1; --warn: #9a6700; --warn-bg: #fff8c5; --bad: #cf222e; --bad-bg: #ffebe9;
+    --info: #0969da; --info-bg: #ddf4ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630;
+      --ok: #3fb950; --ok-bg: #12261e; --warn: #d29922; --warn-bg: #272115; --bad: #f85149; --bad-bg: #2d1416;
+      --info: #4493f8; --info-bg: #121d2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 52rem) minmax(0, 1fr); gap: 2.5rem; padding: 2.5rem 1.5rem 5rem; }
+  nav { position: sticky; top: 2rem; align-self: start; justify-self: end; width: 12rem; font-size: .875rem; }
+  nav a { display: block; padding: .25rem 0 .25rem .75rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--fg); border-color: var(--fg); }
+  @media (max-width: 84rem) { .layout { grid-template-columns: 12rem minmax(0, 52rem); justify-content: center; } nav { justify-self: start; } }
+  @media (max-width: 66rem) { .layout { grid-template-columns: minmax(0, 52rem); } nav { display: none; } }
+  h1 { font-size: 1.55rem; line-height: 1.3; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 2.25rem 0 .75rem; scroll-margin-top: 1.5rem; }
+  h3 { font-size: 1rem; margin: 1.25rem 0 .45rem; }
+  p, ul, ol { margin: 0 0 .75rem; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: .35rem 0; }
+  code, pre { font: .85em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: .9rem 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  .summary { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--info); border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0 1.5rem; }
+  .summary dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.1rem; margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); font-size: .93rem; }
+  .summary dt { font-weight: 600; color: var(--muted); }
+  .summary dd { margin: 0; }
+  @media (max-width: 40rem) { .summary dl { grid-template-columns: 1fr; gap: .15rem; } .summary dt { margin-top: .45rem; } }
+  .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; vertical-align: .1em; white-space: nowrap; }
+  .ok-b { color: var(--ok); background: var(--ok-bg); } .warn-b { color: var(--warn); background: var(--warn-bg); }
+  .bad-b { color: var(--bad); background: var(--bad-bg); } .info-b { color: var(--info); background: var(--info-bg); }
+  table { width: 100%; border-collapse: collapse; margin: .9rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: .93rem; }
+  th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--code); font-weight: 600; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .checks { list-style: none; padding: 0; }
+  .checks li { margin: .45rem 0; }
+  figure.diagram { margin: 1rem 0; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  figure.diagram svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  figure.diagram figcaption { margin-top: .6rem; font-size: .875rem; color: var(--muted); }
+  svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  svg .box-info { fill: var(--info-bg); stroke: var(--info); }
+  svg .box-ok { fill: var(--ok-bg); stroke: var(--ok); }
+  svg .box-warn { fill: var(--warn-bg); stroke: var(--warn); }
+  svg .box-bad { fill: var(--bad-bg); stroke: var(--bad); }
+  svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  svg .edge-ok { stroke: var(--ok); } svg .edge-warn { stroke: var(--warn); } svg .edge-bad { stroke: var(--bad); } svg .edge-info { stroke: var(--info); }
+  svg .edge-dashed { stroke-dasharray: 5 4; }
+  svg .label { fill: var(--fg); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+  svg .sublabel { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+  svg .edge-label { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+  @media print { nav { display: none; } .layout { display: block; padding: 0; } figure.diagram, table, .summary { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Sections">
+  <!-- Keep only links for sections present in this plan. -->
+  <a href="#goals">Goals</a>
+  <a href="#behavior">Behavior &amp; States</a>
+  <a href="#design">Design &amp; Decisions</a>
+  <a href="#sequence">Build Sequence</a>
+  <a href="#seams">Test Seams</a>
+  <a href="#limits">Rules &amp; Limits</a>
+  <a href="#checks">Checks</a>
+  <a href="#out-of-scope">Out of Scope</a>
+  <a href="#questions">Open Questions</a>
+</nav>
+<main>
+  <h1>{{TITLE}}</h1>
+  <section class="summary">
+    <p>{{TLDR}}</p>
+    <dl>
+      <!-- Door badge: ok-b = Two-way, bad-b = One-way. -->
+      <dt>Door</dt><dd><span class="badge {{ok-b|bad-b}}">{{DOOR}}</span> {{BLAST_RADIUS}}</dd>
+      <!-- Omit Source spec row when not derived from a spec. -->
+      <dt>Source spec</dt><dd><code>{{SOURCE_SPEC}}</code></dd>
+    </dl>
+  </section>
+
+  <!-- Render each present section using matching id attributes from <nav>. Omit empty optional sections. -->
+  {{SECTIONS}}
+</main>
+</div>
+</body>
+</html>

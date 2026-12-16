@@ -14,7 +14,7 @@ This skill takes the current conversation context and codebase understanding and
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below to `docs/plans/<slug>.md` (creating `docs/plans/` if needed), or to the path the user passed.
+3. Write the spec using the template below to `docs/specs/<slug>.md` (creating `docs/specs/` if needed), or to the path the user passed.
 
 <spec-template>
 
