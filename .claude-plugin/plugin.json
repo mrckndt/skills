@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Small, portable engineering skill set: grilling, domain modeling, codebase design, to-spec, to-plan, TDD, implement, bug review (Codex rubric), intent review, fix review, simplify code, token saver.",
   "author": {
     "name": "Marco"

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!--
   to-plan HTML template (SKILL.md Step 4).
-  Same content as the Markdown plan, nothing added or dropped. HTML-escape all text.
+  Fill every {{PLACEHOLDER}}, repeat marked blocks, and remove all template comments and empty optional sections.
+  Same content as the Markdown plan, nothing added or dropped. HTML-escape &, <, >, " everywhere (text, code, attributes, SVG).
   Keep the CSP meta tag; add no <script>, external stylesheet, font or image.
   Inline `code` becomes <code>; **bold** becomes <strong>.
-  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows; give every <marker> id a document-wide unique id such as arr-1, arr-2):
+  Replace any Markdown ASCII diagram with an inline SVG depicting the same states/transitions (do not duplicate both).
+  SVG rules: <text> does not wrap (keep labels to 2-5 words with generous viewBox padding); include <defs> inside each <svg> that draws arrows, with document-wide unique ids (arr-1, arr-2, ...):
     <figure class="diagram">
       <svg viewBox="0 0 720 180" role="img" aria-label="Short description">
         <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
@@ -28,7 +30,7 @@
     --ok: #1a7f37; --ok-bg: #dafbe1; --warn: #9a6700; --warn-bg: #fff8c5; --bad: #cf222e; --bad-bg: #ffebe9;
     --info: #0969da; --info-bg: #ddf4ff;
   }
-  @media (prefers-color-scheme: dark) {
+  @media screen and (prefers-color-scheme: dark) {
     :root {
       --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630;
       --ok: #3fb950; --ok-bg: #12261e; --warn: #d29922; --warn-bg: #272115; --bad: #f85149; --bad-bg: #2d1416;
@@ -81,7 +83,7 @@
   svg .label { fill: var(--fg); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
   svg .sublabel { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
   svg .edge-label { fill: var(--muted); font-size: 11px; text-anchor: middle; }
-  @media print { nav { display: none; } .layout { display: block; padding: 0; } figure.diagram, table, .summary { break-inside: avoid; } }
+  @media print { nav { display: none; } .layout { display: block; padding: 0; } figure.diagram, .summary, tr { break-inside: avoid; } thead { display: table-header-group; } }
 </style>
 </head>
 <body>
@@ -110,8 +112,61 @@
     </dl>
   </section>
 
-  <!-- Render each present section using matching id attributes from <nav>. Omit empty optional sections. -->
-  {{SECTIONS}}
+  <h2 id="goals">Goals</h2>
+  <ol>
+    <li>{{GOAL}}</li>
+  </ol>
+
+  <h2 id="behavior">Behavior, States &amp; Edge Cases</h2>
+  <!-- Optional inline SVG state/flow diagram here (replacing Markdown ASCII diagram). -->
+  <table>
+    <thead><tr><th>State / Case</th><th>Trigger / Condition</th><th>Expected Behavior</th></tr></thead>
+    <tbody>
+      <tr><td>{{STATE_OR_CASE}}</td><td>{{TRIGGER}}</td><td>{{BEHAVIOR}}</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="design">Design &amp; Key Decisions</h2>
+  <table>
+    <thead><tr><th>Area / Decision</th><th>Choice</th><th>Why (Trade-off)</th></tr></thead>
+    <tbody>
+      <tr><td>{{AREA}}</td><td>{{CHOICE}}</td><td>{{WHY}}</td></tr>
+    </tbody>
+  </table>
+  <!-- Optional brief bullet list for exact contracts, schema changes, or transaction order. -->
+
+  <h2 id="sequence">Build Sequence</h2>
+  <ol>
+    <li>{{STEP}}</li>
+  </ol>
+
+  <h2 id="seams">Test Seams</h2>
+  <ul>
+    <li><strong>{{SEAM_NAME}}:</strong> {{SEAM_NOTE}}</li>
+  </ul>
+
+  <!-- Optional section: omit heading, list, and #limits nav link if empty. -->
+  <h2 id="limits">Rules and Scaling Limits</h2>
+  <ul>
+    <li>{{LIMIT}}</li>
+  </ul>
+
+  <h2 id="checks">Checks</h2>
+  <ul class="checks">
+    <li><span class="badge ok-b">Must work</span> {{CHECK}}</li>
+    <li><span class="badge warn-b">Must reject or preserve</span> {{CHECK}}</li>
+  </ul>
+
+  <h2 id="out-of-scope">Out of Scope</h2>
+  <ul>
+    <li>{{OUT_OF_SCOPE}}</li>
+  </ul>
+
+  <!-- Optional section: omit heading, list, and #questions nav link if empty. -->
+  <h2 id="questions">Open Questions</h2>
+  <ul>
+    <li>{{QUESTION}}</li>
+  </ul>
 </main>
 </div>
 </body>
