@@ -1,0 +1,7 @@
+# Source
+
+- Repository: https://github.com/mattpocock/skills
+- Commit: `688f28b1fffc493a91d0d92f4a41ec1a8a853194`
+- Path: `skills/engineering/diagnosing-bugs`
+- License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
+- Changes: none. Files copied verbatim; `agents/openai.yaml` (Codex UI metadata) not copied.
