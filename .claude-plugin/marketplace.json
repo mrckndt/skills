@@ -8,7 +8,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "Small, portable engineering skill set: grilling, domain modeling, codebase design, to-spec, to-plan, TDD, implement, bug review, bug diagnosis, intent review, fix review, simplify code, token saver.",
+      "description": "Portable engineering skills: grilling, domain modeling, codebase design, worktree, to-plan, TDD, implement, bug review, diagnosis, intent review, verified repairs, scoped cleanup and token saver.",
       "category": "engineering"
     }
   ]

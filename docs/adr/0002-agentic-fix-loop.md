@@ -1,5 +1,7 @@
 # Machine handoff, lean fix loop, decoupled build, folded cleanup
 
+> Updated by [0004](0004-reviewable-workflows.md). The v3 handoff and scoped cleanup before final verification replace the original repair sequence.
+
 `intent-review` stays the single read-only review brain (with `disable-model-invocation: true` to keep baseline context load at zero) and gains a compact `--handoff` JSON mode. A single-file `fix-review` skill orchestrates a bounded review-and-fix loop using fresh reviewer and fixer subagents, per-round JSON files plus `decisions.md` in a git-excluded scratch folder, and one forward-only `simplify-code` pass at the end. `implement` is decoupled from review so every SDLC stage stays optional and pluggable, and `code-review` is removed after porting its repo-standards override rules and twelve Fowler smells into `simplify-code`.
 
 ## Considered Options

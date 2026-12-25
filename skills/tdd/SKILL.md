@@ -7,6 +7,8 @@ description: Test-driven development. Use when the user wants to build features 
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
+Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
+
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
 ## What a good test is
@@ -25,6 +27,8 @@ Give each seam you state a one-line note on what it catches and what it misses. 
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
+For that same design decision on hosts without a Skill tool, read the installed [design reference](../codebase-design/SKILL.md) directly. If unavailable, disclose the gap and resolve the seam with the user before proceeding.
+
 ## Anti-patterns
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
@@ -36,4 +40,8 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the cleanup stage (see the `simplify-code` skill), not the red → green implementation cycle.
+- **Refactor locally** if it improves this slice while green. Rerun affected tests. Leave `simplify-code` to the caller, never run it per cycle.
+
+In the selected checkout, derive expectations from the request or acceptance checks, independently of the implementation. Run the test before editing production code. Confirm it fails for the intended reason, not a setup error. If it passes, check its sensitivity and whether the behavior already exists. Never manufacture a failure.
+
+Rerun the same test after implementation. Record the command, expected failure and passing result against the check ID. Repeat until each requirement and relevant edge case has evidence or a stated verification gap.

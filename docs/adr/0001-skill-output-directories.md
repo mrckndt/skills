@@ -1,5 +1,7 @@
 # Fixed directories for skill outputs
 
+> Updated by [0004](0004-reviewable-workflows.md). New plans replace separate spec output.
+
 Skills write their outputs to fixed folders in the repo they run in, so the files are easy to find and other skills can locate them: specs in `docs/specs/<slug>.md` (tracked), plans in `docs/plans/<slug>.md` (tracked), decisions in `docs/adr/NNNN-<slug>.md` (tracked), the glossary in `GLOSSARY.md` at the root, and review, walkthrough, or optional `--html` plan views in `docs/reviews/<YYYY-MM-DD>-<skill>-<slug>.{md,html}` (or `.html` alone for visual outputs). Everything in `docs/reviews/` is added to the local git exclude file, not committed, and no review ever reads it, because each review must judge the change without seeing earlier verdicts or notes. The skill name in the file name keeps outputs from different skills apart. `intent-review` and `to-plan --html` write to `docs/reviews/`, and other review or visual skills follow the same name and template style when they start.
 
 ## Considered Options

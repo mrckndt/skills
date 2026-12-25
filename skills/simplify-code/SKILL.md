@@ -1,6 +1,6 @@
 ---
 name: simplify-code
-description: "Clean up changed code against repo standards and Fowler code smells without changing behavior. Applies refactor-only edits directly, asks before removing features/components, or reports only with --report."
+description: "Simplify changed code against repo standards and Fowler code smells without changing behavior. Report only with --report."
 argument-hint: "[--report] [target]"
 disable-model-invocation: true
 ---
@@ -10,35 +10,23 @@ disable-model-invocation: true
 Input: `$ARGUMENTS`
 
 - `--report`: read-only mode. Find and classify candidates, then print the report without editing files.
-- `[target]`: the diff, path, or branch the user named; otherwise the working tree.
+- `[target]`: the diff, path, or branch the user named. Default to the working tree only when invoked standalone.
+- When called by another skill, use its checkout, explicit diff, restrictions and decisions. Read surrounding code for context but edit only the supplied changes, not entire files. Skip and report any changes you cannot isolate. An empty target means no work.
 
 This is a behavior-preserving cleanup and standards pass, not a defect review and not a feature change.
 
+Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
+
 ## Process
 
-1. **Load repo standards.** Search the repo for every file that documents how code should be written, always including `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `GLOSSARY.md`, and ADRs in the touched area when present.
-   - **The repo overrides.** A documented repo standard always wins over the smell baseline below.
-   - **Skip tooling.** Ignore anything linters, formatters, or typecheckers already enforce.
-   - **Hard vs judgment calls.** Documented repo-standard breaches can be hard violations; baseline smells are always judgment calls.
-2. **Find candidates.** Check the target diff for violations of documented repo standards and for the twelve-smell baseline (Fowler, *Refactoring*, ch. 3):
-   - **Mysterious Name:** a function, variable, or type whose name hides what it does or holds -> rename it; if no honest name comes, the design is murky.
-   - **Duplicated Code:** the same logic shape appears in more than one hunk or file in the change -> extract the shared shape and call it from both.
-   - **Feature Envy:** a method reaches into another object's data more than its own -> move the method onto the data it envies.
-   - **Data Clumps:** the same fields or params keep travelling together -> bundle them into one type.
-   - **Primitive Obsession:** a primitive or string stands in for a domain concept -> give the concept its own small type.
-   - **Repeated Switches:** the same `switch`/`if`-cascade on the same type recurs across the change -> replace with polymorphism or one shared map.
-   - **Shotgun Surgery:** one logical change forces scattered edits across many files -> gather what changes together into one module.
-   - **Divergent Change:** one file or module changes for several unrelated reasons -> split so each module changes for one reason.
-   - **Speculative Generality:** abstraction, parameters, or hooks added for needs the spec does not have -> delete and inline until a real need appears.
-   - **Message Chains:** long `a.b().c().d()` walks the caller should not depend on -> hide the walk behind one method on the first object.
-   - **Middle Man:** a class or function that mostly delegates onward -> cut it and call the real target directly.
-   - **Refused Bequest:** a subclass or implementer ignores or overrides most of what it inherits -> drop inheritance and use composition.
+1. In the selected checkout, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy. `--report` never edits.
+2. Keep only improvements that demonstrably reduce a concrete maintenance burden. Prefer the smallest local change. Similar syntax alone does not justify abstraction. If nothing qualifies, make no edits.
 3. **Classify.**
-   - **Refactor-only:** clear repo-standard fixes, deduplication, clearer control flow, inlining a shallow helper, removing dead local structure. Apply directly.
+   - **Refactor-only:** apply only unprotected improvements, never under `--report`. Hold protected changes for a person; skip and list in unattended mode.
    - **Feature or component removal:** deleting a path, flag, mode, fallback, alias, public behavior, or an unrequested component. Ask first (or list as a note when invoked from `fix-review --yolo`).
-4. **Apply in small batches (skip when `--report` is set).** One standard/smell or tightly related group at a time. Run focused tests, typecheck, and lint for the changed area after each batch (full suite only if no focused command exists).
+4. **Apply in small batches (skip when `--report` is set).** One standard/smell or tightly related group at a time. Run focused tests, typecheck, and lint for the changed area after each batch. Leave final verification and commits to the caller. When standalone, run the full suite if no focused command exists.
 5. **Stop on behavior change.** If a cleanup would change an observable result, contract, error mode, or performance guarantee, stop and report it instead of editing.
-6. **Report.** List applied (or `Candidates` under `--report`, distinguishing hard repo-standard breaches from smell judgment calls), asked/noted, and skipped items with the standard or smell name and file.
+6. **Report.** Separate documented violations from judgment calls. List applied (or candidates under `--report`), held and skipped items with location, concrete consequence and verification. Never commit in a reviewer's place.
 
 ## Safety
 

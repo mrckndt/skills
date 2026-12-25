@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  to-plan HTML template (SKILL.md Step 4).
+  to-plan HTML template (optional view).
   Fill every {{PLACEHOLDER}}, repeat marked blocks, and remove all template comments and empty optional sections.
   Same content as the Markdown plan, nothing added or dropped. HTML-escape &, <, >, " everywhere (text, code, attributes, SVG).
   Keep the CSP meta tag; add no <script>, external stylesheet, font or image.
@@ -107,6 +107,8 @@
     <dl>
       <!-- Door badge: ok-b = Two-way, bad-b = One-way. -->
       <dt>Door</dt><dd><span class="badge {{ok-b|bad-b}}">{{DOOR}}</span> {{BLAST_RADIUS}}</dd>
+      <!-- Omit Task row outside Git. -->
+      <dt>Task</dt><dd><code>{{TASK_SLUG}}</code> on <code>{{BRANCH}}</code></dd>
       <!-- Omit Source spec row when not derived from a spec. -->
       <dt>Source spec</dt><dd><code>{{SOURCE_SPEC}}</code></dd>
     </dl>
@@ -114,7 +116,7 @@
 
   <h2 id="goals">Goals</h2>
   <ol>
-    <li>{{GOAL}}</li>
+    <li><strong>{{GOAL_ID}}</strong> {{GOAL}}</li>
   </ol>
 
   <h2 id="behavior">Behavior, States &amp; Edge Cases</h2>
@@ -153,8 +155,8 @@
 
   <h2 id="checks">Checks</h2>
   <ul class="checks">
-    <li><span class="badge ok-b">Must work</span> {{CHECK}}</li>
-    <li><span class="badge warn-b">Must reject or preserve</span> {{CHECK}}</li>
+    <li><span class="badge ok-b">Must work</span> <strong>{{CHECK_ID}} ({{GOAL_ID}})</strong> {{CHECK}}</li>
+    <li><span class="badge warn-b">Must reject or preserve</span> <strong>{{CHECK_ID}} ({{GOAL_ID}})</strong> {{CHECK}}</li>
   </ul>
 
   <h2 id="out-of-scope">Out of Scope</h2>

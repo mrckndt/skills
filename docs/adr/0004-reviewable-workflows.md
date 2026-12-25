@@ -1,0 +1,19 @@
+# Track behavior and verify the final revision
+
+Supersedes the separate spec output in [0001](0001-skill-output-directories.md) and the repair and cleanup ordering in [0002](0002-agentic-fix-loop.md). Retains [0003](0003-skill-authoring-middle-ground.md): one set of skills for multiple models.
+
+## Decision
+
+Use one task checkout and one source of intent. Select or resume a named worktree before planning or implementation unless explicitly working in place. Review never switches checkouts. Keep one `docs/plans/<slug>.md` with stable requirements and checks, or use the native OpenSpec change. Continue reading existing specs. Generated reports remain excluded from future reviews.
+
+Follow each check through implementation and verification. Keep TDD as the default for testable behavior. Preserve independent backtranslation and verification; only load human presentation instructions when needed. Report maintainability and required human decisions separately from defects.
+
+Use v3 handoffs with positive evidence, policy and revision checks. Only verified findings authorize repairs. Keep the one-round default and two-round cap. Unattended repairs can resolve ordinary trade-offs but never decide protected changes or removals. File coverage alone cannot prove a repair.
+
+Keep implementation and repair independent. Both call `simplify-code` once before final verification unless passed `--no-simplify`. Limit cleanup to this implementation or the first nonempty repair diff. A follow-up repair round verifies corrections without another cleanup pass. The independent review covers the final revision, including cleanup.
+
+## Trade-offs
+
+- Worktrees isolate parallel edits but require explicit checkout paths and may need their own local dependencies. Never move uncommitted inputs to bridge that gap.
+- A small Python validator costs one runtime dependency but rejects malformed or stale inputs before autonomous edits. It cannot decide whether the evidence actually proves the requirement or whether a reviewer correctly applied a policy.
+- Retaining coverage checks can cost more than a quick review. Use `bug-review` for focused feedback rather than silently dropping steps from `intent-review`. Use evaluation cases before relaxing a required behavior.

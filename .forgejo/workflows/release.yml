@@ -1,0 +1,53 @@
+name: Tag and release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .claude-plugin/plugin.json
+      - .cursor-plugin/plugin.json
+  workflow_dispatch:
+
+jobs:
+  release:
+    if: forgejo.ref == 'refs/heads/main'
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test
+        run: python3 -I -S -B -X utf8 -m unittest discover -s tests
+      - name: Tag and publish
+        shell: bash
+        env:
+          RELEASES: ${{ forgejo.server_url }}/api/v1/repos/${{ forgejo.repository }}/releases
+          RELEASE_TOKEN: ${{ forgejo.token }}
+          RELEASE_SHA: ${{ forgejo.sha }}
+          PREVIOUS_SHA: ${{ forgejo.event.before }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' .claude-plugin/plugin.json)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]
+          if [[ "$PREVIOUS_SHA" =~ [^0] ]]; then
+            old=$(git show "$PREVIOUS_SHA:.claude-plugin/plugin.json" | jq -er '.version')
+            if [[ "$old" == "$version" ]]; then exit 0; fi
+            printf '%s\n' "$old" "$version" | sort -V -C
+          fi
+
+          tag="v$version"
+          auth="Authorization: token $RELEASE_TOKEN"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$RELEASE_SHA" ]]
+            status=$(curl -sS -H "$auth" -o /dev/null -w '%{http_code}' "$RELEASES/tags/$tag")
+            if [[ "$status" == 200 ]]; then exit 0; fi
+            [[ "$status" == 404 ]]
+          fi
+
+          previous=$(git tag --merged HEAD --sort=-version:refname --list 'v[0-9]*' | awk -v tag="$tag" '$0 != tag && !seen++')
+          git log --first-parent --format='- %s (%h)' "${previous:+refs/tags/$previous..}HEAD" |
+            jq -Rs --arg tag "$tag" --arg sha "$RELEASE_SHA" \
+              '{tag_name: $tag, name: $tag, target_commitish: $sha, body: .}' |
+            curl -fsS -H "$auth" -H 'Content-Type: application/json' --data-binary @- "$RELEASES" |
+            jq -er '.html_url'

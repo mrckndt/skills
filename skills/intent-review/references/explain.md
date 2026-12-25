@@ -23,7 +23,7 @@ Organize the walkthrough to fit the topic - do **not** force every explanation i
 
 Save the visual walkthrough in `docs/reviews/`, so later `intent-review review` runs never see it in diffs or intent sources:
 
-1. **Exclude first:** if `git check-ignore -q docs/reviews/x` fails, append `docs/reviews/` to the file from `git rev-parse --git-path info/exclude`. Create `<repo root>/docs/reviews/` if needed.
+1. **Exclude first:** apply Core Rule 2 for `/docs/reviews/`; create the directory only after `git check-ignore -q docs/reviews/x` succeeds.
 2. **Name:** `docs/reviews/<YYYY-MM-DD>-intent-review-explain-<slug>.html`. `<slug>` comes from the topic, component or change; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `walkthrough`). If the file exists, append `-2`, `-3` and so on; never overwrite.
 3. **Write HTML:** wrap the walkthrough in `<skill-dir>/references/explain.html`, following its comments. HTML-escape all text from code, docs and PRs/MRs, keep the CSP meta tag, and add no scripts or external assets.
 4. **Chat reply:** print a concise 3 to 6 sentence plain-words summary (plus any verified discrepancy or key failure mode), the clickable `file://` absolute link to the HTML file, and offer drill-downs (for a change, point to `intent-review review` for full footprint and verified findings).

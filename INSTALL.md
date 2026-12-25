@@ -1,37 +1,71 @@
 # Install mrckndt/skills
 
-Instructions for an agent (OpenCode, cursor-agent) and for humans. Skills are installed as plain folders; no settings file is needed for route A.
+Follow these instructions yourself or give them to an agent in OpenCode or Cursor. Route A copies the skill folders without requiring a host configuration file. Route B lets OpenCode load them from a clone.
 
-Before running anything, stop and ask the user these questions, then wait for the answers. If the user gives no answer, use project scope and route A; never write to the home directory without an explicit answer.
+## Choose an installation
 
-1. Scope: **project** (`.agents/skills` in the current project, the default) or **global** (`~/.agents/skills`, all projects)?
-2. Only if the host is OpenCode: **route A** (copy, the shared route, works in OpenCode and Cursor) or **route B** (pointer, OpenCode only, updates with `git pull`)? In Cursor, always use route A.
+**For agents:** If the user hasn't specified both choices, recommend project scope and route A for any undecided options. Wait for confirmation before running commands. Get explicit permission before writing to the user's home directory.
+
+1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
+2. **Method:** In Cursor, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
+
+## Upgrading to 0.3
+
+Install all skill folders together so references between skills work. `to-plan` replaces `to-spec`. Existing files in `docs/specs/` still work as inputs. For copy installs, check for a stale `to-spec` folder and ask before removing it.
+
+Regenerate old review handoffs. Version 3 requires policy information, stable IDs and evidence. Never change a version number to bypass validation.
+
+Git doesn't copy untracked project installations into new worktrees. Resolve installed paths before selecting a checkout. In a new session, check that the skills are available there or install them separately with approval. Do not copy untracked inputs automatically.
+
+## Helper requirements
+
+The `worktree` and `fix-review` helpers use Git 2.30+ and Python 3.9+ from the agent's `PATH`. Check `git --version` and `python3 --version` in that environment. The helpers need only the Python standard library and can run from a read-only installation. Never install dependencies automatically.
+
+- **macOS:** use the versions supplied by Apple's Command Line Tools if they meet the requirements, or put Homebrew's Python and Git on `PATH`. Neither helper assumes a specific Homebrew prefix.
+- **Debian, Ubuntu and other Linux distributions:** use the distribution's Git and Python 3 packages (`git` and `python3` on Debian/Ubuntu).
+- **NixOS:** include `python3` and `gitMinimal` (or `git`) in the agent's environment. For a temporary shell use `nix-shell -p python3 gitMinimal` or `nix shell nixpkgs#python3 nixpkgs#gitMinimal`. Start the agent in that shell.
+
+Without Python, `worktree` can use Git alone. `fix-review` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
 
 ## Route A: copy (OpenCode and Cursor)
 
-Project scope:
+Before installing or updating, inspect the destination directly, including files Git ignores. The copy commands overwrite matching files. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not overwrite them.
+
+### Project scope
+
+Run the following from the project root. In a Git checkout, first make sure the installation won't leave untracked files that block `fix-review`:
+
+1. Run `git ls-files -- .agents/skills` and `git status --short --untracked-files=all -- .agents/skills`. Stop if any files are tracked or unrelated to this installation.
+2. Run `git check-ignore -q .agents/skills/` to check whether Git ignores the entire destination directory.
+3. If the directory isn't ignored, ask permission to append only `/.agents/skills/` to the file returned by `git rev-parse --git-path info/exclude`. This file is shared by linked worktrees. Never exclude all of `.agents/`. Rerun the ignore check. If you can't confirm the exclusion, stop and ask for another installation method.
+
+Copy the skills:
 
 ```bash
 mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .agents/skills skills-main/skills
 ```
 
-Global scope:
+In a Git checkout, confirm `git status --short --untracked-files=all -- .agents/skills` produces no output. Never bypass `fix-review`'s clean-checkout requirement.
+
+### Global scope
 
 ```bash
 mkdir -p ~/.agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C ~/.agents/skills skills-main/skills
 ```
 
-Update: run the same command again; it overwrites the files. A skill deleted upstream stays behind locally, so remove it by hand.
+### Updating a copy
+
+Repeat the checks and copy command for the chosen scope. Skills removed upstream remain on disk. List any stale copies and ask before deleting them.
 
 ## Route B: pointer (OpenCode only)
 
-Clone once under the OpenCode config folder. Do not name the folder `plugins` or `skills`: OpenCode loads every folder in `plugins/` as a plugin and scans `skills/` itself.
+Scope determines which configuration file points to the clone, not where the clone lives. With permission to write to the home directory, clone once outside OpenCode's automatically scanned `plugins/` and `skills/` folders:
 
 ```bash
 git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-user/mrckndt-skills
 ```
 
-Add the skills folder to `opencode.json` (project file for project scope, `~/.config/opencode/opencode.json` for global). Keep existing keys:
+Add the path to the `skills` array in the project's `opencode.json` for project scope or `~/.config/opencode/opencode.json` for global scope. Preserve existing keys and array entries. For a new file:
 
 ```json
 { "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-user/mrckndt-skills/skills"] }
@@ -41,4 +75,4 @@ Update: `git -C ~/.config/opencode/skills-user/mrckndt-skills pull`.
 
 ## Check
 
-List the installed skills (do not run any of them) and confirm the skills from this repo are among them. Skills marked `disable-model-invocation: true` (for example `grill-with-docs`) are hidden from the model's list but can be called by hand.
+Check the installed folders and the host's skill list without running any skills. Depending on the host, manual-only skills such as `grill-with-docs` (`disable-model-invocation: true`) may be absent from the model's list. Check the host's manual invocation menu or the installed `SKILL.md` before reporting a missing skill.
