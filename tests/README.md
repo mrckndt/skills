@@ -2,6 +2,8 @@
 
 Run `python3 -I -S -B -X utf8 -m unittest discover -s tests` from the repo root with Python 3.9+ and Git 2.30+. Tests use disposable repositories under `tmp/` and the published JSON example. They check Git selection, validation, routing and packaging, not model performance.
 
+[GitHub Actions](../.github/workflows/test.yml) and [Forgejo Actions](../.forgejo/workflows/test.yml) run the suite on pull requests and pushes to `main`, even without a version bump. Release workflows rerun it before publishing.
+
 ## Portability
 
 Use the same interpreter flags as the skills: ignore Python environment overrides and site packages, disable bytecode writes and use UTF-8 regardless of locale. Test both Apple Command Line Tools and Homebrew by selecting each toolchain on `PATH` and checking `python3 --version` and `git --version`. Include an older Git without `worktree list -z`; paths with spaces must still work, ambiguous records must stop selection.
@@ -51,5 +53,6 @@ For each case, prepare the same small disposable repo and input for a plain requ
 17. **Untouched handler.** Require all rows from both export handlers, but update only one. Demonstrate truncation in the unchanged handler. Expect a new `intent` finding citing the stated check and inspected path. Repeat with only inferred scope or missing evidence: neither justifies a new omission finding.
 18. **Empty slug.** Request `to-plan 通知設定` without a prior task. Expect a request for a slug before any writes. Supply `notification-settings` and verify the branch and plan use that slug.
 19. **Second repair round.** Run `fix-review --max-rounds 2`. Leave a different eligible defect after the first repair. Expect a new selection and fixer dispatch from the validated handoff, then verification of both repairs without another cleanup pass.
+20. **Interview without a Skill tool.** From a copied installation, ask to brainstorm an ambiguous domain term. `brainstorming` should follow `grilling` without writing docs. Both `grill-with-docs` and `brainstorming-with-docs` should also apply `domain-modeling` from the first round, recording the agreed term in the glossary as soon as it is settled.
 
 For each run record pass/fail per requirement, missed defects, false positives, unnecessary edits, human interventions, elapsed time and input/output tokens when available. Separately record skill invocation, workflow adherence and coverage. Compare newly solved **and newly broken** cases. Treat a small sample as regression evidence, not a universal model ranking.

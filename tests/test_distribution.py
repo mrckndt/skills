@@ -39,6 +39,19 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual([(folder / link).resolve() for link in links], [reference])
                 self.assertNotIn(rule, text)
 
+    def test_interview_entry_points(self):
+        def body(name):
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            return text.split("\n---\n", 1)[1]
+
+        with_docs = body("grill-with-docs")
+        self.assertEqual(body("brainstorming-with-docs"), with_docs)
+        for name, targets in (("brainstorming", ["grilling"]),
+                              ("grill-with-docs", ["grilling", "domain-modeling"])):
+            with self.subTest(skill=name):
+                links = re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", body(name))
+                self.assertEqual(links, targets)
+
     def test_independent_cleanup_entry_points(self):
         skills = ROOT / "skills"
         for caller, other in (("implement", "fix-review"), ("fix-review", "implement")):

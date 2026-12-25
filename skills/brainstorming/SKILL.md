@@ -4,3 +4,5 @@ description: Alias for grilling. Brainstorm a plan, design, or idea by being int
 ---
 
 Call the Skill tool for "grilling".
+
+On hosts without a Skill tool, read and follow the installed [grilling](../grilling/SKILL.md) instructions directly.
