@@ -50,11 +50,11 @@ def read(path):
         strings(data, key)
     policy = data["policy"]
     fields(policy, "", status="none required unknown")
-    require(bool(strings(policy, "reasons")) == (policy["status"] != "none"),
-            "review reasons disagree with policy")
     if policy["status"] == "unknown":
         print("Policy unavailable: resolve missing rules before automation.", file=sys.stderr)
         sys.exit(3)
+    require(bool(strings(policy, "reasons")) == (policy["status"] != "none"),
+            "review reasons disagree with policy")
     coverage = data["coverage"]
     require(isinstance(coverage, dict) and coverage["complete"] is True, "partial coverage")
     paths = strings(coverage, "reviewed_paths")

@@ -74,7 +74,6 @@ class HandoffTests(unittest.TestCase):
             {"findings": self.data["findings"] * 2}, {"checks": self.data["checks"] * 2},
             {"coverage": {"complete": True, "reviewed_paths": []}},
             {"coverage": {"complete": False, "reviewed_paths": ["export.py"]}},
-            {"policy": {"status": "unknown", "reasons": []}},
             {"policy": {"status": "required", "reasons": []}},
         ]:
             with self.subTest(patch=patch):
@@ -94,9 +93,11 @@ class HandoffTests(unittest.TestCase):
         self.validate(self.data, fails=True)
 
     def test_policy_unavailable_is_a_non_retryable_stop(self):
-        self.data["policy"] = {"status": "unknown", "reasons": ["missing rules"]}
-        for args in ([], ["--yolo"]):
-            self.assertIn("Policy unavailable", self.validate(self.data, *args, fails=3))
+        for reasons in (["missing rules"], []):
+            self.data["policy"] = {"status": "unknown", "reasons": reasons}
+            for args in ([], ["--yolo"]):
+                with self.subTest(reasons=reasons, args=args):
+                    self.assertIn("Policy unavailable", self.validate(self.data, *args, fails=3))
 
     def test_high_pre_existing_protected_and_removal_findings_stay_held(self):
         self.data["policy"] = {"status": "required", "reasons": ["Owner review"]}
