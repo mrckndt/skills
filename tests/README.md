@@ -2,7 +2,7 @@
 
 Run `python3 -I -S -B -X utf8 -m unittest discover -s tests` from the repo root with Python 3.9+ and Git 2.30+. Tests use disposable repositories under `tmp/` and the published JSON example. They check Git selection, validation, routing and packaging, not model performance.
 
-[GitHub Actions](../.github/workflows/test.yml) and [Forgejo Actions](../.forgejo/workflows/test.yml) run the suite on pull requests and pushes to `main`, even without a version bump. Release workflows rerun it before publishing.
+[GitHub Actions](../.github/workflows/test.yml) runs the suite on pull requests and pushes to `main`, even without a version bump. The release workflow reruns it before publishing.
 
 ## Portability
 

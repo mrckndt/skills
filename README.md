@@ -86,9 +86,9 @@ See [coding standards](CODING_STANDARDS.md) and [tests and workflow evaluations]
 
 ### Releases
 
-Bump `version` in `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` together. On `main`, [GitHub Actions](.github/workflows/release.yml) and [Forgejo Actions](.forgejo/workflows/release.yml) each run the tests on their own forge, then publish `vX.Y.Z` at the tested commit. GitHub generates release notes; Forgejo lists commits since the previous version. Edits that leave the version unchanged don't publish.
+Bump `version` in `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` together. On `main`, [GitHub Actions](.github/workflows/release.yml) runs the tests, then publishes `vX.Y.Z` with generated release notes at the tested commit. Edits that leave the version unchanged don't publish.
 
-To retry, run **Actions → Tag and release** on `main`. An existing release is left alone, and a tag pointing to a different commit stops publication. Both workflows use the repository's built-in token. Forgejo needs Actions enabled and a Linux runner labeled `docker` with Node.js, Git 2.30+, Python 3.9+, Bash, `curl` and `jq`.
+To retry, run **Actions → Tag and release** on `main`. An existing release is left alone, and a tag pointing to a different commit stops publication. The workflow uses the repository's built-in token.
 
 ## Credits
 
