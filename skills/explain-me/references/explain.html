@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Intent review Explain shell (explain.md Step 3).
+  explain-me page shell (SKILL.md Step 3).
   Minimal visual wrapper - choose headings, flow, diagrams, tables and callouts to fit the topic.
+  Fill every {{PLACEHOLDER}} and remove all template comments, including this one.
   HTML-escape all text; keep the CSP meta tag; add no <script>, external stylesheet, font or image.
   Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows; give every <marker> and other <defs> element a document-wide unique id such as arr-1, arr-2 so diagrams never collide or resolve to an id inside a closed <details>):
     <figure class="diagram">
@@ -44,6 +45,7 @@
   p, ul, ol { margin: 0 0 .75rem; }
   ul, ol { padding-left: 1.25rem; }
   li { margin: .3rem 0; }
+  a { color: var(--info); }
   code, pre { font: .85em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
   code { background: var(--code); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
   pre { background: var(--code); padding: .9rem 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
@@ -92,8 +94,11 @@
   <h1>{{TOPIC}}</h1>
   <div class="meta">
     <span><strong>Date:</strong> {{DATE}}</span>
+    <!-- Omit Repository when the topic is not in a repo. -->
     <span><strong>Repository:</strong> {{REPOSITORY}}</span>
     <span><strong>Target:</strong> {{TARGET}}</span>
+    <!-- Basis: what the explanation rests on - source revision (note uncommitted changes), host diff only, cited links, or general knowledge. -->
+    <span><strong>Basis:</strong> {{BASIS}}</span>
   </div>
 
   <!-- Freeform walkthrough content: pick the sections, inline SVG diagrams, tables, splits and callouts that fit the topic. -->

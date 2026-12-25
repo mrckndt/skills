@@ -64,6 +64,15 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("(../simplify-code/SKILL.md)", body)
                 self.assertNotIn(f"(../{other}/SKILL.md)", body)
 
+    def test_explain_me_entry_point(self):
+        skills = ROOT / "skills"
+        text = (skills / "explain-me/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = text.split("\n---\n", 1)
+        self.assertIn("\ndisable-model-invocation: true", metadata)
+        self.assertIn("(references/explain.html)", body)
+        self.assertTrue((skills / "explain-me/references/explain.html").is_file())
+        self.assertFalse((skills / "intent-review/references/explain.md").exists())
+
     def test_copy_install(self):
         scratch = ROOT / "tmp"
         scratch.mkdir(exist_ok=True)

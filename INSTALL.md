@@ -11,6 +11,8 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 
 ## Upgrading to 0.4
 
+`explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `explain.html` are stale; ask before removing them.
+
 `worktree` now asks before adding its directory to the shared local Git exclude file. Scripts that call `select_checkout.py` directly need `--allow-exclude` unless the directory is already ignored.
 
 ## Upgrading to 0.3

@@ -58,7 +58,7 @@ Show all new Critical/High, then up to 5 Medium and 3 Low, ordered by severity a
 - **Pre-existing high-risk issues on touched paths** *(omit when none)*
 - **Open questions** *(omit when none)*: <1 or 2 decisions only a human can make>
 
-*Ask about any finding or footprint item for exact source lines, or run `intent-review explain` on this change for a runtime walkthrough.*
+*Ask about any finding or footprint item for exact source lines, or run `explain-me` on this change for a visual walkthrough.*
 ````
 
 ## Save the Report

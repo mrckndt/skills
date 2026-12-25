@@ -7,7 +7,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "Portable engineering skills: grilling, domain modeling, codebase design, worktree, to-plan, TDD, implement, bug review, diagnosis, intent review, verified repairs, scoped cleanup and token saver."
+      "description": "Portable engineering skills: grilling, domain modeling, codebase design, worktree, to-plan, TDD, implement, bug review, diagnosis, intent review, visual explanations, verified repairs, scoped cleanup and token saver."
     }
   ]
 }
