@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.4
+
+`worktree` now asks before adding its directory to the shared local Git exclude file. Scripts that call `select_checkout.py` directly need `--allow-exclude` unless the directory is already ignored.
+
 ## Upgrading to 0.3
 
 Install all skill folders together so references between skills work. `to-plan` replaces `to-spec`. Existing files in `docs/specs/` still work as inputs. For copy installs, check for a stale `to-spec` folder and ask before removing it.

@@ -26,7 +26,7 @@ Use any stage on its own or combine skills with plain prompts, plan mode or [Ope
 
 `to-plan` and `implement` run `worktree` before writing. Name the same task or branch to resume it, or pass `--in-place` to stay in the current checkout. If you already drafted a glossary or ADR in the wrong checkout, resolve where to continue before planning. Uncommitted edits won't follow you to a new worktree.
 
-For example, `/to-plan export-history` and `/implement docs/plans/export-history.md` use the same checkout. You can also start with `/worktree export-history`. Unless the project specifies otherwise, this creates an ignored `.worktrees/export-history` directory on branch `feat/export-history`.
+For example, `/to-plan export-history` and `/implement docs/plans/export-history.md` use the same checkout. You can also start with `/worktree export-history`. Unless the project specifies otherwise, this creates an ignored `.worktrees/export-history` directory on branch `feat/export-history`. If `.worktrees/` isn't ignored yet, it asks before adding it to your local Git exclude file.
 
 Run tools and reviews in the selected checkout. Linked worktrees share Git metadata, but Git doesn't copy uncommitted files, installed dependencies or untracked skill folders into a new worktree. These skills never merge or remove worktrees automatically.
 

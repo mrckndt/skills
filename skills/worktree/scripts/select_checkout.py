@@ -37,7 +37,7 @@ def registered():
             yield Path(fields["worktree"]), fields.get("branch")
 
 
-def ensure_ignored(root, directory, trees):
+def ensure_ignored(root, directory, trees, allow_exclude):
     def ignored():
         return subprocess.run(["git", "check-ignore", "-q", "--", directory + "/"]).returncode == 0
 
@@ -56,6 +56,9 @@ def ensure_ignored(root, directory, trees):
         exclude = root / git("rev-parse", "--git-path", "info/exclude")
         if exclude.resolve() != root / ".git/info/exclude":
             sys.exit("Cannot safely update the local Git exclude file.")
+        if not allow_exclude:
+            sys.exit(f"Permission needed to add /{directory}/ to {exclude}, shared by all worktrees. "
+                     "Once granted, rerun with --allow-exclude.")
         exclude.parent.mkdir(exist_ok=True)
         with exclude.open("a", encoding="utf-8") as stream:
             stream.write(f"\n/{directory}/\n")
@@ -84,6 +87,18 @@ def check_inputs(root, inputs, start=None):
         version = git("rev-parse", "--verify", f"{start}:{name}")
         if path.exists() and git("rev-parse", "--verify", f"HEAD:{name}") != version:
             sys.exit(f"Required input differs from the task revision: {name}")
+
+
+def check_current(ref, inputs):
+    def differs(*revisions):
+        return subprocess.run(["git", "--literal-pathspecs", "diff", "--quiet", "--no-ext-diff",
+                               *revisions, "--", name]).returncode != 0
+
+    for name in inputs:
+        # The task may edit its own inputs. Only newer changes on this side make them stale.
+        if differs(ref + "...HEAD") and differs(ref, "HEAD"):
+            sys.exit(f"Required input changed since the task branched: {name}. Update the task branch, "
+                     "or run from the task checkout to keep its version.")
 
 
 def start_point(branch, requested_base):
@@ -151,6 +166,8 @@ def select(args):
         for name in inputs:
             if not input_path(path, name).exists():
                 sys.exit(f"Missing task input: {name}")
+        if path != root:
+            check_current(ref, inputs)
         return path
     if trees[0][0] != root:
         sys.exit("Cannot create a nested checkout from a linked worktree.")
@@ -169,7 +186,7 @@ def select(args):
     if existing and not args.branch:
         sys.exit("Branch already exists. Confirm its identity with --branch.")
     check_inputs(root, inputs, start)
-    ensure_ignored(root, args.directory, trees)
+    ensure_ignored(root, args.directory, trees, args.allow_exclude)
     options = [target, branch] if existing else ["-b", branch, target, start]
     if track:
         options.insert(0, "--track")
@@ -185,6 +202,8 @@ if __name__ == "__main__":
     parser.add_argument("--plan", help="checkout-relative plan file or OpenSpec change directory")
     parser.add_argument("--input", action="append", default=[], help="required checkout-relative input")
     parser.add_argument("--directory", default=".worktrees")
+    parser.add_argument("--allow-exclude", action="store_true",
+                        help="permit adding the directory to the shared local Git exclude file")
     try:
         print(select(parser.parse_args()))
     except (OSError, subprocess.CalledProcessError) as exc:

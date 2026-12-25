@@ -25,7 +25,9 @@ class CheckoutTests(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
 
-    def select(self, *args, cwd=None, fails=False):
+    def select(self, *args, cwd=None, fails=False, allow_exclude=True):
+        if allow_exclude:
+            args += ("--allow-exclude",)
         result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", TOOL, *args],
                                 cwd=cwd or self.repo, capture_output=True, encoding="utf-8")
         if fails:
@@ -186,6 +188,35 @@ class CheckoutTests(unittest.TestCase):
         (task / "GLOSSARY.md").write_text("task term")
         (task / "decision.md").touch()
         self.assertEqual(self.select("export", *args, "--input", "decision.md", cwd=task), task)
+
+    def test_resume_stops_on_inputs_that_changed_since_the_task_branched(self):
+        def commit(text, checkout=self.repo):
+            (checkout / "GLOSSARY.md").write_text(text)
+            self.git("-C", checkout, "add", "GLOSSARY.md")
+            self.git("-C", checkout, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                     "commit", "-qm", text)
+
+        commit("old term")
+        task = self.select("export")
+        args = ("export", "--input", "GLOSSARY.md")
+        commit("task term", task)
+        self.assertEqual(self.select(*args), task)
+        commit("new term")
+        self.assertIn("changed since", self.select(*args, fails=True))
+        self.assertEqual(self.select("export"), task)
+        self.assertEqual(self.select(*args, cwd=task), task)
+        commit("new term", task)
+        self.assertEqual(self.select(*args), task)
+
+    def test_shared_exclusion_needs_permission_once(self):
+        exclude = self.repo / ".git/info/exclude"
+        before = exclude.read_bytes()
+        self.assertIn("--allow-exclude", self.select("one", fails=True, allow_exclude=False))
+        self.assertEqual(exclude.read_bytes(), before)
+        self.assertFalse(self.git("branch", "--list", "feat/one"))
+        self.assertFalse((self.repo / ".worktrees").exists())
+        self.select("one")
+        self.assertEqual(self.select("two", allow_exclude=False), self.repo / ".worktrees/two")
 
     def test_matching_feature_checkout_stays_in_place(self):
         self.git("switch", "-qc", "cursor/workflows")
