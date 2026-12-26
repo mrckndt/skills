@@ -4,7 +4,7 @@ Supersedes the separate spec output in [0001](0001-skill-output-directories.md) 
 
 ## Decision
 
-Use one task checkout and one source of intent. Select or resume a named worktree before planning or implementation unless explicitly working in place. Review never switches checkouts. Keep one `docs/plans/<slug>.md` with stable requirements and checks, or use the native OpenSpec change. Continue reading existing specs. Generated reports remain excluded from future reviews.
+Use one task checkout and one source of intent. Select or resume a named worktree before planning or implementation unless explicitly working in place. New task checkouts live in `.worktrees/<slug>` at the checkout root unless the user passes `--directory`, so every agent and harness finds the same ones; built-in harness worktree tools are not used. Review never switches checkouts. Keep one `docs/plans/<slug>.md` with stable requirements and checks, or use the native OpenSpec change. Continue reading existing specs. Generated reports remain excluded from future reviews.
 
 Follow each check through implementation and verification. Keep TDD as the default for testable behavior. Preserve independent backtranslation and verification; only load human presentation instructions when needed. Report maintainability and required human decisions separately from defects.
 

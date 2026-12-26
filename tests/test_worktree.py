@@ -233,6 +233,19 @@ class CheckoutTests(unittest.TestCase):
         self.assertIn("dirty", self.select("two", "--input", "plan.md", fails=True))
         self.assertFalse((self.repo / ".worktrees/two").exists())
 
+    def test_missing_input_is_named_without_creating_a_branch(self):
+        for args in (("--plan", "docs/plans/x.md"), ("--input", "spec.md")):
+            message = self.select("x", *args, fails=True)
+            self.assertIn("not found", message)
+            self.assertIn(args[1], message)
+            self.assertNotIn("Traceback", message)
+        self.assertFalse(self.git("branch", "--list", "feat/x"))
+
+    def test_resuming_another_task_from_a_task_checkout_points_to_the_main_checkout(self):
+        first = self.select("one")
+        self.select("two")
+        self.assertIn("main checkout", self.select("two", cwd=first, fails=True))
+
     def test_leaves_unrelated_dirty_files_behind_but_checks_required_versions(self):
         self.git("branch", "older")
         (self.repo / "spec.md").write_text("original")

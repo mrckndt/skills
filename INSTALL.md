@@ -31,7 +31,7 @@ The `worktree` and `fix-review` helpers use Git 2.30+ and Python 3.9+ from the a
 - **Debian, Ubuntu and other Linux distributions:** use the distribution's Git and Python 3 packages (`git` and `python3` on Debian/Ubuntu).
 - **NixOS:** include `python3` and `gitMinimal` (or `git`) in the agent's environment. For a temporary shell use `nix-shell -p python3 gitMinimal` or `nix shell nixpkgs#python3 nixpkgs#gitMinimal`. Start the agent in that shell.
 
-Without Python, `worktree` can use Git alone. `fix-review` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
+Without Python, `worktree` stops before creating a checkout. `fix-review` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
 
 ## Route A: copy (OpenCode and Cursor)
 

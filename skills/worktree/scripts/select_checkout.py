@@ -84,7 +84,10 @@ def check_inputs(root, inputs, start=None):
             sys.exit(f"Required input is dirty or ignored: {name}")
         if start is None:
             continue
-        version = git("rev-parse", "--verify", f"{start}:{name}")
+        try:
+            version = git("rev-parse", "--verify", "--quiet", f"{start}:{name}")
+        except subprocess.CalledProcessError:
+            sys.exit(f"Required input not found in the task's start revision: {name}")
         if path.exists() and git("rev-parse", "--verify", f"HEAD:{name}") != version:
             sys.exit(f"Required input differs from the task revision: {name}")
 
@@ -154,6 +157,8 @@ def select(args):
         if args.base:
             sys.exit("Existing checkout and explicit base conflict.")
         path = matches[0]
+        if root != path and trees[0][0] != root:
+            sys.exit(f"Run from the main checkout to switch tasks: {trees[0][0]}")
         if root != path and root not in path.parents:
             sys.exit("Task checkout outside this workspace; open it separately.")
         if (path.resolve() != path or Path(git("rev-parse", "--show-toplevel", cwd=path)) != path

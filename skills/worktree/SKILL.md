@@ -7,11 +7,23 @@ disable-model-invocation: true
 
 # Task checkout
 
-Run before the first write. Resolve this installed skill's path before changing working directory. A checkout is a location, not permission to edit, commit or publish.
+Run before the first write. A checkout is a location, not permission to edit, commit or publish.
 
-1. Inspect `git rev-parse --show-toplevel`, `git status --short --branch` and `git worktree list --porcelain`. With `--in-place` or explicit instructions to stay, skip to step 6 in the active checkout. Outside Git, planning may stay in place; report that Git operations are unavailable and skip selection.
-2. Match **exactly**, not by substring or recency. Before creating, locate the named plan or OpenSpec change in registered checkouts within scope, even if its name differs from the task slug. Verify any recorded task and branch against Git. Prefer an explicitly named branch, then a confirmed task checkout. Never reuse the default branch implicitly. Ask on ambiguity, conflicts or a competing session.
-3. Follow project conventions; otherwise use `feat/<slug>` and `.worktrees/<slug>` with a stable lowercase dashed slug (64 characters max) from the plan, OpenSpec ID or topic. If normalization leaves no usable slug, ask for one matching `[a-z0-9][a-z0-9-]{0,63}` before proceeding. Check local and fetched remote-tracking branches without fetching. Resume an existing branch; track a unique remote match. Only for a new branch, start from the default branch tip. From an unrelated branch pass the resolved default as `--base` unless stacking was requested.
-4. Run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` from the checkout root. Pass `--branch` for a known branch, `--plan` for an existing plan file or OpenSpec change directory and `--input` for **each** other required source, all paths checkout-relative. Pass `--base` only for new branches. Never copy, stash or discard changes. Leave unrelated dirty work behind and report it. Stop on missing or conflicting inputs or if selecting another checkout would leave dirty required inputs behind. A matching checkout can resume its own uncommitted plan and design documents. If an input changed since the task branched, ask whether to update the task branch or keep the task's version by running from its checkout. If the script needs permission for the shared Git exclude file, ask, then rerun with `--allow-exclude`; never pass it without the user's approval. On any other error stop, never silently work in place.
-5. Without Python, perform the same checks with Git. Resume the unique registered match or, from the primary checkout, check collisions and verify `git check-ignore` for the dedicated directory. `info/exclude` is shared: add an anchored exclusion only if permitted, no unrelated files would be hidden and the path is unused in every other registered checkout. If any checkout cannot be checked within scope, stop before adding the exclusion. Use `git worktree add <path> <local-branch>`, `git worktree add --track -b <branch> <path> <remote-ref>` or `git worktree add -b <branch> <path> <base>` as appropriate. Never force, reset, nest inside a linked tree, merge or remove worktrees.
-6. Confirm root, branch and required inputs there. In Git, compare `git rev-parse --git-common-dir` in both checkouts, resolving each result relative to its own root. Stop if they differ, even when the path and branch match. Report the selected path and branch. Pass both to every child agent. Use that root explicitly for files, searches, tools, tests, reports and Git commands; exclude other registered worktrees from walks. If a path or shared Git metadata is outside allowed boundaries, stop for permission. Never assume the calling shell or editor switched.
+New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder only when the user passes `--directory`. Never use a harness worktree tool, such as Claude Code's `EnterWorktree` or `--worktree`.
+
+1. With `--in-place`, or if the user said to stay, use the current checkout and go to step 4. Outside Git, stay in place and say Git operations are unavailable.
+2. Choose the slug: lowercase and dashed, matching `[a-z0-9][a-z0-9-]{0,63}`, from the plan, OpenSpec ID or topic. If none fits, ask. Branch: `--branch` if given, else the project's convention, else `feat/<slug>`.
+3. Resolve this skill's directory, then from the checkout root run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` with:
+   - `--branch` for a named or existing branch.
+   - `--plan` for the plan file or OpenSpec change directory, and `--input` for each other required file. Use checkout-relative paths.
+   - `--base <default-branch>` only for a new branch when you are not on the default branch, unless the user asked to stack.
+   - `--directory` only if the user gave one.
+
+   It prints the checkout path, or exits and changes nothing. When it exits:
+   - Branch exists: confirm with the user that it is the task's branch, then rerun with `--branch`.
+   - Exclude permission: ask the user. Rerun with `--allow-exclude` only if they agree.
+   - Input changed since the task branched: ask whether to update the task branch or run from the task checkout.
+   - Anything else: report the message and stop. Never fall back to working in place.
+
+   Without Python 3.9+, stop and say so.
+4. Report the path and branch. Use that path for every file, search, tool, test and Git command, and pass it to child agents. Leave other worktrees out of searches. Never copy, stash, discard, merge or remove work. If the path is outside allowed boundaries, stop and ask.
