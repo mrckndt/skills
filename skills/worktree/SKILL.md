@@ -1,6 +1,6 @@
 ---
 name: worktree
-description: "Create or resume an isolated Git checkout for one task. Also used before to-plan and implement write."
+description: "Create or resume an isolated Git checkout for one task. Also used before domain-modeling, to-plan, implement and fix-review write."
 argument-hint: "<task> [--branch <branch>] [--base <ref>] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--in-place]"
 disable-model-invocation: true
 ---
@@ -19,11 +19,14 @@ New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder 
    - `--base <default-branch>` only for a new branch when you are not on the default branch, unless the user asked to stack.
    - `--directory` only if the user gave one.
 
+   The helper adds `/.worktrees/` to the shared local Git exclude on first creation. A custom directory without `--allow-exclude` exits with a permission request.
+
    It prints the checkout path, or exits and changes nothing. When it exits:
    - Branch exists: confirm with the user that it is the task's branch, then rerun with `--branch`.
    - Exclude permission: ask the user. Rerun with `--allow-exclude` only if they agree.
    - Input changed since the task branched: ask whether to update the task branch or run from the task checkout.
+   - Main checkout named: switch the session there, then rerun from that root. If the host cannot switch, ask the user to move there or open a new session.
    - Anything else: report the message and stop. Never fall back to working in place.
 
    Without Python 3.9+, stop and say so.
-4. Report the path and branch. Use that path for every file, search, tool, test and Git command, and pass it to child agents. Leave other worktrees out of searches. Never copy, stash, discard, merge or remove work. If the path is outside allowed boundaries, stop and ask.
+4. Switch the session or working directory to that path when the host supports it. If the path differs from the session and the host cannot switch, say the session stayed in the previous checkout and use the path explicitly. Use that path for every file, search, tool, test and Git command, and pass it to child agents. Report the path and branch. Leave other worktrees out of searches. Never copy, stash, discard, merge or remove work. If the path is outside allowed boundaries, stop and ask.

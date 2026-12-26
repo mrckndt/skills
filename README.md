@@ -6,21 +6,21 @@ A portable collection of engineering skills that follow the [Agent Skills specif
 
 Use any stage on its own or combine skills with plain prompts, plan mode or [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 
-- **Plan & align:** Start `brainstorming-with-docs` in the task checkout, or use plan mode, chat or `openspec-explore`.
+- **Plan & align:** Start `brainstorming-with-docs`; it creates or switches to a task checkout only when it first writes a glossary or ADR entry. You can also use plan mode, chat or `openspec-explore`.
 - **Write one plan:** `to-plan` produces `docs/plans/<slug>.md` with observable goals and linked acceptance checks, plus an optional `--html` view. Existing specs still work. OpenSpec remains native, without a second plan. Use `intent-review plan` for consequential design choices.
 - **Build:** `implement` accepts requests, plans, specs, tickets and OpenSpec changes. It uses TDD unless you explicitly opt out, checks every requirement and commits only permitted, verified work. Opting out changes the order of work, not which tests are required.
 - **Diagnose:** `diagnosing-bugs` starts with the reported symptom. Use the short path for obvious causes and the full investigation for hard bugs or performance regressions.
 - **Review & understand:** `intent-review review` for intent drift, footprint, and where to focus your review; `explain-me` for a visual HTML walkthrough of code, changes, docs, plans or general concepts; `bug-review` for fast, report-only bug checks.
-- **Repair:** `fix-review` validates a new or supplied v3 handoff from `intent-review`, confirms defects before editing and independently reviews the final revision. It runs one repair round by default, with a maximum of two.
+- **Repair:** `fix-review` validates a new or supplied v3 handoff from `intent-review`, resumes the task checkout or creates it on the existing feature branch, confirms defects before editing and independently reviews the final revision. It runs one repair round by default, with a maximum of two.
 
 `implement` and `fix-review` each run `simplify-code` once before final verification, unless you pass `--no-simplify`. Neither calls the other. `implement` simplifies only what it built; `fix-review` simplifies only its repairs, never the whole branch. No repairs means no cleanup. Use `simplify-code --report` for standalone advice without edits.
 
 Common paths:
 
 - **Small fix:** reproduce the bug → write a failing regression test → fix the bug → rerun the test. Use `bug-review` if useful.
-- **Feature:** `worktree <task>` → `brainstorming-with-docs` → `to-plan <task>` → `implement`. Keep the glossary, ADRs and plan in the same checkout. Optionally run `fix-review` once the changes are committed and the feature checkout is clean. Its final summary includes the independent review.
+- **Feature:** `brainstorming-with-docs` → `to-plan <task>` → `implement`. The first skill that writes creates or resumes `.worktrees/<slug>`, adds `/.worktrees/` to the clone's local Git exclude and switches there when the host supports it; run `worktree <task>` first to select it early. Keep the glossary, ADRs and plan in the same checkout. Optionally run `fix-review` once the changes are committed and the feature checkout is clean. Its final summary includes the independent review.
 - **Consequential change:** add `intent-review plan` before building and a human-facing `intent-review review` on the final state. Check impact, rollback and required human decisions separately from correctness.
-- **OpenSpec:** create the task checkout first, then `openspec-propose` → `intent-review plan openspec/changes/<id>/` → `implement openspec/changes/<id>/` (or native `openspec-apply-change`) → review and verify → `openspec-archive-change` when ready. The [change is the plan](skills/to-plan/references/openspec.md). Scenarios define what to verify; tasks track what remains to do.
+- **OpenSpec:** select the task checkout with `worktree <task>` first, then `openspec-propose` → `intent-review plan openspec/changes/<id>/` → `implement openspec/changes/<id>/` (or native `openspec-apply-change`) → review and verify → `openspec-archive-change` when ready. The [change is the plan](skills/to-plan/references/openspec.md). Scenarios define what to verify; tasks track what remains to do.
 
 ### Calling skills
 

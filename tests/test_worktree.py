@@ -208,15 +208,28 @@ class CheckoutTests(unittest.TestCase):
         commit("new term", task)
         self.assertEqual(self.select(*args), task)
 
-    def test_shared_exclusion_needs_permission_once(self):
+    def test_default_worktrees_excluded_without_permission(self):
+        exclude = self.repo / ".git/info/exclude"
+        self.assertEqual(self.select("one", allow_exclude=False), self.repo / ".worktrees/one")
+        self.assertTrue(exclude.read_text(encoding="utf-8").endswith("\n/.worktrees/\n"))
+        self.assertEqual(subprocess.run(["git", "check-ignore", "-q", "--", ".worktrees/"],
+                                        cwd=self.repo).returncode, 0)
+        self.assertEqual(self.select("two", allow_exclude=False), self.repo / ".worktrees/two")
+        self.assertEqual(exclude.read_text(encoding="utf-8").count("/.worktrees/"), 1)
+
+    def test_custom_directory_exclusion_needs_permission(self):
         exclude = self.repo / ".git/info/exclude"
         before = exclude.read_bytes()
-        self.assertIn("--allow-exclude", self.select("one", fails=True, allow_exclude=False))
+        error = self.select("one", "--directory", ".tasks", fails=True, allow_exclude=False)
+        self.assertIn("--allow-exclude", error)
         self.assertEqual(exclude.read_bytes(), before)
         self.assertFalse(self.git("branch", "--list", "feat/one"))
-        self.assertFalse((self.repo / ".worktrees").exists())
-        self.select("one")
-        self.assertEqual(self.select("two", allow_exclude=False), self.repo / ".worktrees/two")
+        self.assertFalse((self.repo / ".tasks").exists())
+        checkout = self.select("one", "--directory", ".tasks", allow_exclude=True)
+        self.assertEqual(checkout, self.repo / ".tasks/one")
+        self.assertIn("/.tasks/", exclude.read_text(encoding="utf-8"))
+        self.assertEqual(self.select("two", "--directory", ".tasks", allow_exclude=False),
+                         self.repo / ".tasks/two")
 
     def test_matching_feature_checkout_stays_in_place(self):
         self.git("switch", "-qc", "cursor/workflows")
@@ -241,10 +254,14 @@ class CheckoutTests(unittest.TestCase):
             self.assertNotIn("Traceback", message)
         self.assertFalse(self.git("branch", "--list", "feat/x"))
 
-    def test_resuming_another_task_from_a_task_checkout_points_to_the_main_checkout(self):
+    def test_other_tasks_from_a_task_checkout_point_to_the_main_checkout(self):
         first = self.select("one")
         self.select("two")
-        self.assertIn("main checkout", self.select("two", cwd=first, fails=True))
+        for task in ("two", "three"):
+            with self.subTest(task=task):
+                error = self.select(task, cwd=first, fails=True)
+                self.assertIn("main checkout", error)
+                self.assertIn(str(self.repo), error)
 
     def test_leaves_unrelated_dirty_files_behind_but_checks_required_versions(self):
         self.git("branch", "older")

@@ -13,7 +13,7 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 
 `explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `explain.html` are stale; ask before removing them.
 
-`worktree` now asks before adding its directory to the shared local Git exclude file. Scripts that call `select_checkout.py` directly need `--allow-exclude` unless the directory is already ignored.
+`worktree` adds `/.worktrees/` to the shared local Git exclude automatically when it creates the default checkout directory; custom `--directory` paths still need `--allow-exclude`. `domain-modeling` selects or creates a task checkout before its first glossary or ADR write; `fix-review` resumes the task checkout or creates it on an existing feature branch. Both switch the session when the host supports it.
 
 ## Upgrading to 0.3
 

@@ -29,7 +29,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
 1. **Select the task checkout before writing.** Reuse the task slug and branch selected for brainstorming. Otherwise use an explicit slug or derive one from the intended plan filename, OpenSpec ID, spec stem or topic: lowercase, replace runs outside `a-z0-9` with `-`, trim `-`, cap at 64 characters. If empty, stop before selecting a checkout or writing files and request only a nonempty ASCII task slug. Do not guess a shared fallback like `plan`.
 
-   Follow the installed [worktree instructions](../worktree/SKILL.md) directly with this slug, named branch, `--plan` for an existing OpenSpec change directory, `--input` for each other required source and any `--in-place` instruction. Include glossary, glossary map and ADR files edited for this task. If uncommitted inputs would be left behind, stop and offer `--in-place` in the checkout containing them. Never silently switch or copy them.
+   Follow the installed [worktree instructions](../worktree/SKILL.md) directly with this slug, named branch, `--plan` for an existing OpenSpec change directory, `--input` for each other required source and any `--in-place` instruction. Include glossary, glossary map and ADR files edited for this task. If uncommitted inputs would be left behind, stop and offer `--in-place` in the checkout containing them. Never silently leave them behind or copy them.
 
    Resolve inputs and outputs there; stop if input versions differ or an output escapes it. Keep the original slug even if the output filename changes. Return the task, selected branch and plan or change path for `implement`.
 

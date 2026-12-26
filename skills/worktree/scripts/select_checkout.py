@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 
+DEFAULT_DIRECTORY = ".worktrees"
+
+
 def git(*args, cwd=None, stderr=None):
     return os.fsdecode(subprocess.check_output(["git", *args], cwd=cwd, stderr=stderr)).rstrip("\n")
 
@@ -175,7 +178,8 @@ def select(args):
             check_current(ref, inputs)
         return path
     if trees[0][0] != root:
-        sys.exit("Cannot create a nested checkout from a linked worktree.")
+        sys.exit(f"Cannot create a nested checkout from a linked worktree. "
+                 f"Switch to the main checkout: {trees[0][0]}")
     if not re.fullmatch(r"\.?[a-zA-Z0-9_-]+", args.directory) or args.directory.lower() == ".git":
         sys.exit("Use a single, dedicated worktree directory under the checkout root.")
     parent = root / args.directory
@@ -191,7 +195,8 @@ def select(args):
     if existing and not args.branch:
         sys.exit("Branch already exists. Confirm its identity with --branch.")
     check_inputs(root, inputs, start)
-    ensure_ignored(root, args.directory, trees, args.allow_exclude)
+    ensure_ignored(root, args.directory, trees,
+                   args.allow_exclude or args.directory == DEFAULT_DIRECTORY)
     options = [target, branch] if existing else ["-b", branch, target, start]
     if track:
         options.insert(0, "--track")
@@ -206,9 +211,9 @@ if __name__ == "__main__":
     parser.add_argument("--base")
     parser.add_argument("--plan", help="checkout-relative plan file or OpenSpec change directory")
     parser.add_argument("--input", action="append", default=[], help="required checkout-relative input")
-    parser.add_argument("--directory", default=".worktrees")
+    parser.add_argument("--directory", default=DEFAULT_DIRECTORY)
     parser.add_argument("--allow-exclude", action="store_true",
-                        help="permit adding the directory to the shared local Git exclude file")
+                        help="permit adding a custom worktree directory to the shared local Git exclude file")
     try:
         print(select(parser.parse_args()))
     except (OSError, subprocess.CalledProcessError) as exc:
