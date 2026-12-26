@@ -6,7 +6,6 @@ Adapted from Matt Pocock's `tdd`.
 - Commit: `26fa27ad68141638ee4bc87a99b37dbca79a13da`
 - Path: `skills/engineering/tdd`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
-- `agents/openai.yaml` (Codex UI metadata) not copied.
 
 ## Intentional deviations
 

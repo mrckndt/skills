@@ -6,7 +6,6 @@ Original local skill incorporating parts of Matt Pocock's `to-spec`: synthesis w
 - Commit: `26fa27ad68141638ee4bc87a99b37dbca79a13da`
 - Path: `skills/engineering/to-spec`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
-- `agents/openai.yaml` (Codex UI metadata) not copied.
 
 ## Intentional deviations
 

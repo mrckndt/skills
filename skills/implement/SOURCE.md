@@ -6,7 +6,6 @@ Adapted from Matt Pocock's `implement`.
 - Commit: `1fffdf0c54d934d4cde43044cdf7477ec5284dfd`
 - Path: `skills/engineering/implement`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
-- `agents/openai.yaml` (Codex UI metadata) not copied.
 
 ## Intentional deviations
 
