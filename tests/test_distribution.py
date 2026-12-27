@@ -30,8 +30,9 @@ class DistributionTests(unittest.TestCase):
         reference = skills / "codebase-design/references/technical-decisions.md"
         rule = reference.read_text(encoding="utf-8").strip()
         self.assertTrue(rule.startswith("When making technical decisions,"))
-        for skill in ("implement", "to-plan", "tdd", "fix-review", "diagnosing-bugs",
-                      "simplify-code", "grilling", "codebase-design", "domain-modeling"):
+        for skill in ("implement", "implement-and-fix", "to-plan", "tdd", "fix-review", "diagnosing-bugs",
+                      "simplify-code", "brainstorming", "codebase-design", "domain-modeling",
+                      "improve-codebase-architecture"):
             with self.subTest(skill=skill):
                 folder = skills / skill
                 text = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -40,17 +41,84 @@ class DistributionTests(unittest.TestCase):
                 self.assertNotIn(rule, text)
 
     def test_interview_entry_points(self):
-        def body(name):
-            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-            return text.split("\n---\n", 1)[1]
+        skills = ROOT / "skills"
+        self.assertFalse((skills / "grilling").exists())
+        self.assertFalse((skills / "grill-with-docs").exists())
 
-        with_docs = body("grill-with-docs")
-        self.assertEqual(body("brainstorming-with-docs"), with_docs)
-        for name, targets in (("brainstorming", ["grilling"]),
-                              ("grill-with-docs", ["grilling", "domain-modeling"])):
+        text = (skills / "brainstorming/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = text.split("\n---\n", 1)
+        self.assertIn("'brainstorm'", metadata)
+        self.assertIn("'grill'", metadata)
+        self.assertNotIn("Skill tool", body)
+
+        with_docs = (skills / "brainstorming-with-docs/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('Call the Skill tool twice, for "brainstorming" and "domain-modeling".', with_docs)
+        self.assertEqual(re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", with_docs), [])
+
+    def test_invocation_policy(self):
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            metadata = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+            with self.subTest(skill=path.parent.name):
+                if path.parent.name == "token-saver":
+                    self.assertIn("\ndisable-model-invocation: true", metadata)
+                else:
+                    self.assertNotIn("disable-model-invocation", metadata)
+
+    def test_model_facing_descriptions(self):
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            frontmatter = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+            match = re.search(r"^description: (.+)$", frontmatter, re.M)
+            with self.subTest(skill=path.parent.name):
+                self.assertIsNotNone(match)
+                description = match.group(1).strip()
+                if len(description) >= 2 and description[0] == description[-1] and description[0] in "\"'":
+                    description = description[1:-1]
+                self.assertTrue(description)
+                self.assertLessEqual(len(description), 1024)
+                if "disable-model-invocation: true" in frontmatter:
+                    self.assertIn("Manual invocation only.", description)
+                else:
+                    self.assertRegex(description, r"(?i)use (only )?when")
+
+    def test_argument_hints_for_skills_using_arguments(self):
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            text = path.read_text(encoding="utf-8")
+            metadata, body = text.split("\n---\n", 1)
+            with self.subTest(skill=path.parent.name):
+                if "$ARGUMENTS" in body:
+                    self.assertRegex(metadata, r"(?m)^argument-hint: .+$")
+
+    def test_cross_skill_calls_use_skill_tool(self):
+        skills = ROOT / "skills"
+        callers = {
+            "brainstorming-with-docs": {"brainstorming", "domain-modeling"},
+            "diagnosing-bugs": {"worktree"},
+            "domain-modeling": {"worktree"},
+            "fix-review": {"intent-review", "simplify-code", "worktree"},
+            "implement": {"simplify-code", "tdd", "worktree"},
+            "implement-and-fix": {"fix-review", "implement"},
+            "improve-codebase-architecture": {"brainstorming", "codebase-design", "domain-modeling"},
+            "tdd": {"codebase-design"},
+            "to-plan": {"codebase-design", "worktree"},
+        }
+        for path in sorted(skills.glob("*/SKILL.md")):
+            name = path.parent.name
+            text = path.read_text(encoding="utf-8")
+            body = text.split("\n---\n", 1)[1]
+            links = re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", body)
             with self.subTest(skill=name):
-                links = re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", body(name))
-                self.assertEqual(links, targets)
+                self.assertEqual(links, [])
+                self.assertNotIn("without a Skill tool", text)
+                if name in callers:
+                    self.assertIn("skill tool", body.lower())
+
+    def test_implement_and_fix_wrapper(self):
+        text = (ROOT / "skills/implement-and-fix/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = text.split("\n---\n", 1)
+        for flag in ("--in-place", "--no-simplify", "--yolo", "--max-rounds"):
+            self.assertIn(flag, metadata)
+        self.assertIn('Skill tool with "implement"', body)
+        self.assertIn('Skill tool with "fix-review"', body)
 
     def test_independent_cleanup_entry_points(self):
         skills = ROOT / "skills"
@@ -61,14 +129,13 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("[--no-simplify]", metadata)
                 self.assertIn("--no-simplify", body)
                 self.assertNotIn("--simplify", text)
-                self.assertIn("(../simplify-code/SKILL.md)", body)
-                self.assertNotIn(f"(../{other}/SKILL.md)", body)
+                self.assertIn('Skill tool with "simplify-code"', body)
+                self.assertNotIn(f'Skill tool with "{other}"', body)
 
     def test_explain_me_entry_point(self):
         skills = ROOT / "skills"
         text = (skills / "explain-me/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
-        self.assertIn("\ndisable-model-invocation: true", metadata)
         self.assertIn("(references/explain.html)", body)
         self.assertTrue((skills / "explain-me/references/explain.html").is_file())
         self.assertFalse((skills / "intent-review/references/explain.md").exists())
