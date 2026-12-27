@@ -24,7 +24,7 @@ Use any skill on its own or combine them with plain prompts, plan mode or [OpenS
 
 Preferred workflow: **brainstorming-with-docs** → [to-plan] → **implement-and-fix**
 
-All supported skills: [**brainstorming-with-docs** | openspec-explore] → [**to-plan** | openspec-propose] → [**implement** | openspec-apply-change] → [**fix-review**] [intent-review] [bug-review] → [diagnosing-bugs] → [openspec-archive-change]
+All supported skills: [**brainstorming-with-docs** | brainstorming | openspec-explore] → [**to-plan** | openspec-propose] → [**implement** | openspec-apply-change] → [**fix-review**] [intent-review] [bug-review] → [diagnosing-bugs] → [openspec-archive-change]
 
 **Note:** Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor/Grok Build and `@<name>` in OpenCode.
 

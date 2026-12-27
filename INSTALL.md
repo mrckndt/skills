@@ -1,13 +1,13 @@
 # Install mrckndt/skills
 
-Follow these instructions yourself or give them to an agent in OpenCode or Cursor. Route A copies the skill folders without requiring a host configuration file. Route B lets OpenCode load them from a clone.
+Follow these instructions yourself or give them to an agent in OpenCode or Cursor/Grok Build. Route A copies the skill folders without requiring a host configuration file. Route B lets OpenCode load them from a clone.
 
 ## Choose an installation
 
 **For agents:** If the user hasn't specified both choices, recommend project scope and route A for any undecided options. Wait for confirmation before running commands. Get explicit permission before writing to the user's home directory.
 
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
-2. **Method:** In Cursor, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
+2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
 ## Upgrading to 0.5
 
@@ -37,7 +37,7 @@ The `worktree` and `fix-review` helpers use Git 2.30+ and Python 3.9+ from the a
 
 Without Python, `worktree` stops before creating a checkout. `fix-review` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
 
-## Route A: copy (OpenCode and Cursor)
+## Route A: copy (OpenCode and Cursor/Grok Build)
 
 Before installing or updating, inspect the destination directly, including files Git ignores. The copy commands overwrite matching files. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not overwrite them.
 

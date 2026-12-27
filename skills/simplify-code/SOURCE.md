@@ -11,7 +11,7 @@ Original local skill incorporating the repo-standards override rules and twelve-
 
 - Reference the shared technical decision principles.
 - Make the skill model-invoked with a trigger-based description; `implement` and `fix-review` call it through the Skill tool.
-- Use only the standards part of upstream review. `intent-review` checks the change against the spec and shares the read-only maintainability criteria.
+- Use only the standards part of upstream review. `intent-review` checks the change against the spec and shares the maintainability criteria.
 - Check all twelve smells, but apply only behavior-preserving improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
 - Limit automatic cleanup to the caller's implementation or repair diff so consecutive runs do not rework the whole branch. The caller owns commits and final verification.
 - Resolve standalone targets through the shared `intent-review/references/target.md` reference. Report structural remedies that change an interface or seam, or need edits outside the target, as skipped candidates pointing to `improve-codebase-architecture` or `to-plan`.
