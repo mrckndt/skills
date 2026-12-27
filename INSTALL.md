@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.5
+
+All skills except `token-saver` are model-invoked; `token-saver` sets `disable-model-invocation` and is manual invocation only. `grilling` and `grill-with-docs` were renamed to `brainstorming` and `brainstorming-with-docs`, and the alias copies were removed. For copy installs, check for stale `grilling` and `grill-with-docs` folders and ask before removing them.
+
 ## Upgrading to 0.4
 
 `explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `explain.html` are stale; ask before removing them.
@@ -81,4 +85,4 @@ Update: `git -C ~/.config/opencode/skills-user/mrckndt-skills pull`.
 
 ## Check
 
-Check the installed folders and the host's skill list without running any skills. Depending on the host, manual-only skills such as `grill-with-docs` (`disable-model-invocation: true`) may be absent from the model's list. Check the host's manual invocation menu or the installed `SKILL.md` before reporting a missing skill.
+Check the installed folders and the host's skill list without running any skills. All skills except manual-only `token-saver` are model-invoked; a manual-only skill may be absent from the model's list, so check the host's manual invocation menu or the installed `SKILL.md` before reporting it missing.

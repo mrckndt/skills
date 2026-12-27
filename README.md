@@ -4,29 +4,29 @@ A portable collection of engineering skills that follow the [Agent Skills specif
 
 ## Workflows
 
-Use any stage on its own or combine skills with plain prompts, plan mode or [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+Use any skill on its own or combine them with plain prompts, plan mode or [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 
-- **Plan & align:** Start `brainstorming-with-docs`; it creates or switches to a task checkout only when it first writes a glossary or ADR entry. You can also use plan mode, chat or `openspec-explore`.
-- **Write one plan:** `to-plan` produces `docs/plans/<slug>.md` with observable goals and linked acceptance checks, plus an optional `--html` view. Existing specs still work. OpenSpec remains native, without a second plan. Use `intent-review plan` for consequential design choices.
-- **Build:** `implement` accepts requests, plans, specs, tickets and OpenSpec changes. It uses TDD unless you explicitly opt out, checks every requirement and commits only permitted, verified work. Opting out changes the order of work, not which tests are required.
-- **Diagnose:** `diagnosing-bugs` starts with the reported symptom. Use the short path for obvious causes and the full investigation for hard bugs or performance regressions.
-- **Review & understand:** `intent-review review` for intent drift, footprint, and where to focus your review; `explain-me` for a visual HTML walkthrough of code, changes, docs, plans or general concepts; `bug-review` for fast, report-only bug checks.
-- **Repair:** `fix-review` validates a new or supplied v3 handoff from `intent-review`, resumes the task checkout or creates it on the existing feature branch, confirms defects before editing and independently reviews the final revision. It runs one repair round by default, with a maximum of two.
+| Stage | Skill | Purpose |
+|---|---|---|
+| Setup | `worktree` | Creates or resumes `.worktrees/<slug>` for a task, adds `/.worktrees/` to the local Git exclude and switches when supported; the first writer skill selects it automatically. |
+| Plan | `brainstorming`, `brainstorming-with-docs` | `brainstorming`: relentless interview to stress-test a plan or design; `brainstorming-with-docs`: adds glossary and ADR updates and creates or switches to a task checkout only at the first doc write. Alternatives: plan mode, chat, `openspec-explore`. |
+| Plan | `to-plan` | Writes `docs/plans/<slug>.md` with observable goals and linked checks, plus optional `--html`. Accepts existing specs; OpenSpec stays native. Use `intent-review plan` for consequential choices. |
+| Build | `implement` | Implements requests, plans, specs, tickets or OpenSpec changes. Uses TDD unless opted out (order changes, tests remain required); verifies each requirement and commits only permitted, verified work. |
+| Build + repair | `implement-and-fix` | Runs `implement`, then `fix-review` on the same checkout after a clean committed feature branch. `--yolo` and `--max-rounds` go to `fix-review`; `--no-simplify` skips both cleanups. |
+| Diagnose | `diagnosing-bugs` | Starts from the reported symptom: short path for obvious causes, full investigation for hard bugs or performance regressions. Requested repairs use a task checkout. |
+| Review | `intent-review`, `bug-review`, `explain-me` | `intent-review`: drift, footprint and review focus, written for human review; `bug-review`: fast report-only bug checks; `explain-me`: visual HTML walkthroughs for code, changes, docs, plans or concepts. |
+| Architecture | `improve-codebase-architecture` | Surveys the codebase or a named area read-only, writes a candidate report to `docs/reviews/`, then runs `brainstorming` and `domain-modeling` on the chosen candidate. Never edits code. |
+| Repair | `fix-review` | Validates a new or supplied v3 handoff from `intent-review`, resumes the task checkout or creates it on an existing feature branch, confirms defects before editing and independently reviews the final revision. One round by default, max two. |
+| Cleanup | `simplify-code` | Called once by `implement` and once by `fix-review` before final verification unless `--no-simplify`; neither calls the other. Cleans only the implementation diff or repairs, never the whole branch; no repairs, no cleanup. `--report` gives standalone advice. |
+| Any | `token-saver` | Manual-only toggle for session-scoped telegraphic compression on direct chat replies: `status`, `on` or `off`. |
 
-`implement` and `fix-review` each run `simplify-code` once before final verification, unless you pass `--no-simplify`. Neither calls the other. `implement` simplifies only what it built; `fix-review` simplifies only its repairs, never the whole branch. No repairs means no cleanup. Use `simplify-code --report` for standalone advice without edits.
+**Tip:** All skills are optional and designed to work together, so use or combine the ones that fit your current task. The OpenSpec skills are interchangeable with the default planning and implementation skills, except that the `to-plan` format is not compatible with `openspec-apply-change`.
 
-Common paths:
+Preferred workflow: **brainstorming-with-docs** → [to-plan] → **implement-and-fix**
 
-- **Small fix:** reproduce the bug → write a failing regression test → fix the bug → rerun the test. Use `bug-review` if useful.
-- **Feature:** `brainstorming-with-docs` → `to-plan <task>` → `implement`. The first skill that writes creates or resumes `.worktrees/<slug>`, adds `/.worktrees/` to the clone's local Git exclude and switches there when the host supports it; run `worktree <task>` first to select it early. Keep the glossary, ADRs and plan in the same checkout. Optionally run `fix-review` once the changes are committed and the feature checkout is clean. Its final summary includes the independent review.
-- **Consequential change:** add `intent-review plan` before building and a human-facing `intent-review review` on the final state. Check impact, rollback and required human decisions separately from correctness.
-- **OpenSpec:** select the task checkout with `worktree <task>` first, then `openspec-propose` → `intent-review plan openspec/changes/<id>/` → `implement openspec/changes/<id>/` (or native `openspec-apply-change`) → review and verify → `openspec-archive-change` when ready. The [change is the plan](skills/to-plan/references/openspec.md). Scenarios define what to verify; tasks track what remains to do.
+All supported skills: [**brainstorming-with-docs** | openspec-explore] → [**to-plan** | openspec-propose] → [**implement** | openspec-apply-change] → [**fix-review**] [intent-review] [bug-review] → [diagnosing-bugs] → [openspec-archive-change]
 
-### Calling skills
-
-- Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor and `@<name>` in OpenCode. Manual-only discovery depends on the host. Install the complete collection so relative references resolve.
-- OpenSpec skills are `openspec-explore`, `openspec-propose`, `openspec-apply-change` and `openspec-archive-change`; invoke them like any other skill.
-- `brainstorming` and `brainstorming-with-docs` are aliases for `grilling` and `grill-with-docs`, respectively.
+**Note:** Call skills as `/skills:<name>` in Claude Code, `/<name>` in Cursor/Grok Build and `@<name>` in OpenCode.
 
 ## Install
 
@@ -43,7 +43,7 @@ Install the plugin in a Claude Code session. Its skills appear as `skills:<name>
 
 Claude asks for the scope (user, project or local); project is recommended. The CLI equivalents set it directly: `claude plugin marketplace add mrckndt/skills` and `claude plugin install skills@mrckndt-skills --scope project`. The marketplace is registered once per user; with project or local scope the plugin is installed once per clone, and copying `enabledPlugins` into another repo does not install it.
 
-### OpenCode and Cursor
+### OpenCode and Cursor/Grok Build
 
 Both hosts read the project's `.agents/skills` folder without a settings file. OpenCode can also load skills from a clone via `opencode.json`. See [installation options](INSTALL.md#choose-an-installation).
 
@@ -57,7 +57,7 @@ Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/ski
 
 Updating a copy leaves skills that were removed upstream on disk. Review stale copies before approving their removal.
 
-### Cursor plugin
+### Cursor/Grok Build plugin
 
 In a `cursor-agent` session:
 
