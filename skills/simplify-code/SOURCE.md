@@ -10,10 +10,12 @@ Original local skill incorporating the repo-standards override rules and twelve-
 ## Intentional deviations
 
 - Reference the shared technical decision principles.
+- Make the skill model-invoked with a trigger-based description; `implement` and `fix-review` call it through the Skill tool.
 - Use only the standards part of upstream review. `intent-review` checks the change against the spec and shares the read-only maintainability criteria.
 - Check all twelve smells, but apply only behavior-preserving improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
 - Limit automatic cleanup to the caller's implementation or repair diff so consecutive runs do not rework the whole branch. The caller owns commits and final verification.
-- Apply the same human-review rules as repairs. Protected changes and feature or component removals require explicit permission.
+- Resolve standalone targets through the shared `intent-review/references/target.md` reference. Report structural remedies that change an interface or seam, or need edits outside the target, as skipped candidates pointing to `improve-codebase-architecture` or `to-plan`.
+- Apply the same human-review rules as repairs. Never pause for approval: list protected changes and feature or component removals under `Needs approval` and continue; keep `Asked` for questions actually put to the user. Explicit permission is still required before removal.
 
 ## Unmodified files
 
