@@ -27,7 +27,7 @@ Give each seam you state a one-line note on what it catches and what it misses. 
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
-For that same design decision on hosts without a Skill tool, read the installed [design reference](../codebase-design/SKILL.md) directly. If unavailable, disclose the gap and resolve the seam with the user before proceeding.
+If the skill is unavailable, disclose the gap and resolve the seam with the user before proceeding.
 
 ## Anti-patterns
 

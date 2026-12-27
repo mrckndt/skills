@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-Work in the selected checkout. A diagnosis request ends with the cause, evidence and remaining uncertainty. Perform repairs only when requested.
+Work in the selected checkout. A diagnosis request ends with the cause, evidence and remaining uncertainty. Perform repairs only when requested. When repairs are requested, select or resume a task checkout before the first write: call the Skill tool with "worktree" for this task, deriving the task slug from the bug, branch or any named plan and passing `--input` for each named source. If no repairs are requested, do not select or create a checkout.
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
@@ -121,7 +121,7 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
-For diagnosis alone, skip to Phase 6.
+For diagnosis alone, skip to Phase 6. For requested repairs, use the task checkout selected above.
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 

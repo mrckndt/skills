@@ -1,8 +1,7 @@
 ---
 name: simplify-code
-description: "Simplify changed code against repo standards and Fowler code smells without changing behavior. Report only with --report."
+description: "Simplify changed code against repo standards and Fowler code smells without changing behavior, or report candidates only with --report. Use when the user asks to simplify, clean up or refactor changed code without altering behavior."
 argument-hint: "[--report] [target]"
-disable-model-invocation: true
 ---
 
 # Simplify Code
@@ -10,7 +9,7 @@ disable-model-invocation: true
 Input: `$ARGUMENTS`
 
 - `--report`: read-only mode. Find and classify candidates, then print the report without editing files.
-- `[target]`: the diff, path, or branch the user named. Default to the working tree only when invoked standalone.
+- `[target]`: the target the user named. Resolve standalone diff, range, PR/MR or path targets with [Resolve the Target](../intent-review/references/target.md), treating a named branch as the diff from its merge-base with the default branch. Default to the working tree only when invoked standalone with no target.
 - When called by another skill, use its checkout, explicit diff, restrictions and decisions. Read surrounding code for context but edit only the supplied changes, not entire files. Skip and report any changes you cannot isolate. An empty target means no work.
 
 This is a behavior-preserving cleanup and standards pass, not a defect review and not a feature change.
@@ -21,12 +20,13 @@ Read and apply the [technical decision principles](../codebase-design/references
 
 1. In the selected checkout, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy. `--report` never edits.
 2. Keep only improvements that demonstrably reduce a concrete maintenance burden. Prefer the smallest local change. Similar syntax alone does not justify abstraction. If nothing qualifies, make no edits.
-3. **Classify.**
-   - **Refactor-only:** apply only unprotected improvements, never under `--report`. Hold protected changes for a person; skip and list in unattended mode.
-   - **Feature or component removal:** deleting a path, flag, mode, fallback, alias, public behavior, or an unrequested component. Ask first (or list as a note when invoked from `fix-review --yolo`).
+3. **Classify and continue.** Never pause for approval during a pass; report `Asked`, `Needs approval` or `Skipped` items to the caller and continue.
+   - **Refactor-only:** apply only unprotected improvements, never under `--report`. List protected changes as `Needs approval` without applying them.
+   - **Structural change:** changing a module's interface or seam, or needing edits outside the target diff. Do not edit; list it as `Skipped` with a pointer to `improve-codebase-architecture` or `to-plan`.
+   - **Feature or component removal:** deleting a path, flag, mode, fallback, alias, public behavior, or an unrequested component. List it as `Needs approval`; never remove it without explicit approval.
 4. **Apply in small batches (skip when `--report` is set).** One standard/smell or tightly related group at a time. Run focused tests, typecheck, and lint for the changed area after each batch. Leave final verification and commits to the caller. When standalone, run the full suite if no focused command exists.
-5. **Stop on behavior change.** If a cleanup would change an observable result, contract, error mode, or performance guarantee, stop and report it instead of editing.
-6. **Report.** Separate documented violations from judgment calls. List applied (or candidates under `--report`), held and skipped items with location, concrete consequence and verification. Never commit in a reviewer's place.
+5. **Preserve behavior.** If a cleanup would change an observable result, contract, error mode, or performance guarantee, list it as `Skipped` instead of editing. Do not halt the rest of the pass.
+6. **Report.** Separate documented violations from judgment calls. List applied (or candidates under `--report`), asked, needs approval and skipped items with location, concrete consequence and verification. Use `Asked` only when a question was actually put to the user; use `Needs approval` for candidates that still need authorization. Never commit in a reviewer's place.
 
 ## Safety
 
@@ -45,6 +45,9 @@ Applied: 3
 - Speculative Generality: inlined the unused options parameter in src/refunds.ts
 
 Asked: 1
+- Behavior change: is the old refund fallback still required? (already raised with the user)
+
+Needs approval: 1
 - Feature removal: the legacy refund flag in src/refunds.ts is not required by intent. Remove it?
 
 Skipped: 1

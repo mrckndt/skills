@@ -1,8 +1,7 @@
 ---
 name: bug-review
-description: "Quick independent, report-only check for introduced bugs. Summarize Codex rubric findings in readable Markdown."
-argument-hint: "[--uncommitted | --base <branch> | --commit <sha> [--title <title>] | --range <A..B> | <instructions>] [--spec <path>]"
-disable-model-invocation: true
+description: "Quick, independent, report-only review for introduced bugs using the Codex rubric, summarized as readable Markdown. Use when the user asks for a quick bug review of uncommitted changes, a branch, a commit, a range or a diff."
+argument-hint: "[--uncommitted | --base <branch> | --commit <sha> [--title <title>] | --range <A..B|A...B> | <instructions>] [--spec <path>]"
 ---
 
 # Bug review

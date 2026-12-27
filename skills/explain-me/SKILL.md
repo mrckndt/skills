@@ -1,8 +1,7 @@
 ---
 name: explain-me
-description: Explain code, a workflow, a change, a doc, a plan or a general concept as a visual walkthrough, saved as one self-contained HTML page with inline SVG diagrams.
-argument-hint: "[topic | path | diff | PR]"
-disable-model-invocation: true
+description: "Explain code, a workflow, a change, a doc, a plan or a general concept as a visual walkthrough saved as one self-contained HTML page with inline SVG diagrams. Use when the user asks to explain, walk through or visualize something."
+argument-hint: "[topic | path | diff | PR/MR]"
 ---
 
 # Explain Me
@@ -34,7 +33,7 @@ For anything in a repo, use `GLOSSARY.md` vocabulary when present, flag verified
 
 - **Code or workflow:** trace real execution, data flow or structure from trigger to outcome. Cover at least one normal path and one failure, blocked or boundary path.
 - **Change:** applies only to a diff, range, PR/MR or wording about changes; a plain path means the thing itself. Trace behavior before vs. after, including a failure or boundary path, instead of summarizing the diff.
-  - From Step 2 of [intent-review](../intent-review/SKILL.md), use only the target table, the rules for reading a target that is not checked out, and the `docs/reviews/` exclusion. Skip its review, plan, handoff and verdict instructions.
+  - Read [Resolve the Target](../intent-review/references/target.md) and use only the target table, the rules for reading a target that is not checked out, and the `docs/reviews/` exclusion. Ignore its plan-mode, review-mode, handoff and verdict notes.
   - For a PR/MR that is not checked out, explain from the host CLI diff alone. State that and any other limitation on the page and in chat.
 - **Doc or plan:** explain what it says and why it matters, and check its claims about the repo against the source.
 - **General concept:** do not trace the repo or invent source locations. Look up version-specific or fast-moving facts when web access is available and cite them. Mark what you could not verify.

@@ -1,4 +1,4 @@
-# Read-only maintainability criteria
+# Shared maintainability criteria
 
 Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
@@ -6,4 +6,4 @@ Apply only standards in scope for the target change, from the base revision per 
 
 Look for unnecessary complexity, bypassed helpers, duplicated decisions likely to diverge, and abstractions that add work without a current use. For each, name the location, a concrete future change made harder or a demonstrated inconsistency, and the smallest behavior-preserving alternative. Different business rules can deserve separate implementations.
 
-Separate hard standard violations from judgment calls. Omit taste, speculative future uses and smell names without consequences. Report an actual behavioral defect once as a defect, not again as maintenance advice. These criteria never authorize edits.
+Separate hard standard violations from judgment calls. Omit taste, speculative future uses and smell names without consequences. Report an actual behavioral defect once as a defect, not again as maintenance advice. These criteria identify candidates; the calling skill decides whether a candidate may be edited.
