@@ -1,8 +1,7 @@
 ---
 name: worktree
-description: "Create or resume an isolated Git checkout for one task. Also used before domain-modeling, to-plan, implement and fix-review write."
+description: "Create or resume an isolated Git checkout for one task. Use when starting a task that needs a checkout, or before domain-modeling, to-plan, implement, fix-review or requested diagnosing-bugs repairs write."
 argument-hint: "<task> [--branch <branch>] [--base <ref>] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--in-place]"
-disable-model-invocation: true
 ---
 
 # Task checkout

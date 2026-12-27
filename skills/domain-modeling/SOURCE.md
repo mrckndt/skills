@@ -10,7 +10,7 @@ Adapted from Matt Pocock's `domain-modeling`.
 ## Intentional deviations
 
 - Reference the shared technical decision principles. The ADR criteria are unchanged.
-- Select or create a task checkout before the first glossary or ADR write, and leave checkout selection absent when the session writes no docs.
+- Select or create a task checkout through the `worktree` skill before the first glossary or ADR write, and leave checkout selection absent when the session writes no docs.
 
 ## Unmodified files
 
