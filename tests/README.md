@@ -2,8 +2,6 @@
 
 Run `python3 -I -S -B -X utf8 -m unittest discover -s tests` from the repo root with Python 3.9+ and Git 2.30+. Tests use disposable repositories under `tmp/` and the published JSON example. They check Git selection, validation, routing and packaging, not model performance.
 
-[GitHub Actions](../.github/workflows/test.yml) runs the suite on pull requests and pushes to `main`, even without a version bump. The release workflow reruns it before publishing.
-
 ## Portability
 
 Use the same interpreter flags as the skills: ignore Python environment overrides and site packages, disable bytecode writes and use UTF-8 regardless of locale. Test both Apple Command Line Tools and Homebrew by selecting each toolchain on `PATH` and checking `python3 --version` and `git --version`. Include an older Git without `worktree list -z`; paths with spaces must still work, ambiguous records must stop selection.
