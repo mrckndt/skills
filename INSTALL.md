@@ -11,7 +11,7 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 
 ## Upgrading to 0.6.1
 
-`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. README and user-doc edits proceed only as part of a selected fix anchored in frozen intent. `field-test-and-fix` keeps the same protection with tightened wording. Refresh copied installs.
+`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. `field-test-and-fix` keeps the same protection with tightened wording. Refresh copied installs.
 
 ## Upgrading to 0.6
 
