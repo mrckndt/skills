@@ -95,7 +95,7 @@ class DistributionTests(unittest.TestCase):
             "diagnosing-bugs": {"worktree"},
             "domain-modeling": {"worktree"},
             "field-test-and-fix": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
-            "fix-review": {"intent-review", "simplify-code", "worktree"},
+            "fix-review": {"diagnosing-bugs", "intent-review", "simplify-code", "worktree"},
             "implement": {"simplify-code", "tdd", "worktree"},
             "implement-and-fix": {"fix-review", "implement"},
             "improve-codebase-architecture": {"brainstorming", "codebase-design", "domain-modeling"},
@@ -137,6 +137,33 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('Skill tool with "field-test"', body)
         self.assertIn('Skill tool with "diagnosing-bugs"', body)
         self.assertIn('Skill tool with "simplify-code"', body)
+
+    def test_embedded_diagnosis_contract(self):
+        skills = ROOT / "skills"
+        diagnosis = (skills / "diagnosing-bugs/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("\n## Embedded repair\n", diagnosis)
+        section = diagnosis.split("\n## Embedded repair\n", 1)[1].split("\n## ", 1)[0]
+        for value in ("reproduced", "not reproduced", "blocked", "not applicable"):
+            self.assertIn(value, section)
+        for field in ("reproduction", "hypothesis", "changed_paths", "tests", "regression_test",
+                      "evidence", "cleanup_status", "residual_risks", "blocked_reason", "proposed_remedy"):
+            self.assertIn(field, section)
+        for token in ("Phase 7", "scripts/hitl-loop.template.sh"):
+            self.assertIn(token, section)
+        for forbidden in ("intent-review", "--yolo", "handoff"):
+            self.assertNotIn(forbidden, section)
+
+        fix_review = (skills / "fix-review/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Embedded repair", fix_review)
+        self.assertIn('Skill tool with "diagnosing-bugs"', fix_review)
+
+        repair_loop = (skills / "field-test-and-fix/references/repair-loop.md").read_text(encoding="utf-8")
+        self.assertIn("Embedded repair", repair_loop)
+        self.assertIn('Skill tool with "diagnosing-bugs"', repair_loop)
+        for preserved in ("Repair blocked", "Unconfirmed", "case ids", "cleanup manifest",
+                          "Source of Truth or README/user-doc edits",
+                          "../../field-test/references/execution.md"):
+            self.assertIn(preserved, repair_loop)
 
     def test_field_test_skills_stay_independent_of_intent_review(self):
         for skill in ("field-test", "field-test-and-fix"):

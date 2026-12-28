@@ -6,15 +6,13 @@ Group unresolved failures into dependency clusters by shared files, symbols, run
 
 Apply the reproduction and protection gates in `SKILL.md` before any edit. A verifier-confirmed defect whose diagnosis is blocked or cannot reproduce is `Repair blocked`. An unverified failure with a blocked diagnosis keeps its Failed Case or Unconfirmed status and records the prerequisite. Use `Unconfirmed` only after an actual non-reproduction, never for a blocked attempt.
 
-Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session, using the selected checkout in place without creating or switching checkouts or branches. For an independent cluster, dispatch a fresh-context subagent instructed to follow `diagnosing-bugs` with:
+Diagnose dependent clusters through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent that calls the Skill tool with "diagnosing-bugs" and applies `Embedded repair`, passing the brief fields from that section plus:
 
-- exact checkout path, branch and expected HEAD; use that checkout without creating or switching checkouts;
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
-- repository rules applicable at the tested revision, the protection rules from `SKILL.md` and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, redaction, a cleanup manifest for every resource created and cleanup on every exit;
-- unattended constraints: no commits, pushes, checkout changes, Source of Truth or README/user-doc edits; stop and report instead of fixing a protected or unreproducible case;
-- required return: reproduction result (`reproduced`, `not reproduced` or `blocked`), hypothesis, changed paths, focused tests and results, regression test path or the missing seam, resource cleanup status and residual risks.
+- repository rules applicable at the tested revision, the protection rules from `SKILL.md` and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, field-test redaction format, a cleanup manifest for every resource created and cleanup on every exit;
+- unattended constraints: no Source of Truth or README/user-doc edits; a protected or unreproducible case returns `blocked` or `not reproduced` without edits.
 
-Workers never commit. Only the main session may make a README or user-doc edit required by a confirmed fix anchored in a protected document, and records that anchor. After any worker returns, the main session checks branch, HEAD, changed files, cleanup and tests, then commits each verified repair cluster with a Conventional Commit naming the confirmed cause and its regression test when a correct seam exists. If branch, HEAD or scope changed unexpectedly, stop before committing.
+Workers never commit and return the `Embedded repair` fields without a static fallback; apply the reproduction mapping above. If a worker returns `blocked` on unexpected scope or checkout changes, stop the wrapper run. Only the main session may make a README or user-doc edit required by a confirmed fix anchored in a protected document, and records that anchor. After any worker returns, the main session checks branch, HEAD, changed files, cleanup and tests, then commits each verified repair cluster with a Conventional Commit naming the confirmed cause and its regression test when a correct seam exists. If branch, HEAD or scope changed unexpectedly, stop before committing.
 
 ## Affected cases and verification
 
