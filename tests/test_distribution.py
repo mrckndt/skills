@@ -32,7 +32,7 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue(rule.startswith("When making technical decisions,"))
         for skill in ("implement", "implement-and-fix", "to-plan", "tdd", "fix-review", "diagnosing-bugs",
                       "simplify-code", "brainstorming", "codebase-design", "domain-modeling",
-                      "improve-codebase-architecture"):
+                      "improve-codebase-architecture", "field-test", "field-test-and-fix"):
             with self.subTest(skill=skill):
                 folder = skills / skill
                 text = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -94,6 +94,7 @@ class DistributionTests(unittest.TestCase):
             "brainstorming-with-docs": {"brainstorming", "domain-modeling"},
             "diagnosing-bugs": {"worktree"},
             "domain-modeling": {"worktree"},
+            "field-test-and-fix": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
             "fix-review": {"intent-review", "simplify-code", "worktree"},
             "implement": {"simplify-code", "tdd", "worktree"},
             "implement-and-fix": {"fix-review", "implement"},
@@ -127,6 +128,21 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "fix-review"', body)
+
+    def test_field_test_and_fix_wrapper(self):
+        text = (ROOT / "skills/field-test-and-fix/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = text.split("\n---\n", 1)
+        for flag in ("--verify-findings", "--max-rounds", "--no-simplify"):
+            self.assertIn(flag, metadata)
+        self.assertIn('Skill tool with "field-test"', body)
+        self.assertIn('Skill tool with "diagnosing-bugs"', body)
+        self.assertIn('Skill tool with "simplify-code"', body)
+
+    def test_field_test_skills_stay_independent_of_intent_review(self):
+        for skill in ("field-test", "field-test-and-fix"):
+            for path in sorted((ROOT / "skills" / skill).rglob("*.md")):
+                with self.subTest(path=path.relative_to(ROOT)):
+                    self.assertNotIn("intent-review", path.read_text(encoding="utf-8"))
 
     def test_independent_cleanup_entry_points(self):
         skills = ROOT / "skills"
