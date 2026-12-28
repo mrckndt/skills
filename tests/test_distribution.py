@@ -32,7 +32,7 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue(rule.startswith("When making technical decisions,"))
         for skill in ("implement", "implement-and-fix", "to-plan", "tdd", "fix-review", "diagnosing-bugs",
                       "simplify-code", "brainstorming", "codebase-design", "domain-modeling",
-                      "improve-codebase-architecture", "field-test", "field-test-and-fix"):
+                      "improve-codebase-architecture", "field-test", "fix-test"):
             with self.subTest(skill=skill):
                 folder = skills / skill
                 text = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -94,7 +94,7 @@ class DistributionTests(unittest.TestCase):
             "brainstorming-with-docs": {"brainstorming", "domain-modeling"},
             "diagnosing-bugs": {"worktree"},
             "domain-modeling": {"worktree"},
-            "field-test-and-fix": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
+            "fix-test": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
             "fix-review": {"diagnosing-bugs", "intent-review", "simplify-code", "worktree"},
             "implement": {"simplify-code", "tdd", "worktree"},
             "implement-and-fix": {"fix-review", "implement"},
@@ -129,8 +129,8 @@ class DistributionTests(unittest.TestCase):
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "fix-review"', body)
 
-    def test_field_test_and_fix_wrapper(self):
-        text = (ROOT / "skills/field-test-and-fix/SKILL.md").read_text(encoding="utf-8")
+    def test_fix_test_wrapper(self):
+        text = (ROOT / "skills/fix-test/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
         for flag in ("--verify-findings", "--max-rounds", "--no-simplify"):
             self.assertIn(flag, metadata)
@@ -158,8 +158,8 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("Embedded repair", fix_review)
         self.assertRegex(fix_review, r'call the Skill tool with "diagnosing-bugs"')
 
-    def test_field_test_skills_stay_independent_of_intent_review(self):
-        for skill in ("field-test", "field-test-and-fix"):
+    def test_fix_test_skills_stay_independent_of_intent_review(self):
+        for skill in ("field-test", "fix-test"):
             for path in sorted((ROOT / "skills" / skill).rglob("*.md")):
                 with self.subTest(path=path.relative_to(ROOT)):
                     self.assertNotIn("intent-review", path.read_text(encoding="utf-8"))

@@ -38,7 +38,7 @@ Never give verifiers diagnosis hypotheses, fix explanations, prior reports or re
 
 ## Report
 
-Preflight `docs/reviews/` with `git check-ignore -q docs/reviews/x`; add an anchored `/docs/reviews/` entry to `git rev-parse --git-path info/exclude` only with permission and recheck. If it still is not ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-and-fix-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
+Preflight `docs/reviews/` with `git check-ignore -q docs/reviews/x`; add an anchored `/docs/reviews/` entry to `git rev-parse --git-path info/exclude` only with permission and recheck. If it still is not ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-fix-test-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
 
 Include:
 

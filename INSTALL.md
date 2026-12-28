@@ -11,11 +11,11 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 
 ## Upgrading to 0.6.1
 
-`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. `field-test-and-fix` keeps the same protection with tightened wording. Refresh copied installs.
+`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. The `field-test-and-fix` skill is renamed to `fix-test` and keeps the same protection with tightened wording; for copy installs, check for a stale `field-test-and-fix` folder and ask before removing. Refresh copied installs.
 
 ## Upgrading to 0.6
 
-Add `field-test` for report-only verification against a frozen artifact and `field-test-and-fix` for repairing confirmed defects through `diagnosing-bugs` with one `simplify-code` pass. `fix-review` now repairs selected findings through a fresh fixer using `diagnosing-bugs` `Embedded repair`, with main-session commits and proof records. Standalone `diagnosing-bugs` ends with a one-line `simplify-code` cleanup recommendation that model-invoked callers ignore. Refresh copied installs.
+Add `field-test` for report-only verification against a frozen artifact and `fix-test` for repairing confirmed defects through `diagnosing-bugs` with one `simplify-code` pass. `fix-review` now repairs selected findings through a fresh fixer using `diagnosing-bugs` `Embedded repair`, with main-session commits and proof records. Standalone `diagnosing-bugs` ends with a one-line `simplify-code` cleanup recommendation that model-invoked callers ignore. Refresh copied installs.
 
 ## Upgrading to 0.5.1
 

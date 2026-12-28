@@ -4,7 +4,7 @@
 
 Add two skills. `field-test` verifies **User Goals** against a frozen, user-facing artifact under realistic **Conditions** and declared **Boundary** levels, and writes only a plan, evidence and report. It never edits source or **Source of Truth** documents.
 
-`field-test-and-fix` is a thin wrapper. It selects a task checkout first, runs `field-test` there, repairs **Confirmed Defects** through `diagnosing-bugs`, simplifies the first repair diff once unless `--no-simplify`, and re-verifies failed and affected cases in fresh context for at most two repair rounds (default one).
+`fix-test` is a thin wrapper. It selects a task checkout first, runs `field-test` there, repairs **Confirmed Defects** through `diagnosing-bugs`, simplifies the first repair diff once unless `--no-simplify`, and re-verifies failed and affected cases in fresh context for at most two repair rounds (default one).
 
 The field test covers **Product Surfaces** across **User Goals** and **Conditions**, with risk-selected depth rather than a full matrix. Every case declares its **Expectation Source** and **Boundary**. Reproduction without an authorized expectation is an exploratory question, not a defect. Synthetic boundaries are the default; any external account, credential, paid call or provider sandbox needs explicit preflight authorization. Supported real-boundary checks remain with the human when access is unavailable.
 

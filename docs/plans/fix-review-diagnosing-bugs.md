@@ -1,13 +1,13 @@
 # Embedded diagnosis for `fix-review` repairs
 
-> **TL;DR:** `fix-review` keeps its review loop and fresh-fixer isolation but repairs selected findings through `diagnosing-bugs`. Add a generic `Embedded repair` contract to `diagnosing-bugs` for caller-owned, unattended repair with structured results; standalone behavior and `field-test-and-fix` stay unchanged.
+> **TL;DR:** `fix-review` keeps its review loop and fresh-fixer isolation but repairs selected findings through `diagnosing-bugs`. Add a generic `Embedded repair` contract to `diagnosing-bugs` for caller-owned, unattended repair with structured results; standalone behavior and `fix-test` stay unchanged.
 > **Door:** Two-way - skill prose and composition change only; revertable with no schema or data migration.
 > **Task:** `fix-review-diagnosing-bugs` on `feat/fix-review-diagnosing-bugs`
 
 ## Goals
 
 - G1: Repair validated `fix-review` findings through `diagnosing-bugs` while preserving fresh-fixer isolation, selection, policy, Source of Truth holds, proof records, conditional simplification, cold whole-branch re-review, validation and the round budget.
-- G2: Add one generic `Embedded repair` section to `diagnosing-bugs` for caller-owned, unattended repair with structured results; keep standalone diagnosis behavior and `field-test-and-fix` behavior unchanged.
+- G2: Add one generic `Embedded repair` section to `diagnosing-bugs` for caller-owned, unattended repair with structured results; keep standalone diagnosis behavior and `fix-test` behavior unchanged.
 - G3: Preserve `fix-review` static and no-loop repair evidence while preventing fabricated red evidence, repairs of unreproduced runtime defects and test or guard weakening.
 - G4: Record the decision in a trimmed ADR 0006 and update README, distribution tests and `fix-review` workflow evaluations to match.
 
@@ -42,8 +42,8 @@
 
 1. Add `Embedded repair` to `diagnosing-bugs/SKILL.md` and update `SOURCE.md`; keep standalone rules and `worktree` invocation unchanged.
 2. Update `fix-review/SKILL.md` to delegate repair to the fresh fixer's embedded `diagnosing-bugs` call, keep main-session commits and clean HEAD between items, protect Source of Truth decisions, and preserve selection, policy, simplify, recheck, cold review and round budget.
-3. Trim ADR 0006 and ADR 0004 pointer; update README rows and `tests/README.md` cases 24-27; replace prose assertions in `tests/test_distribution.py` with contract checks and add `diagnosing-bugs` to `fix-review` callers; align the shortened Source of Truth wording in `field-test-and-fix`.
-4. Run the unit suite and simplify pass on the implementation diff; confirm `field-test-and-fix` behavior and unrelated skills are unchanged.
+3. Trim ADR 0006 and ADR 0004 pointer; update README rows and `tests/README.md` cases 24-27; replace prose assertions in `tests/test_distribution.py` with contract checks and add `diagnosing-bugs` to `fix-review` callers; align the shortened Source of Truth wording in `fix-test`.
+4. Run the unit suite and simplify pass on the implementation diff; confirm `fix-test` behavior and unrelated skills are unchanged.
 
 ## Test Seams
 
@@ -59,7 +59,7 @@
 - Proof stays in git-excluded scratch, out of commits and cold review.
 - Call `simplify-code` once per run on a clean repair-only range; skip it with `--no-simplify` or no repair commits.
 - Keep Source of Truth edits, behavior-versus-document conflicts and standalone doc mismatches held for human direction; validated handoff JSON stays unchanged.
-- Keep v3 handoff schema, `validate.py`, worktree helper, `simplify-code`, `intent-review`, base `field-test` and `field-test-and-fix` behavior/statuses unchanged.
+- Keep v3 handoff schema, `validate.py`, worktree helper, `simplify-code`, `intent-review`, base `field-test` and `fix-test` behavior/statuses unchanged.
 
 ## Checks
 
@@ -67,12 +67,12 @@
 - [ ] C2 (G1, G3) Must work: runnable defects use the short path by default with tight-loop evidence, a regression test at a correct seam or recorded missing seam, and escalation only under stated conditions; a missing seam uses a runtime loop; unreproduced runtime defects stay unrepaired and missing prerequisites return `blocked`.
 - [ ] C3 (G2, G3) Must work: `Embedded repair` explicitly overrides standalone checkout, argument/slug, user checkpoint, HITL, commit, redaction and Phase 7 rules; returns exact structured fields including block/patch fields; uses static proof only when the brief authorizes an item with no runtime loop; records red only from observed output; leaves verified edits uncommitted, cleans probes/mutations and restores own non-repair edits; standalone `diagnosing-bugs` keeps its `worktree` behavior.
 - [ ] C4 (G1, G4) Must preserve: conditional single `simplify-code` pass, recheck of all repairs with combined fixer and main-session evidence, cold whole-branch review, validation and round budget remain; ADR 0006 + ADR 0004 pointer, README, contract-level tests and workflow cases 24-27 land; `python3 -I -S -B -X utf8 -m unittest discover -s tests` passes.
-- [ ] C5 (G4) Must reject or preserve: `field-test-and-fix` behavior, status vocabulary and repair-loop constraints stay unchanged with its Source of Truth wording shortened; no new flags, proof schema or scripts enter this change; cross-model evaluation execution stays explicitly unverified.
+- [ ] C5 (G4) Must reject or preserve: `fix-test` behavior, status vocabulary and repair-loop constraints stay unchanged with its Source of Truth wording shortened; no new flags, proof schema or scripts enter this change; cross-model evaluation execution stays explicitly unverified.
 - [ ] C6 (G1) Must reject or preserve: Source of Truth document edits, behavior-versus-document conflicts and standalone doc mismatches follow Normal `ask` and `--yolo` hold/report rules; validated handoff JSON stays unchanged; workers return new protected remedies unedited as `blocked`.
 
 ## Out of Scope
 
 - Changing `fix-review`'s review target, handoff schema, `validate.py`, existing policy, human-decision modes or round budget.
-- Changing `field-test-and-fix` behavior or statuses, base `field-test`, `intent-review`, `simplify-code`, worktree helper or unrelated skills.
+- Changing `fix-test` behavior or statuses, base `field-test`, `intent-review`, `simplify-code`, worktree helper or unrelated skills.
 - Adding `--full` on `fix-review`, a proof schema/validator, or new scripts.
 - Running the cross-model workflow evaluation matrix in this implementation.

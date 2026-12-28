@@ -1,10 +1,10 @@
 ---
-name: field-test-and-fix
+name: fix-test
 description: "Field-test a product as a real user, repair Confirmed Defects through diagnosing-bugs, simplify the repair diff once, and re-verify failed and affected cases in fresh context. Use when the user wants thorough real-world end-to-end testing followed by fixes for the defects found."
 argument-hint: "[--verify-findings] [--max-rounds <1|2>] [--no-simplify] [--artifact <path>] [revision or scope]"
 ---
 
-# Field test and fix
+# Fix test
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
@@ -20,7 +20,7 @@ The main session owns this repair loop, change checks and commits. Field testing
 1. **Select the task checkout before any write.**
    - Resolve the tested revision: a named branch, tag or commit, otherwise the current commit. Without a supplied artifact, if no revision is named and the current working tree has uncommitted changes, stop and ask the user to commit or name a revision. Resolve a named revision to a full commit.
    - Derive a lowercase dashed task slug from the task, revision or scope. If a registered linked task checkout for `fix/<slug>` or a non-default tested branch exists, resume it through the Skill tool with "worktree" using that slug and `--branch <existing task branch>`, without `--base`. Otherwise call the Skill tool with "worktree" using the slug, `--branch fix/<slug>` and `--base <tested commit>`. Verify branch, tested HEAD and clean working tree; stop on mismatch or ambiguity. Never edit the main checkout or default branch in place; use this checkout for every command, write and subagent.
-   - Preflight the wrapper report path `docs/reviews/YYYY-MM-DD-field-test-and-fix-<slug>.md` using the git-exclude and chat-fallback rules in [repair rules](references/repair-loop.md).
+   - Preflight the wrapper report path `docs/reviews/YYYY-MM-DD-fix-test-<slug>.md` using the git-exclude and chat-fallback rules in [repair rules](references/repair-loop.md).
 
 2. **Field-test first.**
    - Call the Skill tool with "field-test" in this checkout, forwarding the retained arguments. Let it finish its plan, execution, cleanup and report; do not modify the artifact or source while it runs.
