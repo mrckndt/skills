@@ -12,6 +12,7 @@ Adapted from Matt Pocock's `diagnosing-bugs`.
 - Reference the shared technical decision principles.
 - Default to a short path for obvious causes: reproduce the symptom and confirm it with a focused check, then add a failing regression test, apply the smallest fix and rerun both checks. Keep the full investigation for uncertain, intermittent or performance issues and for contradictory results; `--full` skips the short path.
 - Select or resume the task checkout through the `worktree` skill before the first write. Reuse a matching checkout or existing branch before creating a new one.
+- End the final response with one `simplify-code` recommendation line (`Recommended`, `Optional` or `Not needed`) for the repair diff, with a one-sentence reason and the marker `(ignore if model-invoked by another skill)`, so user-invoked runs get the advice and model-invoked callers can ignore it.
 
 ## Unmodified files
 

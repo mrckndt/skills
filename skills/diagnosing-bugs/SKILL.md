@@ -145,3 +145,15 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+
+## Phase 7: Recommend cleanup
+
+End your final response with exactly one line in one of these forms, keeping the reason to one sentence and keeping the parenthetical:
+
+```text
+**Cleanup:** **Recommended** - <one-sentence reason> (ignore if model-invoked by another skill)
+**Cleanup:** **Optional** - <one-sentence reason> (ignore if model-invoked by another skill)
+**Cleanup:** **Not needed** - <one-sentence reason> (ignore if model-invoked by another skill)
+```
+
+Always print the line; the parenthetical tells model-invoked callers to ignore it. Base the verdict on the size and shape of the diff, for example several files, new indirection or duplication; a small localized fix is usually not needed, and no edit uses **Not needed**.
