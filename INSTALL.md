@@ -9,9 +9,13 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.6.2
+
+`field-test-and-fix` is renamed to `fix-test`; for copy installs, check for a stale `field-test-and-fix` folder and ask before removing. Refresh copied installs.
+
 ## Upgrading to 0.6.1
 
-`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. The `field-test-and-fix` skill is renamed to `fix-test` and keeps the same protection with tightened wording; for copy installs, check for a stale `field-test-and-fix` folder and ask before removing. Refresh copied installs.
+`fix-review` now holds edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal asks for the exact remedy; `--yolo` records and reports holds. `field-test-and-fix` keeps the same protection with tightened wording. Refresh copied installs.
 
 ## Upgrading to 0.6
 
