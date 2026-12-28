@@ -52,7 +52,7 @@ class DistributionTests(unittest.TestCase):
         self.assertNotIn("Skill tool", body)
 
         with_docs = (skills / "brainstorming-with-docs/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn('Call the Skill tool twice, for "brainstorming" and "domain-modeling".', with_docs)
+        self.assertIn('Call the Skill tool with "brainstorming", then call the Skill tool with "domain-modeling".', with_docs)
         self.assertEqual(re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", with_docs), [])
 
     def test_invocation_policy(self):
@@ -98,6 +98,7 @@ class DistributionTests(unittest.TestCase):
             "implement": {"simplify-code", "tdd", "worktree"},
             "implement-and-fix": {"fix-review", "implement"},
             "improve-codebase-architecture": {"brainstorming", "codebase-design", "domain-modeling"},
+            "simplify-code": {"worktree"},
             "tdd": {"codebase-design"},
             "to-plan": {"codebase-design", "worktree"},
         }
@@ -111,11 +112,18 @@ class DistributionTests(unittest.TestCase):
                 self.assertNotIn("without a Skill tool", text)
                 if name in callers:
                     self.assertIn("skill tool", body.lower())
+                    for target in callers[name]:
+                        self.assertIn(f'Skill tool with "{target}"', body)
+
+    def test_no_in_place_flag(self):
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            with self.subTest(skill=path.parent.name):
+                self.assertNotIn("--in-place", path.read_text(encoding="utf-8"))
 
     def test_implement_and_fix_wrapper(self):
         text = (ROOT / "skills/implement-and-fix/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
-        for flag in ("--in-place", "--no-simplify", "--yolo", "--max-rounds"):
+        for flag in ("--no-simplify", "--yolo", "--max-rounds"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "fix-review"', body)

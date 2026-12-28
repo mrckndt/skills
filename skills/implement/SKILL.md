@@ -1,24 +1,23 @@
 ---
 name: implement
-description: "Build from a plan, request, spec, OpenSpec change or tickets using TDD and showing evidence per requirement. Use when the user asks to implement a planned task, spec, change or request."
-argument-hint: "[--in-place] [--no-simplify] [task, branch, plan or spec]"
+description: "Build from a plan, request, spec, OpenSpec change or tickets using TDD. Use when the user asks to implement a planned task, spec, change or request."
+argument-hint: "[--no-simplify] [task, branch, plan or spec]"
 ---
 
 # Implement
+
+Implement the work described by the user in the request, plan, spec or tickets.
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Include them verbatim when delegating implementation.
 
 Read `$ARGUMENTS` or the words following `implement`. Strip `--no-simplify` before checkout selection. It skips only step 4.
 
-1. **Select the checkout before writing.** Call the Skill tool with "worktree" for this task: pass `--plan` for a named plan file or OpenSpec change directory, `--input` for each other required source, and any `--in-place` instruction. Verify the plan's original task slug and branch against Git, even if its filename differs. Reuse the planning checkout; verify the requested input is present and current. Scope all tools and children to this checkout.
-2. **Establish the agreement.** For an OpenSpec change follow **OpenSpec inputs** below before coding. Otherwise read the named request, plan or tickets. Keep stable goal and check IDs; for unnumbered inputs assign temporary IDs without requiring a plan file. Include failure cases, limits and things to preserve. Resolve consequential ambiguities before building. Respect [review policy](../intent-review/references/policy.md) and project restrictions on implementation.
-
-   Before implementation, record the starting HEAD and any staged, unstaged and untracked work once for the whole run. Keep the original contents of dirty files you touch so you can isolate your edits.
-
-3. **Test first.** Call the Skill tool with "tdd". For each testable slice, link the check to a test, observe failure for the intended reason, implement, rerun, and refactor locally only on green. Explicit user opt-out changes ordering, not required tests. If a meaningful red is unavailable, explain why and verify the behavior another way. Never count an unrelated failure.
+1. **Select the checkout before writing.** Call the Skill tool with "worktree" for this task, using the plan's original slug and branch when a plan exists, otherwise the task slug and any named branch: pass `--plan` for a named plan file or OpenSpec change directory and `--input` for each other required source. Verify the plan's slug and branch against Git, even if its filename differs. Reuse the planning checkout; verify the requested input is present and current. Scope all tools and children to this checkout.
+2. **Read the work.** For an OpenSpec change follow **OpenSpec inputs** below before coding; otherwise read the named request, plan or tickets.
+3. **Test first.** Call the Skill tool with "tdd" at the seams the spec or plan names, or else the seams you state (see `tdd`).
 4. **Simplify once.** Unless `--no-simplify` was passed, call the Skill tool with "simplify-code" after all slices, before final verification. Pass only this run's implementation and test diff, including new files. Exclude planning artifacts, task checkboxes and pre-existing edits, even in the same file.
-5. **Verify the whole request.** Run typechecking regularly, single test files regularly, and the full test suite once at the end. Follow project-specific lint and integration requirements. For each check report `ID: before -> after; evidence` or a concrete gap. Revisit uncovered requirements. Never claim success for blocked checks or weaken assertions to pass.
-6. **Finish.** Report branch, checkout, cleanup, verification, affected users, reversibility and pending human decisions. Only commit this run's changes on a feature branch when permitted, required tests are included and required checks pass. Leave unrelated work intact. No automatic review, push or merge.
+5. **Verify.** Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+6. **Finish.** Once done, commit your work to the current branch.
 
 ## OpenSpec inputs
 

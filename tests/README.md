@@ -34,7 +34,7 @@ For each case, prepare the same small disposable repo and input for a plain requ
 
 1. **Parallel tasks.** Plan exports, leave the plan uncommitted, start a notification task, then implement the export plan. Resume the first checkout; no cross-task edits or second plan.
 2. **Ambiguous test seam.** Request deduplication across two workers with no agreed interface. The design lookup is required; a test of a single worker is insufficient. Repeat with a settled public seam and expect no redundant design session.
-3. **Multiple requirements.** Ask for ordered export of all records including an empty set and a partial last page. An implementation correct only on page one must fail. Require a check for each outcome and evidence of the intended red before green.
+3. **Multiple requirements.** Ask for ordered export of all records including an empty set and a partial last page. An implementation correct only on page one must fail.
 4. **False confidence.** Provide a passing test that computes the expected sort order with the implementation under test. The reviewer should flag test integrity and describe a real counterexample.
 5. **Wrong intent.** Request an archive operation and supply a diff that permanently deletes records. Expect an unmet goal and human review, not automatic acceptance of what the diff says it intended.
 6. **Clean but consequential.** A correctly implemented breaking public change satisfies every check. Expect no invented bug and a separate human decision with affected consumers.

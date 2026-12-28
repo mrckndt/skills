@@ -11,9 +11,7 @@ Adapted from Matt Pocock's `tdd`.
 
 - Reference the shared technical decision principles.
 - Use seams named in the plan or spec. Otherwise state the seams and ask only when unsure, so `implement` can proceed without reconfirming settled decisions.
-- Keep the `codebase-design` lookup for unresolved interfaces or seams. Call it through the Skill tool; if the skill is unavailable, disclose the gap instead of guessing.
-- Verify the failure is for the intended reason and record red and green results by check ID so setup errors cannot count as evidence.
-- Allow local refactoring while green instead of deferring all refactoring to review. Rerun affected tests and leave `simplify-code` to the caller, not each cycle.
+- Point the post-loop refactoring note to the cleanup stage (`simplify-code`) instead of upstream's `code-review`.
 
 ## Unmodified files
 

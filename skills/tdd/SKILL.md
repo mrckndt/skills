@@ -27,8 +27,6 @@ Give each seam you state a one-line note on what it catches and what it misses. 
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
-If the skill is unavailable, disclose the gap and resolve the seam with the user before proceeding.
-
 ## Anti-patterns
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
@@ -40,8 +38,4 @@ If the skill is unavailable, disclose the gap and resolve the seam with the user
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactor locally** if it improves this slice while green. Rerun affected tests. Leave `simplify-code` to the caller, never run it per cycle.
-
-In the selected checkout, derive expectations from the request or acceptance checks, independently of the implementation. Run the test before editing production code. Confirm it fails for the intended reason, not a setup error. If it passes, check its sensitivity and whether the behavior already exists. Never manufacture a failure.
-
-Rerun the same test after implementation. Record the command, expected failure and passing result against the check ID. Repeat until each requirement and relevant edge case has evidence or a stated verification gap.
+- **Refactoring is not part of the loop.** It belongs to the cleanup stage (see the `simplify-code` skill), not the red → green implementation cycle.

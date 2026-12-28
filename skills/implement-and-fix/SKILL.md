@@ -1,14 +1,14 @@
 ---
 name: implement-and-fix
 description: "Implement a task, spec, request or OpenSpec change with TDD, then run fix-review on the result. Use when the user wants implementation followed by independent review and repairs."
-argument-hint: "[--in-place] [--no-simplify] [--yolo] [--max-rounds <1|2>] [task, branch or plan]"
+argument-hint: "[--no-simplify] [--yolo] [--max-rounds <1|2>] [task, branch, plan or spec]"
 ---
 
 # Implement and fix
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
-Use `$ARGUMENTS` or the words following `implement-and-fix`. Reject a missing or invalid `--max-rounds <1|2>` value. Strip `--yolo` and `--max-rounds` with its value before calling `implement`; keep `--no-simplify` for both stages. Pass all other arguments, including `--in-place`, to `implement`.
+Use `$ARGUMENTS` or the words following `implement-and-fix`. Reject a missing or invalid `--max-rounds <1|2>` value. Strip `--yolo` and `--max-rounds` with its value before calling the Skill tool with "implement"; keep `--no-simplify` for both stages. Pass all remaining arguments with that call.
 
 1. **Implement.** Call the Skill tool with "implement" and the implementation arguments. Let it finish its checkout, build, test, simplify, verification and commit.
 2. **Check the handoff.** Continue only on a feature branch with a clean tree, committed changes and no blocked or failed checks. Verify the branch and status; otherwise report the result and stop.

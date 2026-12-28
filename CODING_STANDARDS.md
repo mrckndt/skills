@@ -9,7 +9,7 @@ Be specific about outcomes, evidence, permissions and human decisions. Leave imp
 - State the trigger, required behavior and observable stopping condition together. Distinguish optional work from conditional obligations: when the test seam is unresolved, TDD **must** consult the design vocabulary.
 - Say what to do. Reserve prohibitions for hard guardrails and pair them with the action to take instead.
 - Keep steps common to every path inline. Link branch-specific material where the choice occurs. If agents miss a required reference, sharpen its trigger before duplicating the content.
-- Keep one source for shared rules. Put runtime references inside a shipped skill, resolve them from the installed location and support hosts without a skill loader. Keep human presentation out of machine-only paths.
+- Keep one source for shared rules. Put runtime references inside a shipped skill and resolve them from the installed location. Load another skill by calling the Skill tool with "<name>". Keep human presentation out of machine-only paths.
 - Keep opinions that define the method. Repeat the same domain term rather than restating its definition or substituting synonyms. A list of code smells suggests where to look, not permission to refactor.
 - Follow [ADR 0003](docs/adr/0003-skill-authoring-middle-ground.md): preserve guardrails that weaker models need. Before weakening a rule, identify the failure it prevents and test a counterexample across models. Generalize the failure rather than copying a single project's symptoms into the skill.
 - Optimize the whole path: loaded references, repeated passes, tool calls, output and human time. Line count is a review prompt, not a quota. Keep a fresh context where independence matters.

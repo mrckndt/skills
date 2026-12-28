@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.5.1
+
+Task-writing skills no longer accept `--in-place`; ask to stay in the current checkout instead. `diagnosing-bugs` defaults to its short path and takes `--full` for the full investigation, and both `diagnosing-bugs` and standalone `simplify-code` now select or resume a task checkout. `tdd` and `implement` follow upstream prompt wording again. Refresh copied installs.
+
 ## Upgrading to 0.5
 
 All skills except `token-saver` are model-invoked; `token-saver` sets `disable-model-invocation` and is manual invocation only. `grilling` and `grill-with-docs` were renamed to `brainstorming` and `brainstorming-with-docs`, and the alias copies were removed. For copy installs, check for stale `grilling` and `grill-with-docs` folders and ask before removing them.

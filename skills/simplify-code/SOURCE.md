@@ -11,6 +11,7 @@ Original local skill incorporating the repo-standards override rules and twelve-
 
 - Reference the shared technical decision principles.
 - Make the skill model-invoked with a trigger-based description; `implement` and `fix-review` call it through the Skill tool.
+- When invoked standalone for edits, select or resume a task checkout through the `worktree` skill before the first edit, requiring a local target branch and offering to stay when target changes are uncommitted. Use the caller's checkout when called by another skill and skip checkout selection for `--report`.
 - Use only the standards part of upstream review. `intent-review` checks the change against the spec and shares the maintainability criteria.
 - Check all twelve smells, but apply only behavior-preserving improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
 - Limit automatic cleanup to the caller's implementation or repair diff so consecutive runs do not rework the whole branch. The caller owns commits and final verification.

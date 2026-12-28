@@ -16,9 +16,11 @@ This is a behavior-preserving cleanup and standards pass, not a defect review an
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
+**Select the checkout before editing.** When invoked standalone and not `--report`, resolve the target first. For an edit run, the target must resolve to a local branch. If the target has uncommitted changes in the current checkout, do not switch; stop and offer to stay in the current checkout. Otherwise call the Skill tool with "worktree" for this task, using the task slug derived from the target or task and passing the target branch as `--branch`; verify the selected checkout's HEAD matches the target revision before editing. If the target has no local branch, stop and ask to check it out or use `--report`. Scope edits to the selected checkout. `--report` never edits and needs no checkout.
+
 ## Process
 
-1. In the selected checkout, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy. `--report` never edits.
+1. In the active or selected checkout, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy. `--report` never edits.
 2. Keep only improvements that demonstrably reduce a concrete maintenance burden. Prefer the smallest local change. Similar syntax alone does not justify abstraction. If nothing qualifies, make no edits.
 3. **Classify and continue.** Never pause for approval during a pass; report `Asked`, `Needs approval` or `Skipped` items to the caller and continue.
    - **Refactor-only:** apply only unprotected improvements, never under `--report`. List protected changes as `Needs approval` without applying them.

@@ -41,7 +41,7 @@ Write for a systems-minded reader who understands architecture, network and stor
 | **Plan Review** | `plan` token | none | [references/plan.md](references/plan.md) |
 | **Change Review** | `review` token, or no mode word when there are changes or a target | `--with-tests`, `--handoff` | [references/review.md](references/review.md) |
 
-Match the mode word only as a standalone argument, never inside a flag, path or URL. If the first argument besides flags is the standalone word `explain`, do not review: point the user to the `explain-me` skill and stop (under `--handoff`, error on stderr with empty stdout). With no mode word and nothing to review, ask whether to review a plan or stop. Read only the playbook for the chosen mode.
+Match the mode word only as a standalone argument, never inside a flag, path or URL. If the first argument besides flags is the standalone word `explain`, do not review: tell the user to use the `explain-me` skill and stop (under `--handoff`, error on stderr with empty stdout). With no mode word and nothing to review, ask whether to review a plan or stop. Read only the playbook for the chosen mode.
 
 `--handoff` is review-only and strictly non-interactive. It emits the machine contract in [references/handoff.md](references/handoff.md) instead of the human report and saves no Report. Plan mode rejects it. If a target, base, or diff cannot be resolved under `--handoff` (or the diff is empty, except during a caller-supplied re-review whose fix diff `<prev-head>..<head>` is non-empty), write the error to stderr and emit nothing on stdout instead of asking questions.
 

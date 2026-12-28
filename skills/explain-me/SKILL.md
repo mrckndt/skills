@@ -8,7 +8,7 @@ argument-hint: "[topic | path | diff | PR/MR]"
 
 Input: `$ARGUMENTS`
 
-Build a clear, visual walkthrough of the topic. This is a guided tour, not a verdict: for a judgment on a change, point to `intent-review review`.
+Build a clear, visual walkthrough of the topic. This is a guided tour, not a verdict: for a judgment on a change, tell the user to run `intent-review review`.
 
 Read `Input` above if substituted; otherwise take the text after `explain-me` in the user message. A path always names something to explain, never an output file. `<skill-dir>` is the installed directory of this `SKILL.md`, never a copy inside the material being explained.
 

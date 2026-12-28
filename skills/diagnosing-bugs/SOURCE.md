@@ -10,9 +10,8 @@ Adapted from Matt Pocock's `diagnosing-bugs`.
 ## Intentional deviations
 
 - Reference the shared technical decision principles.
-- For obvious causes, reproduce the symptom and confirm it with a focused check. Keep the full investigation for uncertain, intermittent or performance issues and for contradictory results.
-- Keep 3-5 ranked hypotheses as the default, but allow fewer with an explanation rather than inventing alternatives to meet a quota.
-- Diagnose in the selected checkout. A diagnosis request does not authorize a repair: remove probes, report the evidence and remaining uncertainty, then stop. Apply the repair checklist only when a fix was requested. When repairs are requested, select or resume the task checkout through the `worktree` skill before the first write; diagnosis alone creates no checkout.
+- Default to a short path for obvious causes: reproduce the symptom and confirm it with a focused check, then add a failing regression test, apply the smallest fix and rerun both checks. Keep the full investigation for uncertain, intermittent or performance issues and for contradictory results; `--full` skips the short path.
+- Select or resume the task checkout through the `worktree` skill before the first write. Reuse a matching checkout or existing branch before creating a new one.
 
 ## Unmodified files
 

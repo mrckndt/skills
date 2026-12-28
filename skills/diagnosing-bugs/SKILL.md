@@ -1,17 +1,20 @@
 ---
 name: diagnosing-bugs
 description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+argument-hint: "[--full] [bug description]"
 ---
 
 # Diagnosing Bugs
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-Work in the selected checkout. A diagnosis request ends with the cause, evidence and remaining uncertainty. Perform repairs only when requested. When repairs are requested, select or resume a task checkout before the first write: call the Skill tool with "worktree" for this task, deriving the task slug from the bug, branch or any named plan and passing `--input` for each named source. If no repairs are requested, do not select or create a checkout.
+Use `$ARGUMENTS` or the words following `diagnosing-bugs`. Strip `--full` before deriving the task slug. `--full` skips the short path and runs the full investigation.
+
+**Select the task checkout before writing.** Call the Skill tool with "worktree" for this task. Derive the task slug from the bug or branch; use a branch named by the user when present. Pass the task slug and any named branch. Reuse a matching checkout or existing branch before creating a new one. Scope all tools and children to the selected checkout.
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
-**Short path:** for an obvious cause, reproduce the exact symptom and confirm the cause with a focused check. If authorized, add a failing regression test at a meaningful interface, apply the smallest fix and rerun both checks (Phase 5). Clean up probes. Escalate to the full investigation below if the explanation is uncertain, intermittent, performance-related or the check contradicts it.
+**Short path:** for an obvious cause, reproduce the exact symptom and confirm the cause with a focused check. Add a failing regression test at a meaningful interface, apply the smallest fix and rerun both checks (Phase 5). Clean up probes. Escalate to the full investigation below if the explanation is uncertain, intermittent, performance-related or the check contradicts it.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
@@ -95,8 +98,6 @@ Do not proceed until you have reproduced **and** minimised.
 
 Generate **3–5 ranked hypotheses** before testing any of them. Single-hypothesis generation anchors on the first plausible idea.
 
-If fewer fit the evidence, explain why rather than inventing alternatives.
-
 Each hypothesis must be **falsifiable**: state the prediction it makes.
 
 > Format: "If <X> is the cause, then <changing Y> will make the bug disappear / <changing Z> will make it worse."
@@ -121,8 +122,6 @@ Tool preference:
 
 ## Phase 5: Fix + regression test
 
-For diagnosis alone, skip to Phase 6. For requested repairs, use the task checkout selected above.
-
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
 A correct seam is one where the test exercises the **real bug pattern** as it occurs at the call site. If the only available seam is too shallow (single-caller test when the bug needs multiple callers, unit test that can't replicate the chain that triggered the bug), a regression test there gives false confidence.
@@ -138,10 +137,6 @@ If a correct seam exists:
 5. Re-run the Phase 1 feedback loop against the original (un-minimised) scenario.
 
 ## Phase 6: Cleanup
-
-For diagnosis alone or a blocked investigation, remove instrumentation and throwaway prototypes, report the evidence and any gaps, then stop. Do not claim a fix.
-
-The checklist below is for repairs only. If no commit or PR is authorized, state the confirmed cause in the report instead.
 
 Required before declaring done:
 

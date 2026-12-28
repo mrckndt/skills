@@ -1,7 +1,7 @@
 ---
 name: worktree
-description: "Create or resume an isolated Git checkout for one task. Use when starting a task that needs a checkout, or before domain-modeling, to-plan, implement, fix-review or requested diagnosing-bugs repairs write."
-argument-hint: "<task> [--branch <branch>] [--base <ref>] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--in-place]"
+description: "Create or resume an isolated Git checkout for one task. Use when starting a task that needs a checkout, or before domain-modeling, to-plan, implement, diagnosing-bugs, simplify-code or fix-review writes."
+argument-hint: "<task> [--branch <branch>] [--base <ref>] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude]"
 ---
 
 # Task checkout
@@ -10,7 +10,7 @@ Run before the first write. A checkout is a location, not permission to edit, co
 
 New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder only when the user passes `--directory`. Never use a harness worktree tool, such as Claude Code's `EnterWorktree` or `--worktree`.
 
-1. With `--in-place`, or if the user said to stay, use the current checkout and go to step 4. Outside Git, stay in place and say Git operations are unavailable.
+1. If the user said to stay, use the current checkout and go to step 4. Outside Git, stay in place and say Git operations are unavailable.
 2. Choose the slug: lowercase and dashed, matching `[a-z0-9][a-z0-9-]{0,63}`, from the plan, OpenSpec ID or topic. If none fits, ask. Branch: `--branch` if given, else the project's convention, else `feat/<slug>`.
 3. Resolve this skill's directory, then from the checkout root run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` with:
    - `--branch` for a named or existing branch.
@@ -23,6 +23,7 @@ New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder 
    It prints the checkout path, or exits and changes nothing. When it exits:
    - Branch exists: confirm with the user that it is the task's branch, then rerun with `--branch`.
    - Exclude permission: ask the user. Rerun with `--allow-exclude` only if they agree.
+   - Input dirty or ignored: ask whether to stay in the current checkout; if they agree, use it, otherwise stop and ask them to resolve the input.
    - Input changed since the task branched: ask whether to update the task branch or run from the task checkout.
    - Main checkout named: switch the session there, then rerun from that root. If the host cannot switch, ask the user to move there or open a new session.
    - Anything else: report the message and stop. Never fall back to working in place.
