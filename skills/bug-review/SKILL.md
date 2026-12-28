@@ -13,14 +13,14 @@ Use `$ARGUMENTS` or the text after `bug-review`. Work read-only in the selected 
 Ask if missing or ambiguous. Reject conflicting targets or invalid refs. Resolve refs to full commit IDs before constructing commands.
 
 - `--uncommitted`: staged and unstaged changes against HEAD plus non-ignored untracked files.
-- `--base <branch>`: compare the working tree to its merge base with HEAD. Prefer the branch's local upstream ref when it has commits missing locally.
+- `--base <branch>`: compare the working tree to its merge base with HEAD. Prefer the branch's local upstream ref when it has commits missing locally. If `<branch>` does not resolve locally, try its configured upstream (`branch.<branch>.remote` and `branch.<branch>.merge` mapped to the local remote-tracking ref) before rejecting it, without creating branches or fetching.
 - `--commit <sha>`: only that commit's changes, with optional title as context. Use the first parent as base (empty tree for a root commit).
 - `--range A..B` or `A...B`: compare `git merge-base A B` to B. For non-current revisions, inspect files from Git at the target revision.
 - Custom instructions: resolve their scope explicitly. If nothing changed, say so and stop.
 
 ## Review
 
-Apply [review policy](../intent-review/references/policy.md) separately, even if no bug is found. Give one fresh read-only reviewer the selected checkout, resolved base, target and diff commands, applicable base rules and the absolute installed [Codex rubric](references/rubric.md). Require the rubric's JSON only. No web, nested agents, edits or questions. With `--spec`, pass the named plan or OpenSpec proposal/design/scenarios to interpret intended behavior, not to audit completeness. If isolation is unavailable, disclose it.
+Apply [review policy](../intent-review/references/policy.md) separately, even if no bug is found. Give one fresh read-only reviewer the selected checkout, resolved base, target and diff commands, applicable base rules and the absolute installed [Codex rubric](references/rubric.md). Require inspecting call sites and relevant tests to confirm each candidate finding is real before reporting it, and returning the rubric's JSON only. No web, nested agents, edits or questions. With `--spec`, pass the named plan or OpenSpec proposal/design/scenarios to interpret intended behavior, not to audit completeness. If isolation is unavailable, disclose it.
 
 Parse the response with a JSON parser. Require the rubric fields and types, including valid locations, line ranges and confidence scores. `priority` may be absent, null or an integer 0-3. On interruption, malformed output or incomplete review, clearly report that limitation; never convert it to zero findings.
 

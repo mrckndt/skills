@@ -236,3 +236,11 @@ class DistributionTests(unittest.TestCase):
         self.assertRegex(title, r"^\*\*\[P[0-3]\] .+\*\*$")
         self.assertTrue(explanation)
         self.assertIn("`", location)
+
+    def test_bug_review_evidence_and_upstream_fallback(self):
+        text = (ROOT / "skills/bug-review/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("inspecting call sites and relevant tests", text)
+        base_rule = next(line for line in text.splitlines() if line.startswith("- `--base <branch>`"))
+        self.assertIn("branch.<branch>.remote", base_rule)
+        self.assertIn("branch.<branch>.merge", base_rule)
+        self.assertIn("without creating branches or fetching", base_rule)
