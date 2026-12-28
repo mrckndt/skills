@@ -23,7 +23,7 @@
 | Clean exit | Worker returns verified, unreproduced or blocked | Leave verified changes uncommitted; remove all `[DEBUG-...]` logs, probes, temporary mutations and throwaway files. On non-repair, save only own edits (including new files) as a patch in `patch_dir`, undo those edits and remove only files created, confirming clean expected HEAD or reporting a mismatch immediately. |
 | Standalone diagnosis | User invokes `diagnosing-bugs` | Existing behavior applies: `worktree` selection, task-slug handling, short/full path, user checkpoints, HITL script and Phase 7 cleanup line. |
 | Fresh fixer handshake | `fix-review` has selected items | Use one fresh fixer per round, keeping its session across items where the host supports resuming and otherwise dispatching fresh fixers for remaining items. Brief one selected defect or same-cause cluster at a time with current expected HEAD, selected items, frozen intent, rules, holds, human instructions, violated invariant, authorized paths, proof rules and `patch_dir`, keeping reviewer reasoning out. Tell the fixer to call the Skill tool with "diagnosing-bugs" for that item using `Embedded repair`. |
-| Main verification and commits | Worker returns an item | Only main commits. Start each item from clean expected HEAD; after a main commit, give the next item the new expected HEAD. Check branch, HEAD, authorized paths, tests and probe/mutation cleanup; commit verified repair files per item/cluster with a Conventional Commit naming the confirmed cause or static repair summary. Keep finding IDs, returned fields, pre-fix evidence and proof in scratch, away from cold review. On `not reproduced`/`blocked`, confirm clean expected HEAD, record unverified, blocked or hold, and continue safe unrelated items. Stop on unexpected branch, HEAD, scope or policy change, or dirty state. |
+| Main verification and commits | Worker returns an item | Only the main session commits. Start each item from clean expected HEAD; after a main-session commit, give the next item the new expected HEAD. Check branch, HEAD, authorized paths, tests and probe/mutation cleanup; commit verified repair files per item/cluster with a Conventional Commit naming the confirmed cause or static repair summary. Keep finding IDs, returned fields, pre-fix evidence and proof in scratch, away from cold review. On `not reproduced`/`blocked`, confirm clean expected HEAD, record unverified, blocked or hold, and continue safe unrelated items. Stop on unexpected branch, HEAD, scope or policy change, or dirty state. |
 | Simplification and review | Round completes with repair commits | Call `simplify-code` once per run on the first round with repair commits unless `--no-simplify` was passed, scoped to the repair-only `<reviewed-head>..<repair-head>` range. Keep cold whole-branch review for every changed head, validation and the one/two-round budget. |
 
 ## Design & Key Decisions
@@ -32,15 +32,15 @@
 |---|---|---|
 | Contract location | Concise `Embedded repair` section in `diagnosing-bugs/SKILL.md` | Skill loading already loads it; a separate reference adds a required read and duplicated rules drift. |
 | Invocation wording | Tell the fixer to call the Skill tool with "diagnosing-bugs" per item/cluster; keep repository wording | Matches every other skill and existing test assertions; removes actor ambiguity. |
-| Worker model | One fresh fixer per round, resumed across items where supported, with main commits and updated HEAD between items | Preserves reviewer/fixer isolation and a clean-state commit boundary; avoids per-defect coordinator complexity. |
+| Worker model | One fresh fixer per round, resumed across items where supported, with main-session commits and updated HEAD between items | Preserves reviewer/fixer isolation and a clean-state commit boundary; avoids per-defect coordinator complexity. |
 | Static repairs | Static fallback lives in `Embedded repair` and works only when the brief explicitly authorizes an item with no runtime loop | Preserves static test-integrity and non-runtime repairs without fabricating red loops; `fix-review` keeps current scope/policy instead of adding a Source of Truth policy here. |
-| Unverified edits | Worker saves only its own edits to `patch_dir`, restores clean expected HEAD, and returns `patch_path` | Keeps evidence without dirtying the next item or the main verification/simplify checkpoints. |
+| Unverified edits | Worker saves only its own edits to `patch_dir`, restores clean expected HEAD, and returns `patch_path` | Keeps evidence without dirtying the next item or the main-session verification/simplify checkpoints. |
 | Documentation and tests | Trimmed ADR 0006, ADR 0004 pointer, README rows, contract-level distribution test, three fix-review workflow cases | Documents the composition decision without duplicating operational rules or claiming model adherence. |
 
 ## Build Sequence
 
 1. Add `Embedded repair` to `diagnosing-bugs/SKILL.md` and update `SOURCE.md`; keep standalone rules and `worktree` invocation unchanged.
-2. Update `fix-review/SKILL.md` to delegate repair to the fresh fixer's embedded `diagnosing-bugs` call, keep main commits and clean HEAD between items, and preserve selection, policy, simplify, recheck, cold review and round budget.
+2. Update `fix-review/SKILL.md` to delegate repair to the fresh fixer's embedded `diagnosing-bugs` call, keep main-session commits and clean HEAD between items, and preserve selection, policy, simplify, recheck, cold review and round budget.
 3. Trim ADR 0006 and ADR 0004 pointer; update README rows and `tests/README.md` cases 24-26; replace prose assertions in `tests/test_distribution.py` with contract checks and add `diagnosing-bugs` to `fix-review` callers.
 4. Run the unit suite and simplify pass on the implementation diff; confirm `field-test-and-fix` and unrelated skills are unchanged.
 
@@ -52,7 +52,7 @@
 
 ## Rules and Scaling Limits
 
-- One writer at a time; main commits; fixer never commits or pushes.
+- One writer at a time; only the main session commits; fixer never commits or pushes.
 - Embedded `diagnosing-bugs` is wrapper-neutral: caller checkout/rules/gates/redaction govern; no review policy, `--yolo`, `action` or handoff vocabulary; caller owns commits and Phase 7 output.
 - Record red only from observed output; forced mutations require pristine-copy proof and cleanup; tests and guards stay intact.
 - Proof stays in git-excluded scratch, out of commits and cold review.
@@ -61,10 +61,10 @@
 
 ## Checks
 
-- [ ] C1 (G1) Must work: one fresh fixer per round receives one selected defect/same-cause cluster with current expected HEAD and brief fields; it calls the Skill tool with "diagnosing-bugs" using `Embedded repair`, keeps tests/guards intact, edits only authorized paths and leaves commits to main. Main commits verified clusters, updates expected HEAD for the next item, keeps proof in scratch, restores clean HEAD for non-repairs and stops on unexpected changes.
+- [ ] C1 (G1) Must work: one fresh fixer per round receives one selected defect/same-cause cluster with current expected HEAD and brief fields; it calls the Skill tool with "diagnosing-bugs" using `Embedded repair`, keeps tests/guards intact, edits only authorized paths and leaves commits to the main session. The main session commits verified clusters, updates expected HEAD for the next item, keeps proof in scratch, restores clean HEAD for non-repairs and stops on unexpected changes.
 - [ ] C2 (G1, G3) Must work: runnable defects use the short path by default with tight-loop evidence, a regression test at a correct seam or recorded missing seam, and escalation only under stated conditions; a missing seam uses a runtime loop; unreproduced runtime defects stay unrepaired and missing prerequisites return `blocked`.
 - [ ] C3 (G2, G3) Must work: `Embedded repair` explicitly overrides standalone checkout, argument/slug, user checkpoint, HITL, commit, redaction and Phase 7 rules; returns exact structured fields including block/patch fields; uses static proof only when the brief authorizes an item with no runtime loop; records red only from observed output; leaves verified edits uncommitted, cleans probes/mutations and restores own non-repair edits; standalone `diagnosing-bugs` keeps its `worktree` behavior.
-- [ ] C4 (G1, G4) Must preserve: conditional single `simplify-code` pass, recheck of all repairs with combined fixer/main evidence, cold whole-branch review, validation and round budget remain; ADR 0006 + ADR 0004 pointer, README, contract-level tests and workflow cases 24-26 land; `python3 -I -S -B -X utf8 -m unittest discover -s tests` passes.
+- [ ] C4 (G1, G4) Must preserve: conditional single `simplify-code` pass, recheck of all repairs with combined fixer and main-session evidence, cold whole-branch review, validation and round budget remain; ADR 0006 + ADR 0004 pointer, README, contract-level tests and workflow cases 24-26 land; `python3 -I -S -B -X utf8 -m unittest discover -s tests` passes.
 - [ ] C5 (G4) Must reject or preserve: `field-test-and-fix/SKILL.md` and its repair-loop reference remain unchanged; no Source of Truth/README policy, new flags, proof schema or scripts enter this change; cross-model evaluation execution stays explicitly unverified.
 
 ## Out of Scope
