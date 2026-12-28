@@ -6,7 +6,7 @@ Group unresolved failures into dependency clusters by shared files, symbols, run
 
 Apply the reproduction and protection gates in `SKILL.md` before any edit. A verifier-confirmed defect whose diagnosis is blocked or cannot reproduce is `Repair blocked`. An unverified failure with a blocked diagnosis keeps its Failed Case or Unconfirmed status and records the prerequisite. Use `Unconfirmed` only after an actual non-reproduction, never for a blocked attempt.
 
-Diagnose dependent clusters via the Skill tool with "diagnosing-bugs" in the main session using `Embedded repair`. For an independent cluster, dispatch a fresh subagent that calls the Skill tool with "diagnosing-bugs" and passes that section's brief fields plus:
+Diagnose dependent clusters via the Skill tool with "diagnosing-bugs" in the main session using `Embedded repair`. Before repair, create a fresh git-excluded repair directory inside the verified run directory, confirm it with `git check-ignore -q`, and use a `patch_dir` under it. For an independent cluster, dispatch a fresh subagent with that section's brief fields and instruct it to call the Skill tool with "diagnosing-bugs"; add:
 
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
 - repository rules applicable at the tested revision, the protection rules from `SKILL.md` and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, field-test redaction format, a cleanup manifest for every resource created and cleanup on every exit;
