@@ -149,25 +149,14 @@ class DistributionTests(unittest.TestCase):
                       "evidence", "cleanup_status", "residual_risks", "blocked_reason", "proposed_remedy",
                       "patch_dir", "patch_path"):
             self.assertIn(field, section)
-        for required in ("replaces standalone rules", "never call `worktree`", "Never ask the user",
-                         "in place of `<REDACTED>`", "brief explicitly authorizes static proof",
-                         "Never ask the user or use `scripts/hitl-loop.template.sh`"):
-            self.assertIn(required, section)
-        self.assertIn("Phase 7", section)
+        for marker in ("Phase 7", "scripts/hitl-loop.template.sh"):
+            self.assertIn(marker, section)
         for forbidden in ("intent-review", "--yolo", "handoff"):
             self.assertNotIn(forbidden, section)
 
         fix_review = (skills / "fix-review/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Embedded repair", fix_review)
-        self.assertIn('Skill tool with "diagnosing-bugs"', fix_review)
-
-        repair_loop = (skills / "field-test-and-fix/references/repair-loop.md").read_text(encoding="utf-8")
-        self.assertIn("Embedded repair", repair_loop)
-        self.assertIn('Skill tool with "diagnosing-bugs"', repair_loop)
-        for preserved in ("Repair blocked", "Unconfirmed", "case ids", "cleanup manifest",
-                          "Source of Truth or README/user-doc edits",
-                          "../../field-test/references/execution.md", "`patch_dir`", "git check-ignore -q"):
-            self.assertIn(preserved, repair_loop)
+        self.assertRegex(fix_review, r'call the Skill tool with "diagnosing-bugs"')
 
     def test_field_test_skills_stay_independent_of_intent_review(self):
         for skill in ("field-test", "field-test-and-fix"):

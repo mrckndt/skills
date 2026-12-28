@@ -1,6 +1,6 @@
 # Track behavior and verify the final revision
 
-> Updated by [0006](0006-shared-embedded-repair-contract.md). Embedded `diagnosing-bugs` calls use the caller checkout.
+> Updated by [0006](0006-embedded-diagnosis-for-fix-review.md). Embedded `diagnosing-bugs` calls use the caller checkout.
 
 Supersedes the separate spec output in [0001](0001-skill-output-directories.md) and the repair and cleanup ordering in [0002](0002-agentic-fix-loop.md). Retains [0003](0003-skill-authoring-middle-ground.md): one set of skills for multiple models.
 
