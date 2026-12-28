@@ -1,7 +1,7 @@
 {
   "name": "skills",
   "displayName": "skills",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Portable engineering skills: brainstorming, domain modeling, codebase design, worktree, to-plan, TDD, implement, field testing, bug review, diagnosis, intent review, visual explanations, verified repairs, scoped cleanup and token saver.",
   "author": {
     "name": "Marco"
