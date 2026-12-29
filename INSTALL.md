@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.8.0
+
+Skills now share one Checkout scope for commands, paths, local Git excludes and branch or plan lookup, and repository commands run through `worktree`'s `run_in_checkout.py` while session cwd stays unchanged. Skill names and flags are unchanged; `implement` keeps its OpenSpec apply steps in `references/openspec-inputs.md`. Refresh copied installs so the new reference files and helper scripts are present.
+
 ## Upgrading to 0.7.0
 
 `fix-review` is renamed to `intent-review-fix`, `fix-test` to `field-test-fix`, and `implement-and-fix` to `implement-fix`. For copy installs, check for stale `fix-review`, `fix-test`, and `implement-and-fix` folders and ask before removing them. Refresh copied installs.
