@@ -31,7 +31,7 @@ Read `Input` above if substituted; otherwise use the caller-supplied arguments o
 
 ## Short path and context
 
-**Short path:** for an obvious cause, reproduce the exact symptom and confirm the cause with a focused check. Add a failing regression test at a meaningful interface, apply the smallest fix and rerun both checks (Phase 5). Clean up probes. Escalate to the full investigation below if the explanation is uncertain, intermittent, performance-related or the check contradicts it.
+**Short path:** For an obvious cause, build and run a focused check that goes red on the exact symptom and confirms the cause. Add a failing regression test at a correct seam (observed red before the fix), or record the missing seam and use the runtime check (Phase 5). Apply the smallest fix, rerun the reproduction and any regression test to confirm green, and clean up probes. Escalate to the full investigation below if the cause is uncertain, the bug is intermittent or performance-related, the first focused check misses the exact symptom or contradicts the cause, or the first fix leaves either check red (undo the failed candidate fix without disturbing unrelated work so the full investigation starts from the original failing baseline).
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 

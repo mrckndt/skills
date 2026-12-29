@@ -69,20 +69,51 @@ class DistributionTests(unittest.TestCase):
                     self.assertNotIn("disable-model-invocation", metadata)
 
     def test_model_facing_descriptions(self):
-        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        skill_paths = sorted((ROOT / "skills").glob("*/SKILL.md"))
+        skill_names = [path.parent.name for path in skill_paths]
+        restricted_entry = {"brainstorming-with-docs", "implement-and-fix", "fix-test", "worktree"}
+        self.assertTrue(restricted_entry.issubset(skill_names))
+        for path in skill_paths:
+            name = path.parent.name
             frontmatter = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
             match = re.search(r"^description: (.+)$", frontmatter, re.M)
-            with self.subTest(skill=path.parent.name):
+            with self.subTest(skill=name):
                 self.assertIsNotNone(match)
                 description = match.group(1).strip()
                 if len(description) >= 2 and description[0] == description[-1] and description[0] in "\"'":
                     description = description[1:-1]
                 self.assertTrue(description)
-                self.assertLessEqual(len(description), 1024)
                 if "disable-model-invocation: true" in frontmatter:
+                    self.assertLessEqual(len(description), 1024)
                     self.assertIn("Manual invocation only.", description)
                 else:
-                    self.assertRegex(description, r"(?i)use (only )?when")
+                    self.assertLessEqual(len(description), 280)
+                    if name in restricted_entry:
+                        self.assertRegex(description, r"(?i)\buse only when\b")
+                    else:
+                        self.assertRegex(description, r"(?i)use (only )?when")
+                if name == "worktree":
+                    for other in skill_names:
+                        if other != name:
+                            self.assertNotRegex(description, rf"(?i)(?<![a-z0-9-]){re.escape(other)}(?![a-z0-9-])")
+                if name == "improve-codebase-architecture":
+                    self.assertNotRegex(description, r"(?i)\bboundar(?:y|ies)\b")
+
+    def test_skill_dir_definitions(self):
+        definition_pattern = re.compile(
+            r"`<skill-dir>` is the (?:installed )?directory of this"
+            r"|Resolve `<skill-dir>` as the directory"
+            r"|Resolve this skill's directory"
+        )
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            body = path.read_text(encoding="utf-8").split("\n---\n", 1)[1]
+            uses_skill_dir = any(
+                "<skill-dir>" in doc.read_text(encoding="utf-8")
+                for doc in path.parent.rglob("*.md")
+            )
+            if uses_skill_dir:
+                with self.subTest(skill=path.parent.name):
+                    self.assertRegex(body, definition_pattern)
 
     def test_argument_hints_for_skills_using_arguments(self):
         for path in sorted((ROOT / "skills").glob("*/SKILL.md")):

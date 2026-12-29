@@ -1,6 +1,6 @@
 ---
 name: explain-me
-description: "Explain code, a workflow, a change, a doc, a plan or a general concept as a visual walkthrough saved as one self-contained HTML page with inline SVG diagrams. Use when the user asks to explain, walk through or visualize something."
+description: "Visual walkthrough of code, a workflow, a change, a doc, a plan or a concept. Use when the user asks to explain, walk through or visualize any of these."
 argument-hint: "[topic | path | diff | PR/MR]"
 ---
 
@@ -42,13 +42,13 @@ With no topic, explain the current changes. If there are none, the target cannot
 
 ## Step 2: Pick the Shape and Visuals
 
-Organize the walkthrough to fit the topic - do **not** force every explanation into a fixed set of headings. Choose only the sections and visuals that make this topic click, with at least one meaningful inline SVG diagram per page:
+Choose headings and visuals to fit the topic, with at least one meaningful inline SVG diagram per page:
 
 - **Inline SVG diagrams** for flows, architecture, state machines, sequence paths and before/after comparisons:
   - One concept per diagram: 2 or 3 focused figures beat one dense diagram.
   - Keep SVG labels to 2-5 words (SVG text does not wrap) and put prose beside or below in HTML.
-  - Size every `<svg>` with `viewBox="0 0 W H"` and generous padding so text never clips or overlaps; use the shell's CSS classes (`box`, `box-info`, `box-ok`, `box-warn`, `box-bad`, `edge`, `label`, `sublabel`) and follow `explain.html`'s `<defs>` arrow recipe with a unique marker `id` per `<svg>` so light/dark modes work and diagrams never collide.
-  - Never fake boxes-and-arrows with HTML `<div>` layouts: inline SVG owns diagrams; HTML owns prose, tables, cards and callouts.
+  - Size every `<svg>` with `viewBox="0 0 W H"` and generous padding so text never clips or overlaps; use the shell's CSS classes (`box`, `box-info`, `box-ok`, `box-warn`, `box-bad`, `edge`, `label`, `sublabel`) and follow [the page shell](references/explain.html) for arrows so light/dark modes work and diagrams never collide.
+  - Inline SVG owns every boxes-and-arrows diagram (never fake them with HTML `<div>` layouts); HTML owns prose, tables, cards and callouts.
 - **HTML primitives** where clearer than prose: `.split` for before/after or normal-vs-failure side-by-side, `<table>` for state transitions or rule matrices, `.callout` for gotchas or claim-vs-source discrepancies, `<details>` for deeper branch traces or "What happens when...?" Q&A.
 
 ## Step 3: Save HTML and Summarize in Chat
@@ -58,5 +58,5 @@ Organize the walkthrough to fit the topic - do **not** force every explanation i
    - **Outside Git:** the current directory, only when Git reports that it is not a repository. Any other Git failure counts as blocked.
    - **Blocked** (permission refused or the check still fails): write no file. Give the full explanation in chat, with text diagrams or tables instead of SVG, and say why there is no page.
 2. **Name:** `<YYYY-MM-DD>-explain-me-<slug>.html`. `<slug>` comes from the topic, component or change; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `walkthrough`). If the file exists, append `-2`, `-3` and so on; never overwrite.
-3. **Write HTML:** wrap the walkthrough in [the page shell](references/explain.html) from `<skill-dir>`, following its comments. HTML-escape all text from code, docs, PRs/MRs and web pages, keep the CSP meta tag, and add no scripts or external assets.
+3. **Write HTML:** wrap the walkthrough in [the page shell](references/explain.html) from `<skill-dir>`, following all comments in it.
 4. **Chat reply:** print a concise 3 to 6 sentence plain-words summary (plus any verified discrepancy or key failure mode), the clickable `file://` absolute link to the HTML file, and offer drill-downs.

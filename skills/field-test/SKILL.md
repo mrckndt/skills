@@ -1,6 +1,6 @@
 ---
 name: field-test
-description: "Verify user goals against a frozen, user-facing artifact under realistic conditions, covering options, lifecycle, limits, mistakes and hostile use; report evidence without editing source. Use when the user asks to field-test, dogfood or end-to-end test a tool, CLI, package, container image or service as a real user rather than run its test suite."
+description: "Field-test a frozen, user-facing artifact in a disposable sandbox without editing source. Use when the user asks to field-test, dogfood or end-to-end test a product as a real user rather than run its test suite."
 argument-hint: "[--verify-findings] [--artifact <path>] [revision] [scope or instructions]"
 ---
 
@@ -18,10 +18,10 @@ This skill is report-only: it never edits product source, configuration or Sourc
 
 1. **Pin the target and prepare the artifact.**
    - Without `--artifact`, resolve the tested revision to a full commit. If no revision is named and the current working tree has uncommitted changes, stop and ask the user to commit or name a revision. For a named revision, test a clean copy and list excluded working-tree changes as untested.
-   - With `--artifact`, copy the artifact into the sandbox and never run the original in place. Provenance is verified only when a clean build from a pinned source revision matches its digest or content; without a declared source revision or matching build, provenance is unverified. A dirty working tree does not change the artifact test and is never used to infer a source revision.
+   - With `--artifact`, follow **Write scope and sandbox** in [execution rules](references/execution.md) to isolate the artifact. Provenance is verified only when a clean build from a pinned source revision matches its digest or content; without a declared source revision or matching build, provenance is unverified. A dirty working tree does not change the artifact test and is never used to infer a source revision.
    - Derive lowercase dashed `<task>` and `<slug>` names (max 64 characters) from the task or scope. Choose a fresh `<run>` and create `scratch/field-test/<task>/<run>/` if `scratch/` exists, otherwise `tmp/field-test/<task>/<run>/`; never reuse a run directory or overwrite plan, evidence or manifest files. Confirm the run directory is git-ignored with `git check-ignore -q <run-dir>/x`; add an anchored entry to `git rev-parse --git-path info/exclude` only when permitted and recheck; otherwise use another ignored project-root path or stop.
    - Preflight the report path `docs/reviews/YYYY-MM-DD-field-test-<slug>.md` using the git-exclude and chat-fallback rules in [execution rules](references/execution.md).
-   - Build and install from the clean copy using the product's documented build, install and package path inside the sandbox. Record commands, outputs and artifact digest. A build or install failure is a Failed Case grounded in that documented path and blocks every case that needs its artifact.
+   - Build and install in the sandbox following **Write scope and sandbox** in [execution rules](references/execution.md), recording commands, outputs and artifact digest; a build or install failure is a Failed Case that blocks dependent cases.
 
 2. **Plan coverage before running.**
    - Enumerate Product Surfaces from the artifact, help, documentation, config schema and API, never from the test suite alone. Derive User Goals and Conditions following the [planning guidance](references/planning.md). Every case records a pre-written expected outcome, Expectation Source, Condition and Boundary map; a case without an authorized Expectation Source is exploratory, not a defect oracle. Amend the plan with a recorded reason when exploration discovers new in-scope coverage.
@@ -32,12 +32,11 @@ This skill is report-only: it never edits product source, configuration or Sourc
    - Record each case's verdict as pass, fail, blocked or untested with evidence. Stop when every planned case has a verdict or the user-supplied scope or budget is exhausted; report remaining planned cases as untested.
 
 4. **Triage failures and optionally verify.**
-   - Rerun and minimize each failure. Repair test-setup errors and rerun; mark environment failures blocked. A product mismatch is a Failed Case only when grounded in its Expectation Source; otherwise report it as an exploratory question.
-   - With `--verify-findings`, dispatch fresh-context verifier subagents as described in [execution rules](references/execution.md). A reproduced mismatch becomes a Confirmed Defect; non-reproduction becomes Unconfirmed; blocked verification keeps the Failed Case with its prerequisite.
-   - Without `--verify-findings`, report Failed Cases and leave confirmation to diagnosis in the caller. Never label a failure a Confirmed Defect without reproduction.
+   - Triage executed failures within the remaining budget following **Triage and optional verification** in [execution rules](references/execution.md); carry blocked prerequisites and untested cases into the report.
+   - With `--verify-findings`, dispatch fresh-context verifier subagents per [execution rules](references/execution.md); otherwise report Failed Cases and never label a failure a Confirmed Defect without reproduction.
 
 5. **Clean up and verify removal.**
-   - Keep the cleanup manifest written before execution. On success, failure, interruption or budget exhaustion, remove every resource the run created, verify removal and report leftovers or cleanup failures, as required by [execution rules](references/execution.md). Keep the plan, evidence and report.
+   - Write the cleanup manifest before creating resources; on every exit (success, failure, interruption or budget exhaustion), remove created resources and verify removal per **Cleanup manifest** in [execution rules](references/execution.md). Keep the plan, evidence and report.
 
 6. **Report.**
-   - Write the report to the preflighted path without overwriting an existing file; append `-2`, `-3` and so on. Include the contents required by [execution rules](references/execution.md) and print the absolute report link. Never weaken or skip a case to make the report look complete; blocked, untested and exploratory results are valid outcomes.
+   - Write the report per **Report** in [execution rules](references/execution.md) (or print in chat if `docs/reviews/` is not git-excluded) and print the absolute report link when saved. Never weaken or skip a case to make the report look complete; blocked, untested and exploratory results are valid outcomes.

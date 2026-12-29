@@ -15,6 +15,7 @@ Adapted from Matt Pocock's `implement`.
 - Follow OpenSpec's apply state, context and tasks when available. Track task completion separately from evidence that scenarios pass.
 - Call `tdd` before changing behaviour at named or stated seams.
 - Replace the automatic `code-review` call with one `simplify-code` pass on this run's changes before final verification (`--no-simplify` skips it). Review and repair remain independent.
+- Extend Step 5 to account for stated requirements, plan goals/checks and OpenSpec scenarios with observed evidence or explicit gap reasons, stopping before commit on failing required checks or regressions while permitting legitimate partial commits.
 
 ## Unmodified files
 

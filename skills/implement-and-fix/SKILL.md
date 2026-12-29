@@ -1,6 +1,6 @@
 ---
 name: implement-and-fix
-description: "Implement a task, spec, request or OpenSpec change with TDD, then run fix-review on the result. Use when the user wants implementation followed by independent review and repairs."
+description: "Implement defined work with TDD, then run independent review and bounded repairs. Use only when the user asks for both implementation and review-and-repair in one run."
 argument-hint: "[--no-simplify] [--yolo] [--max-rounds <1|2>] [task, branch, plan or spec] [scope or instructions]"
 ---
 

@@ -2,8 +2,8 @@
 <!--
   to-plan HTML template (optional view).
   Fill every {{PLACEHOLDER}}, repeat marked blocks, and remove all template comments and empty optional sections.
-  Same content as the Markdown plan, nothing added or dropped. HTML-escape &, <, >, " everywhere (text, code, attributes, SVG).
-  Keep the CSP meta tag; add no <script>, external stylesheet, font or image.
+  Same content as the Markdown plan (or native OpenSpec artifacts when Step 2 skips Step 3), nothing added or dropped. HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes, SVG).
+  Keep the CSP meta tag; add no <script> or external assets (no external stylesheet, font or image).
   Inline `code` becomes <code>; **bold** becomes <strong>.
   Replace any Markdown ASCII diagram with an inline SVG depicting the same states/transitions (do not duplicate both).
   SVG rules: <text> does not wrap (keep labels to 2-5 words with generous viewBox padding); include <defs> inside each <svg> that draws arrows, with document-wide unique ids (arr-1, arr-2, ...):

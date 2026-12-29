@@ -1,6 +1,6 @@
 ---
 name: to-plan
-description: "Turn a request, conversation or existing spec into one reviewable plan with testable requirements, preserving native OpenSpec changes. Use when the user asks to write or revise a plan from a request, conversation or spec."
+description: "Synthesize a request, conversation or spec into one reviewable plan with testable checks, preserving native OpenSpec changes. Use when the user asks to write or revise a plan."
 argument-hint: "[--html] [spec-path or change] [out-path]"
 ---
 
@@ -37,7 +37,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
 3. **Write the Markdown plan.** Write to `docs/plans/<slug>.md` (creating `docs/plans/` if needed) or the explicit `.md` output path. Compare canonical paths so Step 3 never overwrites the input spec (fall back to `docs/plans/<slug>-plan.md`, `-plan-2`, ...). If an unrelated plan already exists and was not explicitly passed as output, confirm before overwriting.
 
-4. **Optional HTML copy (`--html` or explicit `.html` path).** Read `<skill-dir>/references/plan.html` and write a self-contained HTML copy with the same content (HTML-escape `&`, `<`, `>`, `"`; no `<script>`, no external assets, CSP meta tag intact; replace any Markdown ASCII diagram with an inline SVG depicting the same states/transitions, keeping `<text>` labels to 2-5 words since SVG text does not wrap).
+4. **Optional HTML copy (`--html` or explicit `.html` path).** Read and fill `<skill-dir>/references/plan.html`, following all comments in it.
    - Default path: `docs/reviews/<YYYY-MM-DD>-to-plan-<slug>.html` (create `docs/reviews/` if needed; append `-2`, `-3`, ... if it exists; or use the explicit `.html` path).
    - Never overwrite an existing view. Under `docs/reviews/`, verify exclusion first. Add `/docs/reviews/` to local Git excludes only if permitted (shared by linked worktrees); otherwise skip the view and explain.
    - End chat output with one line giving both paths, HTML first as a `file://` absolute link.
@@ -47,7 +47,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 - **No restatement:** goals say why, behavior says what and checks say how to prove it. State each behavior once across those sections.
 - Use one stable ID per observable requirement and a separate ID for each check. Preserve IDs across revisions; never reuse retired IDs. Link every check to a goal. Cover failure, boundary and preservation cases where relevant. Walk the source once more for omissions.
 - Example: `G1 Prevent duplicate refunds` → `C1 (G1) Two simultaneous requests cause exactly one refund`. A checkbox is not evidence.
-- Include build sequence only when ordering matters. Include test seams when the choice affects coverage. For an unresolved seam, call the Skill tool with "codebase-design". Explain what each option catches and misses, and list the choice as open until confirmed.
+- Include build sequence only when ordering matters.
 - **Tables over prose** for states, edge cases, and decision/trade-off pairs.
 - **Stable abstraction level.** Specify contracts, schemas, invariants, and module responsibilities; avoid fragile file paths and code snippets (exception: trim a prototype snippet that encodes a state machine, reducer, schema, or type shape more precisely than prose, and note it came from a prototype).
 - **Omit empty optional sections** rather than padding with `"None"`.
@@ -57,6 +57,8 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 When the choice affects coverage and the seams aren't already agreed:
 
 Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
+
+For an unresolved seam, call the Skill tool with "codebase-design". Explain what each option catches and misses, and list the choice as open until confirmed.
 
 For the `Test Seams` section, include:
 
