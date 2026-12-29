@@ -10,10 +10,11 @@ Adapted from Matt Pocock's `diagnosing-bugs`.
 ## Intentional deviations
 
 - Reference the shared technical decision principles.
-- Default to a short path for obvious causes: reproduce the symptom and confirm it with a focused check, then add a failing regression test, apply the smallest fix and rerun both checks. Keep the full investigation for uncertain, intermittent or performance issues and for contradictory results; `--full` skips the short path.
+- Parse `$ARGUMENTS` and add `argument-hint`. `--full` skips the default short path.
+- Default to a short path for obvious causes: reproduce the symptom and confirm it with a focused check, then add a failing regression test, apply the smallest fix and rerun both checks. Keep the full investigation for uncertain, intermittent or performance issues and for contradictory results.
 - Standalone checkout selection: select or resume the task checkout through the `worktree` skill before the first write. Reuse a matching checkout or existing branch before creating a new one.
-- Add `Embedded repair` for calls from another skill: it follows caller checkout, rules, gates and redaction, works unattended with `blocked` returns, allows brief-authorized static proof only when no runtime loop exists, leaves verified edits uncommitted, and returns structured fields in place of the Phase 7 line. Standalone behavior is unchanged.
-- End the final response with one `simplify-code` recommendation line (`Recommended`, `Optional` or `Not needed`) for the repair diff, with a one-sentence reason and the marker `(ignore if model-invoked by another skill)`, so user-invoked runs get the advice and model-invoked callers can ignore it.
+- Add `Embedded repair` for calls from another skill: it uses the caller's checkout, rules, gates and redaction, works unattended with `blocked` returns, allows brief-authorized static proof only when no runtime loop exists, leaves verified edits uncommitted, and returns structured fields in place of the Phase 7 line. Embedded calls replace the standalone rules with this section; standalone runs keep the rules below.
+- Add Phase 7: end the final response with one `simplify-code` recommendation line (`Recommended`, `Optional` or `Not needed`) for the repair diff, with a one-sentence reason and the marker `(ignore if model-invoked by another skill)`.
 
 ## Unmodified files
 

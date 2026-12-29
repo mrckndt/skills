@@ -9,7 +9,7 @@ Adapted from Matt Pocock's `codebase-design`.
 
 ## Intentional deviations
 
-- Add `references/technical-decisions.md` for this collection and include its text in delegated design briefs. The vocabulary is unchanged.
+- Add `references/technical-decisions.md` for this collection, reference it from `SKILL.md`, and include its text in delegated design briefs. The vocabulary is unchanged.
 
 ## Unmodified files
 

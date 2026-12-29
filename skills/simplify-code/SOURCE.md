@@ -1,6 +1,6 @@
 # Source
 
-Original local skill incorporating the repo-standards override rules and twelve-smell Fowler baseline from Matt Pocock's `code-review`.
+Adapted from Matt Pocock's `code-review`.
 
 - Repository: https://github.com/mattpocock/skills
 - Commit: `1fffdf0c54d934d4cde43044cdf7477ec5284dfd`
@@ -10,14 +10,15 @@ Original local skill incorporating the repo-standards override rules and twelve-
 ## Intentional deviations
 
 - Reference the shared technical decision principles.
-- Make the skill model-invoked with a trigger-based description; `implement` and `fix-review` call it through the Skill tool.
+- Make the skill model-invoked with a trigger-based description and argument hint; `implement` and `fix-review` call it through the Skill tool.
 - When invoked standalone for edits, select or resume a task checkout through the `worktree` skill before the first edit, requiring a local target branch and offering to stay when target changes are uncommitted. Use the caller's checkout when called by another skill and skip checkout selection for `--report`.
-- Use only the standards part of upstream review. `intent-review` checks the change against the spec and shares the maintainability criteria.
-- Check all twelve smells, but apply only behavior-preserving improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
+- Use only the standards portion of upstream review, rewritten as a behavior-preserving cleanup and standards pass. `intent-review` checks the change against the spec and shares the maintainability criteria.
+- Move the repo-standards override rules and twelve-smell Fowler baseline into local references, and apply only improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
 - Limit automatic cleanup to the caller's implementation or repair diff so consecutive runs do not rework the whole branch. The caller owns commits and final verification.
 - Resolve standalone targets through the shared `intent-review/references/target.md` reference. Report structural remedies that change an interface or seam, or need edits outside the target, as skipped candidates pointing to `improve-codebase-architecture` or `to-plan`.
 - Apply the same human-review rules as repairs. Never pause for approval: list protected changes and feature or component removals under `Needs approval` and continue; keep `Asked` for questions actually put to the user. Explicit permission is still required before removal.
+- Add a local output format and safety rules for applied, asked, needs-approval and skipped items.
 
 ## Unmodified files
 
-Only the upstream `LICENSE` is copied verbatim. The criteria and smell references adapt the upstream instructions.
+Only the upstream `LICENSE` is copied verbatim. `references/criteria.md` and `references/smells.md` adapt the upstream instructions.

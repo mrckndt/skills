@@ -1,20 +1,23 @@
 # Source
 
-Original local skill incorporating parts of Matt Pocock's `to-spec`: synthesis without a new interview, glossary and ADR guidance, test seam selection and prior art for tests.
+Adapted from Matt Pocock's `to-spec`.
 
 - Repository: https://github.com/mattpocock/skills
 - Commit: `26fa27ad68141638ee4bc87a99b37dbca79a13da`
 - Path: `skills/engineering/to-spec`
 - License: MIT (see `LICENSE`), Copyright (c) 2026 Matt Pocock
+- Local rename: this skill is `to-plan` instead of upstream `to-spec`.
 
 ## Intentional deviations
 
+- Rename the skill and update `name`, `description` and `argument-hint`; make it model-invoked so agents can autoload it.
 - Reference the shared technical decision principles.
-- Make the skill model-invoked with a trigger-based description so agents can autoload it. Resolve `worktree` and `codebase-design` through the Skill tool.
-- Keep one plan in the task checkout instead of publishing an issue. An active OpenSpec change is already the plan; optional HTML is a read-only view.
+- Resolve `worktree` and `codebase-design` through the Skill tool. Select or resume the task checkout before writing, with `worktree` handling the slug, branch, plan inputs and edited docs.
+- Keep one plan in the task checkout instead of publishing an issue. An active OpenSpec change is already the plan; follow native OpenSpec artifacts and scenario IDs, and make optional HTML a read-only self-contained view.
 - Use observable goals and linked checks instead of an exhaustive user-story list so implementation and review can track the same outcomes.
-- Reuse agreed test seams. When the choice affects coverage and remains unresolved, record it as an open question rather than restarting the interview.
+- Reuse agreed test seams. When the choice affects coverage and remains unresolved, use `codebase-design` to explain options and record it as an open question rather than restarting the interview.
+- Add local Markdown and HTML plan templates and local OpenSpec guidance.
 
 ## Unmodified files
 
-Only the upstream `LICENSE` is copied verbatim. The Markdown and HTML templates and OpenSpec guidance are local.
+Only the upstream `LICENSE` is copied verbatim.
