@@ -34,9 +34,9 @@ class DistributionTests(unittest.TestCase):
         reference = skills / "codebase-design/references/technical-decisions.md"
         rule = reference.read_text(encoding="utf-8").strip()
         self.assertTrue(rule.startswith("When making technical decisions,"))
-        for skill in ("implement", "implement-and-fix", "to-plan", "tdd", "fix-review", "diagnosing-bugs",
+        for skill in ("implement", "implement-fix", "to-plan", "tdd", "intent-review-fix", "diagnosing-bugs",
                       "simplify-code", "brainstorming", "codebase-design", "domain-modeling",
-                      "improve-codebase-architecture", "field-test", "fix-test"):
+                      "improve-codebase-architecture", "field-test", "field-test-fix"):
             with self.subTest(skill=skill):
                 folder = skills / skill
                 text = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -71,7 +71,7 @@ class DistributionTests(unittest.TestCase):
     def test_model_facing_descriptions(self):
         skill_paths = sorted((ROOT / "skills").glob("*/SKILL.md"))
         skill_names = [path.parent.name for path in skill_paths]
-        restricted_entry = {"brainstorming-with-docs", "implement-and-fix", "fix-test", "worktree"}
+        restricted_entry = {"brainstorming-with-docs", "implement-fix", "field-test-fix", "worktree"}
         self.assertTrue(restricted_entry.issubset(skill_names))
         for path in skill_paths:
             name = path.parent.name
@@ -132,11 +132,11 @@ class DistributionTests(unittest.TestCase):
             "brainstorming-with-docs": {"brainstorming", "domain-modeling"},
             "diagnosing-bugs": {"worktree"},
             "domain-modeling": {"worktree"},
-            "fix-test": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
-            "fix-review": {"diagnosing-bugs", "intent-review", "simplify-code", "worktree"},
+            "field-test-fix": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
             "implement": {"simplify-code", "tdd", "worktree"},
-            "implement-and-fix": {"fix-review", "implement"},
+            "implement-fix": {"implement", "intent-review-fix"},
             "improve-codebase-architecture": {"brainstorming", "codebase-design", "domain-modeling"},
+            "intent-review-fix": {"diagnosing-bugs", "intent-review", "simplify-code", "worktree"},
             "simplify-code": {"worktree"},
             "tdd": {"codebase-design"},
             "to-plan": {"codebase-design", "worktree"},
@@ -159,27 +159,27 @@ class DistributionTests(unittest.TestCase):
             with self.subTest(skill=path.parent.name):
                 self.assertNotIn("--in-place", path.read_text(encoding="utf-8"))
 
-    def test_implement_and_fix_wrapper(self):
-        text = (ROOT / "skills/implement-and-fix/SKILL.md").read_text(encoding="utf-8")
+    def test_implement_fix_wrapper(self):
+        text = (ROOT / "skills/implement-fix/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
         for flag in ("--no-simplify", "--yolo", "--max-rounds"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
-        self.assertIn('Skill tool with "fix-review"', body)
+        self.assertIn('Skill tool with "intent-review-fix"', body)
         self.assertNotIn("passing only `--yolo`", body)
         self.assertIn("original request", body)
 
-        fix_review = (ROOT / "skills/fix-review/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("JSON handoff", fix_review)
-        self.assertIn("named plan, spec or OpenSpec change", fix_review)
+        intent_review_fix = (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("JSON handoff", intent_review_fix)
+        self.assertIn("named plan, spec or OpenSpec change", intent_review_fix)
 
     def test_worktree_and_target_contracts(self):
         worktree = (ROOT / "skills/worktree/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("without `--base`", worktree)
 
-        fix_test = (ROOT / "skills/fix-test/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("checked out in the main checkout", fix_test)
-        self.assertIn("`<round-start HEAD>..<post-repair HEAD>`", fix_test)
+        field_test_fix = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("checked out in the main checkout", field_test_fix)
+        self.assertIn("`<round-start HEAD>..<post-repair HEAD>`", field_test_fix)
 
         simplify = (ROOT / "skills/simplify-code/SKILL.md").read_text(encoding="utf-8")
         target_table = (ROOT / "skills/intent-review/references/target.md").read_text(encoding="utf-8")
@@ -194,17 +194,17 @@ class DistributionTests(unittest.TestCase):
         for forbidden in ("/tmp", "TMPDIR", "echo ", "cat ", "date "):
             self.assertNotIn(forbidden, token_saver)
 
-    def test_fix_test_wrapper(self):
-        text = (ROOT / "skills/fix-test/SKILL.md").read_text(encoding="utf-8")
-        repair_loop = (ROOT / "skills/fix-test/references/repair-loop.md").read_text(encoding="utf-8")
+    def test_field_test_fix_wrapper(self):
+        text = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
+        repair_loop = (ROOT / "skills/field-test-fix/references/repair-loop.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
         for flag in ("--verify-findings", "--max-rounds", "--no-simplify"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "field-test"', body)
         self.assertIn('Skill tool with "diagnosing-bugs"', body)
         self.assertIn('Skill tool with "simplify-code"', body)
-        self.assertIn("scratch/fix-test/", body)
-        self.assertIn("scratch/fix-test/", repair_loop)
+        self.assertIn("scratch/field-test-fix/", body)
+        self.assertIn("scratch/field-test-fix/", repair_loop)
         self.assertIn("omit `patch_dir`", repair_loop)
         self.assertNotIn("verified run directory", repair_loop)
         for doc in (body, repair_loop):
@@ -232,19 +232,19 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("(ignore if model-invoked by another skill)", phase7)
         self.assertIn("In standalone runs, always print the line;", phase7)
 
-        fix_review = (skills / "fix-review/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("Embedded repair", fix_review)
-        self.assertRegex(fix_review, r'call the Skill tool with "diagnosing-bugs"')
+        intent_review_fix = (skills / "intent-review-fix/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Embedded repair", intent_review_fix)
+        self.assertRegex(intent_review_fix, r'call the Skill tool with "diagnosing-bugs"')
 
-    def test_fix_test_skills_stay_independent_of_intent_review(self):
-        for skill in ("field-test", "fix-test"):
+    def test_field_test_skills_stay_independent_of_intent_review(self):
+        for skill in ("field-test", "field-test-fix"):
             for path in sorted((ROOT / "skills" / skill).rglob("*.md")):
                 with self.subTest(path=path.relative_to(ROOT)):
                     self.assertNotIn("intent-review", path.read_text(encoding="utf-8"))
 
     def test_independent_cleanup_entry_points(self):
         skills = ROOT / "skills"
-        entry_points = ("implement", "fix-review", "fix-test")
+        entry_points = ("implement", "intent-review-fix", "field-test-fix")
         for caller in entry_points:
             with self.subTest(caller=caller):
                 text = (skills / caller / "SKILL.md").read_text(encoding="utf-8")
@@ -271,8 +271,9 @@ class DistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=scratch) as folder:
             skills = Path(folder) / "skills"
             shutil.copytree(ROOT / "skills", skills, symlinks=True)
-            self.assertFalse((skills / "to-spec").exists())
-            for script in ("fix-review/scripts/validate.py", "worktree/scripts/select_checkout.py"):
+            for retired in ("to-spec", "fix-review", "fix-test", "implement-and-fix"):
+                self.assertFalse((skills / retired).exists())
+            for script in ("intent-review-fix/scripts/validate.py", "worktree/scripts/select_checkout.py"):
                 self.assertTrue((skills / script).is_file())
             for skill in skills.iterdir():
                 if skill.name.startswith("."):

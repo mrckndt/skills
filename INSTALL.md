@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.7.0
+
+`fix-review` is renamed to `intent-review-fix`, `fix-test` to `field-test-fix`, and `implement-and-fix` to `implement-fix`. For copy installs, check for stale `fix-review`, `fix-test`, and `implement-and-fix` folders and ask before removing them. Refresh copied installs.
+
 ## Upgrading to 0.6.3
 
 `field-test`, `fix-test`, `intent-review` and `fix-review` now accept scope or additional instructions in trailing text, and `implement` calls `tdd` before changing behaviour. Refresh copied installs.
@@ -49,13 +53,13 @@ Git doesn't copy untracked project installations into new worktrees. Resolve ins
 
 ## Helper requirements
 
-The `worktree` and `fix-review` helpers use Git 2.30+ and Python 3.9+ from the agent's `PATH`. Check `git --version` and `python3 --version` in that environment. The helpers need only the Python standard library and can run from a read-only installation. Never install dependencies automatically.
+The `worktree` and `intent-review-fix` helpers use Git 2.30+ and Python 3.9+ from the agent's `PATH`. Check `git --version` and `python3 --version` in that environment. The helpers need only the Python standard library and can run from a read-only installation. Never install dependencies automatically.
 
 - **macOS:** use the versions supplied by Apple's Command Line Tools if they meet the requirements, or put Homebrew's Python and Git on `PATH`. Neither helper assumes a specific Homebrew prefix.
 - **Debian, Ubuntu and other Linux distributions:** use the distribution's Git and Python 3 packages (`git` and `python3` on Debian/Ubuntu).
 - **NixOS:** include `python3` and `gitMinimal` (or `git`) in the agent's environment. For a temporary shell use `nix-shell -p python3 gitMinimal` or `nix shell nixpkgs#python3 nixpkgs#gitMinimal`. Start the agent in that shell.
 
-Without Python, `worktree` stops before creating a checkout. `fix-review` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
+Without Python, `worktree` stops before creating a checkout. `intent-review-fix` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
 
 ## Route A: copy (OpenCode and Cursor/Grok Build)
 
@@ -63,7 +67,7 @@ Before installing or updating, inspect the destination directly, including files
 
 ### Project scope
 
-Run the following from the project root. In a Git checkout, first make sure the installation won't leave untracked files that block `fix-review`:
+Run the following from the project root. In a Git checkout, first make sure the installation won't leave untracked files that block `intent-review-fix`:
 
 1. Run `git ls-files -- .agents/skills` and `git status --short --untracked-files=all -- .agents/skills`. Stop if any files are tracked or unrelated to this installation.
 2. Run `git check-ignore -q .agents/skills/` to check whether Git ignores the entire destination directory.
@@ -75,7 +79,7 @@ Copy the skills:
 mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .agents/skills skills-main/skills
 ```
 
-In a Git checkout, confirm `git status --short --untracked-files=all -- .agents/skills` produces no output. Never bypass `fix-review`'s clean-checkout requirement.
+In a Git checkout, confirm `git status --short --untracked-files=all -- .agents/skills` produces no output. Never bypass `intent-review-fix`'s clean-checkout requirement.
 
 ### Global scope
 

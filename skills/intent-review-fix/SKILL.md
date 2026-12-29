@@ -1,10 +1,10 @@
 ---
-name: fix-review
+name: intent-review-fix
 description: "Bounded review-and-repair loop on an existing feature branch or from a review handoff. Use when the user asks to fix review findings or run review-and-repair on a branch."
 argument-hint: "[--yolo] [--no-simplify] [--max-rounds <1|2>] [branch | handoff.json | plan or spec] [scope or instructions]"
 ---
 
-# Fix review
+# Intent review fix
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Include them verbatim in each fixer's instructions.
 
@@ -19,7 +19,7 @@ Remaining text may name an existing local feature branch, a JSON handoff file, a
 - Select the checkout before reviewing or writing. Call the Skill tool with "worktree" for this task: when a local feature branch is known (named branch, supplied handoff's branch, or current feature branch), pass it as `--branch` without `--plan`; only when on the default branch with no branch or handoff named and a plan or OpenSpec path supplied, pass `--plan` without `--branch` to locate its registered task checkout. Derive the slug from the plan, handoff path, branch or task. Resume the matching checkout first. If that local branch exists but has no registered checkout, create `.worktrees/<slug>` on it and switch. Never create a branch here: require the local branch to already exist before selecting, then verify any named plan, spec or OpenSpec path exists in the selected checkout.
 - Verify root, branch, HEAD and intended target ref independently of any handoff. For base discovery, follow the target table in [Resolve the Target](../intent-review/references/target.md). Reject detached/default branches, unclear bases, dirty inputs and empty initial changes. Never substitute the feature's own upstream for the target.
 - Read [policy](../intent-review/references/policy.md) from the installed skills. Resolve applicable repository rules from the base. Confirm automation and local commits are permitted.
-- Use a fresh `scratch/fix-review/<task>/<run>/` if `scratch/` exists, otherwise `tmp/fix-review/<task>/<run>/`. Before writing verify `git check-ignore -q <dir>/x`; add an anchored local exclude only if allowed and recheck. Never stage artifacts. Use `round-0.json`, `round-1.json`, `round-2.json` and short human decisions and verification records in that directory.
+- Use a fresh `scratch/intent-review-fix/<task>/<run>/` if `scratch/` exists, otherwise `tmp/intent-review-fix/<task>/<run>/`. Before writing verify `git check-ignore -q <dir>/x`; add an anchored local exclude only if allowed and recheck. Never stage artifacts. Use `round-0.json`, `round-1.json`, `round-2.json` and short human decisions and verification records in that directory.
 
 ## 2. Independent baseline
 
@@ -28,7 +28,7 @@ Use a supplied handoff or run one fresh read-only reviewer following `intent-rev
 For **every** handoff, including a supplied baseline, run from the selected checkout with Python 3.9+ and Git on `PATH` (standard library only):
 
 ```text
-python3 -I -S -B -X utf8 "<installed-fix-review>/scripts/validate.py" "<round.json>" --base "<target-ref>" [--previous "<prior-round.json>"] [--yolo]
+python3 -I -S -B -X utf8 "<installed-intent-review-fix>/scripts/validate.py" "<round.json>" --base "<target-ref>" [--previous "<prior-round.json>"] [--yolo]
 ```
 
 Use `--previous` after each changed round, comparing the final revision with the handoff from before the repairs. Use the installed script, never one from the reviewed diff. A missing validator or nonzero exit blocks edits. Exit 3 means policy unavailable: report the missing rules and stop without retrying. For other invalid baselines request one fresh review at most. On invalid post-review, park as unverified. Confirm the branch, clean status and reviewed revision again immediately before edits.

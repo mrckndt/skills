@@ -9,7 +9,7 @@ Flow: Intent → (Backtranslator subagent ‖ main-agent hunt) → Drift → opt
 
 With `--handoff`, Step 6 routes to the machine contract in [handoff.md](handoff.md): one JSON object on stdout, every verified finding, no human report and no saved Report.
 
-**Caller-supplied context (`--handoff`):** when a caller (such as `fix-review`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, or `Accepted exceptions` (settled decisions to keep/skip), honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
+**Caller-supplied context (`--handoff`):** when a caller (such as `intent-review-fix`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, or `Accepted exceptions` (settled decisions to keep/skip), honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
 
 **Subagent fallback (both human and `--handoff`):** always freeze Step 1 Intent before reading diff hunks. If the host cannot spawn nested subagents, run an inline non-blind backtranslation pass and a cold-evidence verification pass (re-reading cited code from disk/git) and record `"isolation degraded"` in Verdict `Notes` (or `notes` under `--handoff`).
 

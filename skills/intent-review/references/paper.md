@@ -99,4 +99,4 @@ Additions not from the paper:
 - prior-commit invariants via `git log -L` on the riskiest blocks;
 - the pre-code plan review, whose closing prompt writes goals, boundaries, rules and checks into the plan file (`references/plan.md`) and saves a Markdown + HTML Report in `docs/reviews/`;
 - the saved Markdown and HTML Report of each change review (`references/report.md`); nothing in `docs/reviews/` is ever read by later reviews;
-- the machine-readable `--handoff` JSON contract (`references/handoff.md`) that feeds the bounded `fix-review` loop without changing the read-only review engine.
+- the machine-readable `--handoff` JSON contract (`references/handoff.md`) that feeds the bounded `intent-review-fix` loop without changing the read-only review engine.

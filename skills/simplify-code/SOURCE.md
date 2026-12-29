@@ -10,7 +10,7 @@ Adapted from Matt Pocock's `code-review`.
 ## Intentional deviations
 
 - Reference the shared technical decision principles.
-- Make the skill model-invoked with a trigger-based description and argument hint; `implement`, `fix-review` and `fix-test` call it through the Skill tool.
+- Make the skill model-invoked with a trigger-based description and argument hint; `implement`, `intent-review-fix` and `field-test-fix` call it through the Skill tool.
 - When invoked standalone for edits, select or resume a task checkout through the `worktree` skill before the first edit, requiring a local target branch and offering to stay when target changes are uncommitted. Use the caller's checkout when called by another skill and skip checkout selection for `--report`.
 - Use only the standards portion of upstream review, rewritten as a behavior-preserving cleanup and standards pass. `intent-review` checks the change against the spec and shares the maintainability criteria.
 - Move the repo-standards override rules and twelve-smell Fowler baseline into local references, and apply only improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.

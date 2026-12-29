@@ -1,10 +1,10 @@
 ---
-name: fix-test
+name: field-test-fix
 description: "Field-test a product, then repair and re-verify confirmed defects. Use only when the user asks to field-test, dogfood or end-to-end test a product and fix the defects found."
 argument-hint: "[--verify-findings] [--max-rounds <1|2>] [--no-simplify] [--artifact <path>] [revision] [scope or instructions]"
 ---
 
-# Fix test
+# Field test fix
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Include them verbatim in each repair subagent brief.
 
@@ -20,7 +20,7 @@ The main session owns this repair loop, change checks and commits. Field testing
 1. **Select the task checkout before any write.**
    - Resolve the tested revision: a named branch, tag or commit, otherwise the current commit. Without a supplied artifact, if no revision is named and the current working tree has uncommitted changes, stop and ask the user to commit or name a revision. Resolve a named revision to a full commit.
    - Derive a lowercase dashed task slug from the task, revision or scope. If `fix/<slug>` is checked out in the main checkout, stop immediately and ask the user to switch the main checkout off `fix/<slug>` or choose another task slug (never edit the main checkout or default branch in place). If a registered linked task checkout for `fix/<slug>` or a non-default tested branch exists, resume it through the Skill tool with "worktree" using that slug and `--branch <existing task branch>`, without `--base`. If local branch `fix/<slug>` already exists without a linked checkout, confirm with the user that it belongs to this task and select it through "worktree" with `--branch fix/<slug>` and without `--base`. When resuming an existing branch or linked checkout, stop on mismatch if an explicit revision was named and does not resolve to that branch's HEAD; when no revision was named, set `<tested commit>` and initial `expected HEAD` to that branch's clean HEAD. Otherwise call the Skill tool with "worktree" using the slug, `--branch fix/<slug>` and `--base <tested commit>`, with initial `expected HEAD` equal to `<tested commit>`. Verify the selected path is a linked checkout, and verify branch, expected HEAD and clean working tree; stop on mismatch or ambiguity. Use this checkout for every command, write and subagent.
-   - Preflight `docs/reviews/YYYY-MM-DD-fix-test-<slug>.md` and a fresh `scratch/fix-test/<slug>/<run>/` directory (if `scratch/` exists, otherwise `tmp/fix-test/<slug>/<run>/`) upfront before running `field-test`, using the git-exclude and fallback rules in [repair rules](references/repair-loop.md).
+   - Preflight `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` and a fresh `scratch/field-test-fix/<slug>/<run>/` directory (if `scratch/` exists, otherwise `tmp/field-test-fix/<slug>/<run>/`) upfront before running `field-test`, using the git-exclude and fallback rules in [repair rules](references/repair-loop.md).
 
 2. **Field-test first.**
    - Call the Skill tool with "field-test" in this checkout, forwarding the retained arguments. Let it finish its plan, execution, cleanup and report; do not modify the artifact or source while it runs.

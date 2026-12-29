@@ -6,7 +6,7 @@ Group unresolved failures into dependency clusters by shared files, symbols, run
 
 Apply the protection, Source of Truth and reproduction gates and status mapping in `SKILL.md` Steps 3-4 before any edit.
 
-Preflight `scratch/fix-test/<slug>/<run>/patch/` (if `scratch/` exists, otherwise `tmp/fix-test/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: check `git check-ignore -q <dir>/x`, add an anchored local exclude to `git rev-parse --git-path info/exclude` only with upfront permission and recheck; pass `patch_dir` only when that check succeeds, and omit `patch_dir` otherwise (never prompt mid-run). Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
+Preflight `scratch/field-test-fix/<slug>/<run>/patch/` (if `scratch/` exists, otherwise `tmp/field-test-fix/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: check `git check-ignore -q <dir>/x`, add an anchored local exclude to `git rev-parse --git-path info/exclude` only with upfront permission and recheck; pass `patch_dir` only when that check succeeds, and omit `patch_dir` otherwise (never prompt mid-run). Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
 
 - the technical decision principles verbatim, exact checkout path, branch, current expected HEAD, cluster item IDs, authorized paths and optional `patch_dir`;
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
@@ -37,7 +37,7 @@ Never give verifiers diagnosis hypotheses, fix explanations, prior reports or re
 
 ## Report
 
-Preflight `docs/reviews/` with `git check-ignore -q docs/reviews/x`; add an anchored `/docs/reviews/` entry to `git rev-parse --git-path info/exclude` only with permission and recheck. If it still is not ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-fix-test-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
+Preflight `docs/reviews/` with `git check-ignore -q docs/reviews/x`; add an anchored `/docs/reviews/` entry to `git rev-parse --git-path info/exclude` only with permission and recheck. If it still is not ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
 
 Include:
 

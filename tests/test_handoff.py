@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VALIDATE = ROOT / "skills/fix-review/scripts/validate.py"
+VALIDATE = ROOT / "skills/intent-review-fix/scripts/validate.py"
 CONTRACT = ROOT / "skills/intent-review/references/handoff.md"
 OPENSPEC = ROOT / "skills/to-plan/references/openspec.md"
 

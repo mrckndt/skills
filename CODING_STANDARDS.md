@@ -21,7 +21,7 @@ Be specific about outcomes, evidence, permissions and human decisions. Leave imp
 
 ## Portable runtime helpers
 
-- The installed `worktree` and `fix-review` helpers target Git 2.30+ and Python 3.9+ with the standard library only. Find `git` and `python3` on the agent's `PATH`, independent of personal paths and package manager prefixes.
+- The installed `worktree` and `intent-review-fix` helpers target Git 2.30+ and Python 3.9+ with the standard library only. Find `git` and `python3` on the agent's `PATH`, independent of personal paths and package manager prefixes.
 - Support read-only installations and paths with spaces. Check portability on [macOS with Apple and Homebrew tools, Debian, Ubuntu and NixOS](INSTALL.md#helper-requirements) when changing platform-dependent behavior.
 
 ## Validation
