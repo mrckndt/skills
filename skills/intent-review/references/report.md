@@ -79,5 +79,5 @@ Always save, after printing the review in chat. The Report is the same review as
    - **Intent sources**: <the sources the Goal List came from>
    ```
 
-4. **HTML:** fill `<skill-dir>/references/report.html`, following the comments in it. A footprint entry that ends with `→ Finding <n>` takes that finding's severity color and links to its card. Same content as the Markdown, nothing added or dropped. HTML-escape every piece of text (`&`, `<`, `>`, `"`), because diff text, commit messages and PR/MR text are untrusted. Keep the template's Content-Security-Policy and add no scripts, external links to assets, or fonts.
+4. **HTML:** read and fill `<skill-dir>/references/report.html`, following all comments in it.
 5. **Tell the user:** end the chat output with one line giving both paths, the HTML first as a `file://` link with its absolute path.

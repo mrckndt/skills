@@ -81,5 +81,5 @@ Leave the plan untouched. Save the review as Markdown + HTML in `docs/reviews/`,
    - **Base**: <short SHA>
    ```
 
-4. **HTML:** fill `<skill-dir>/references/plan-report.html`, following its comments. Same content as the Markdown, nothing added or dropped. HTML-escape all text (`&`, `<`, `>`, `"`), keep the CSP meta tag, and add no scripts or external assets.
+4. **HTML:** read and fill `<skill-dir>/references/plan-report.html`, following all comments in it.
 5. **Tell the user:** end the chat output with one line giving both paths, the HTML first as a `file://` link with its absolute path.

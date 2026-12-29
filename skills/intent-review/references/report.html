@@ -2,8 +2,8 @@
 <!--
   Intent review Report template (report.md).
   Fill every {{PLACEHOLDER}} and repeat the marked blocks; delete these comments and any block marked "omit when empty"
-  that has no content. Same content as the Markdown Report, nothing added or dropped. HTML-escape all text.
-  Keep the CSP meta tag; add no <script>, no external stylesheet, font or image.
+  that has no content. Same content as the Markdown Report, nothing added or dropped. HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes), because diff text, commit messages and PR/MR text are untrusted.
+  Keep the CSP meta tag; add no <script> or external assets (no external stylesheet, font or image).
   Inline `code` in the review becomes <code>; **bold** becomes <strong>.
   A trailing location tag (" - `path` (`symbol`)") becomes <span class="loc"><code>path</code> (<code>symbol</code>)</span>
   without the dash; it renders on its own muted line under the text.

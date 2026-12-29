@@ -15,7 +15,7 @@ Adapted from Matt Pocock's `improve-codebase-architecture`.
 - Apply `domain-modeling` and its `worktree` checkout rule before the first glossary or ADR write, and support `GLOSSARY-MAP.md`.
 - Require the report before any interview and limit each session to one chosen candidate.
 - Add shared technical decision principles, including in delegated exploration briefs, and harness-neutral fresh-context exploration.
-- State the read-only safety boundary: never change code, tracked files, the git index, branches or remotes; writes are limited to the report and, through `domain-modeling`, glossary or ADR docs.
+- State the read-only safety boundary: never change code, tracked files, the git index, branches or remotes, and never commit, push or merge; writes are limited to the HTML report, a permitted local git exclude entry, and (through `domain-modeling`) glossary or ADR docs.
 
 ## Unmodified files
 

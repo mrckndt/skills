@@ -1,6 +1,6 @@
 ---
 name: intent-review
-description: "Systems-level critique of coding-agent work: plan mode checks a plan against the codebase, review mode audits changes for intent drift, System Footprint shifts and verified correctness, scaling, security and test-integrity defects, and handoff mode emits machine JSON for a fix loop. Use when the user asks to review a plan or change."
+description: "Systems-level critique of plans and code changes for intent drift, System Footprint shifts, and verified correctness, scaling, security and test-integrity defects. Use when the user asks to review a plan or change."
 argument-hint: "[plan | review] [--with-tests] [--handoff] [target] [scope or instructions]"
 metadata:
   paper_title: "From Code Review to Code Critique: Intent, Drift, and Spotlight for AI-Generated Diffs at Scale"
