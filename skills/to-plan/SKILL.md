@@ -39,7 +39,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
 4. **Optional HTML copy (`--html` or explicit `.html` path).** Read and fill `<skill-dir>/references/plan.html`, following all comments in it.
    - Default path: `docs/reviews/<YYYY-MM-DD>-to-plan-<slug>.html` (create `docs/reviews/` if needed; append `-2`, `-3`, ... if it exists; or use the resolved explicit `.html` path).
-   - Never overwrite an existing view. Confirm `docs/reviews/` is git-excluded per Checkout scope; otherwise skip the view and explain.
+   - Never overwrite an existing view. Confirm `docs/reviews/` is git-ignored per Checkout scope; otherwise skip the view and explain.
    - End chat output with one line giving both absolute paths under `<checkout>`, HTML first as a `file://` link.
 
 ## Authoring Rules

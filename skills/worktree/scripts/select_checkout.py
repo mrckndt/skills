@@ -114,7 +114,7 @@ def workspace_input(name, source, roots):
     return str(input_path(source, path).relative_to(source)), None
 
 
-def check_inputs(root, inputs, start=None):
+def check_inputs(root, inputs, start=None, accept_task_input=False):
     for name in inputs:
         path = input_path(root, name)
         if git("--literal-pathspecs", "status", "--porcelain", "--ignored",
@@ -126,8 +126,10 @@ def check_inputs(root, inputs, start=None):
             version = git("rev-parse", "--verify", "--quiet", f"{start}:{name}", cwd=root)
         except subprocess.CalledProcessError:
             sys.exit(f"Required input not found in the task's start revision: {name}")
-        if path.exists() and git("rev-parse", "--verify", f"HEAD:{name}", cwd=root) != version:
-            sys.exit(f"Required input differs from the task revision: {name}")
+        if (not accept_task_input and path.exists()
+                and git("rev-parse", "--verify", f"HEAD:{name}", cwd=root) != version):
+            sys.exit(f"Required input differs from the task revision: {name}. Update the task branch, "
+                     "or rerun with --accept-task-input to use the task revision's version.")
 
 
 def check_current(source, ref, inputs):
@@ -187,18 +189,25 @@ def select(args):
         inputs.append(plan)
     inputs = [str(input_path(source, name).relative_to(source)) for name in inputs]
     linked_branches = {path: name for path, name in linked_trees if name}
+    owner_branches = dict(linked_branches)
+    for path, name in trees[1:]:
+        if name and path.resolve() == source:
+            owner_branches[source] = name
     branch = args.branch or "feat/" + args.task
-    if plan and not args.branch and not args.base:
-        if plan_owner in linked_branches:
-            branch = linked_branches[plan_owner].removeprefix("refs/heads/")
-        elif not input_path(source, plan).exists():
-            # A collision-safe plan filename need not match its original task slug.
-            owners = [name for path, name in linked_branches.items()
-                      if input_path(path, plan).exists()]
-            if len(owners) > 1:
-                sys.exit("Multiple checkouts contain the plan. Specify --branch.")
-            if owners:
-                branch = owners[0].removeprefix("refs/heads/")
+    if plan and plan_owner in owner_branches:
+        owner_branch = owner_branches[plan_owner].removeprefix("refs/heads/")
+        if args.branch and args.branch != owner_branch:
+            sys.exit("Plan path checkout and --branch conflict.")
+        if not args.branch and not args.base:
+            branch = owner_branch
+    elif plan and not args.branch and not args.base and not input_path(source, plan).exists():
+        # A collision-safe plan filename need not match its original task slug.
+        owners = [name for path, name in linked_branches.items()
+                  if input_path(path, plan).exists()]
+        if len(owners) > 1:
+            sys.exit("Multiple checkouts contain the plan. Specify --branch.")
+        if owners:
+            branch = owners[0].removeprefix("refs/heads/")
     ref = "refs/heads/" + branch
     if branch.startswith("-") or branch == "HEAD":
         sys.exit("Invalid task branch.")
@@ -243,7 +252,7 @@ def select(args):
     existing = start == ref
     if existing and not args.branch:
         sys.exit("Branch already exists. Confirm its identity with --branch.")
-    check_inputs(source, inputs, start)
+    check_inputs(source, inputs, start, args.accept_task_input)
     ensure_ignored(main_root, args.directory, trees,
                    args.allow_exclude or args.directory == DEFAULT_DIRECTORY)
     options = [target, branch] if existing else ["-b", branch, target, start]
@@ -263,7 +272,7 @@ if __name__ == "__main__":
     parser.add_argument("--linked", action="store_true",
                         help="require a linked worktree, refusing the main checkout")
     parser.add_argument("--accept-task-input", action="store_true",
-                        help="resume a registered task checkout even when an input changed since it branched")
+                        help="use the task branch or base revision's input version when it differs from the session checkout")
     parser.add_argument("--plan",
                         help="plan file or OpenSpec change directory, checkout-relative or workspace-absolute")
     parser.add_argument("--input", action="append", default=[],

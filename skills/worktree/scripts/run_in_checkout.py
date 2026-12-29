@@ -55,7 +55,8 @@ def verify(args):
 
 
 def main(argv):
-    split = argv.index("--") if "--" in argv else len(argv)
+    has_sep = "--" in argv
+    split = argv.index("--") if has_sep else len(argv)
     options, command = argv[:split], argv[split + 1:]
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -71,6 +72,8 @@ def main(argv):
     args = parser.parse_args(options)
     if args.shell is not None and command:
         parser.error("pass either --shell or a command after --, not both")
+    if has_sep and not command:
+        parser.error("pass a command after --, or omit -- to verify only")
     try:
         cwd = verify(args)
     except (OSError, subprocess.CalledProcessError) as exc:

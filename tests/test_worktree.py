@@ -392,6 +392,8 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(self.run_runner(self.repo, "--linked").returncode, 125)
         both = self.run_runner(task, "--shell", "true", "--", "true")
         self.assertEqual(both.returncode, 2)
+        empty_sep = self.run_runner(task, "--")
+        self.assertEqual(empty_sep.returncode, 2)
 
         for option_like in ("--all", "-q", "--show-toplevel"):
             self.assertEqual(self.run_runner(task, f"--head={option_like}").returncode, 125)
@@ -429,7 +431,12 @@ class CheckoutTests(unittest.TestCase):
                         "--input", ".worktrees/export/notes.md"),
             first,
         )
+        self.assertIn("conflict", self.select(
+            "export-plan", "--plan", str(first / plan_rel), "--branch", "feat/other", fails=True))
+        self.assertIn("conflict", self.select(
+            "export-plan", "--plan", str(first / plan_rel), "--branch", "feat/unrelated", fails=True))
         self.assertFalse(self.git("branch", "--list", "feat/export-plan"))
+        self.assertFalse(self.git("branch", "--list", "feat/unrelated"))
 
     def test_absolute_input_crossing_symlink_inside_checkout_is_rejected(self):
         (self.repo / "real.md").write_text("real\n")
@@ -461,11 +468,41 @@ class CheckoutTests(unittest.TestCase):
     def test_resumes_external_linked_worktree_from_itself_but_not_from_main(self):
         with tempfile.TemporaryDirectory(dir=self.repo.parent) as sibling:
             external = Path(sibling) / "external"
-            self.git("worktree", "add", "-q", "-b", "feat/ext", str(external), "HEAD")
+            self.git("worktree", "add", "-q", "-b", "topic/ext", str(external), "HEAD")
+            plan = external / "docs/plans/ext.md"
+            plan.parent.mkdir(parents=True)
+            plan.write_text("# External plan\n")
+            self.git("-C", external, "add", "docs/plans/ext.md")
+            self.git("-C", external, "commit", "-qm", "external plan")
             self.assertEqual(
-                self.select("ext", "--branch", "feat/ext", "--existing", cwd=external), external)
+                self.select("ext", "--branch", "topic/ext", "--existing", cwd=external), external)
+            self.assertEqual(
+                self.select("ext", "--plan", str(plan), cwd=external), external)
             self.assertIn("outside", self.select(
-                "ext", "--branch", "feat/ext", "--existing", fails=True))
+                "ext", "--branch", "topic/ext", "--existing", fails=True))
+
+    def test_accept_task_input_unblocks_creation_on_differing_input_revision(self):
+        (self.repo / "GLOSSARY.md").write_text("v1")
+        self.git("add", "GLOSSARY.md")
+        self.git("commit", "-qm", "v1")
+        self.git("switch", "-qc", "feat/existing")
+        (self.repo / "GLOSSARY.md").write_text("v2")
+        self.git("add", "GLOSSARY.md")
+        self.git("commit", "-qm", "v2")
+        self.git("switch", "-q", "main")
+
+        err = self.select("existing", "--branch", "feat/existing", "--input", "GLOSSARY.md", fails=True)
+        self.assertIn("--accept-task-input", err)
+        existing_wt = self.select(
+            "existing", "--branch", "feat/existing", "--input", "GLOSSARY.md", "--accept-task-input")
+        self.assertEqual((existing_wt / "GLOSSARY.md").read_text(), "v2")
+
+        err_base = self.select(
+            "fresh", "--base", "main", "--input", "GLOSSARY.md", cwd=existing_wt, fails=True)
+        self.assertIn("--accept-task-input", err_base)
+        fresh_wt = self.select(
+            "fresh", "--base", "main", "--input", "GLOSSARY.md", "--accept-task-input", cwd=existing_wt)
+        self.assertEqual((fresh_wt / "GLOSSARY.md").read_text(), "v1")
 
     def test_existing_plan_requires_confirming_an_existing_local_branch(self):
         (self.repo / "docs/plans").mkdir(parents=True)

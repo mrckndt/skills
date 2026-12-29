@@ -27,7 +27,7 @@ Input: `$ARGUMENTS`
 
 Read `Input` above if substituted; otherwise use the caller-supplied arguments or user request. Strip `--full` before deriving the task slug. `--full` skips the short path and runs the full investigation.
 
-**Select the task checkout before writing.** Call the Skill tool with "worktree" for this task. Derive the task slug from the bug or branch; use a branch named by the user when present. Pass the task slug and any named branch. Reuse a matching checkout or existing branch before creating a new one. Set `<checkout>` to the selected path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>` (loops, probes, bisects, tests and scripts included), giving children `<checkout>` and the Checkout scope brief line.
+**Select the task checkout before writing.** Call the Skill tool with "worktree" for this task. Derive the task slug from the bug or branch; pass `--branch` for a user-named branch or an active task branch already selected in this session. Reuse a matching checkout or existing branch before creating a new one. Set `<checkout>` to the selected path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>` (loops, probes, bisects, tests and scripts included), giving children `<checkout>` and the Checkout scope brief line.
 
 ## Short path and context
 

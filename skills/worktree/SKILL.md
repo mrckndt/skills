@@ -29,7 +29,7 @@ New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the fo
    - Asks to `Specify --base`: confirm the base ref (default branch unless stacking) and rerun with `--base <ref>`.
    - Exclude permission: ask the user, then rerun with `--allow-exclude` once approved.
    - Input dirty or ignored: ask whether to work in the session's current checkout. If yes, set `<checkout>` to its root and go to step 4; otherwise ask the user to clean the input and stop.
-   - Input changed since the task branched: offer the existing task checkout's version; rerun with `--accept-task-input` on yes, otherwise stop for the user to reconcile.
+   - Input changed since the task branched or differs from the task revision: offer the task's version; rerun with `--accept-task-input` on yes, otherwise stop for the user to reconcile.
    - Anything else: report the message and stop.
 
    Without Python 3.9+, stop and say so.

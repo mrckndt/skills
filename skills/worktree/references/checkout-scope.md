@@ -22,7 +22,7 @@ Checkout selection and target-ref resolution are the only bootstrap exceptions i
 ## Paths and Git excludes
 
 - Pass absolute paths under `<checkout>` to file read, write, edit and search tools. Repo-relative paths in instructions (`GLOSSARY.md`, `docs/plans/...`, `docs/reviews/...`, `scratch/...`, `tmp/...`) and repo-relative user paths live under `<checkout>`. Resolve explicit external input or output paths given by the user (handoffs, artifacts or paths outside the repository) to absolute paths in session cwd before checkout selection.
-- For local Git excludes, check `git check-ignore -q -- <dir>/x` through the runner on `<checkout>` first. If unignored, confirm permission with the user, then resolve `git rev-parse --git-path info/exclude`, append the anchored `/<dir>/` entry and recheck together in one runner `--shell` call in `<checkout>`. Excludes apply across linked worktrees.
+- For local Git excludes, check `git check-ignore -q -- <dir>/x` through the runner on `<checkout>` first. If unignored, confirm permission with the user, then resolve `git rev-parse --git-path info/exclude`, ensure its parent directory exists (`mkdir -p`), append `/<dir>/` with a leading newline and recheck together in one runner `--shell` call in `<checkout>`. Excludes apply across linked worktrees.
 
 ## Subagents
 
