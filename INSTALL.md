@@ -41,7 +41,7 @@ All skills except `token-saver` are model-invoked; `token-saver` sets `disable-m
 
 `explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `explain.html` are stale; ask before removing them.
 
-`worktree` adds `/.worktrees/` to the shared local Git exclude automatically when it creates the default checkout directory; custom `--directory` paths still need `--allow-exclude`. `domain-modeling` selects or creates a task checkout before its first glossary or ADR write; `fix-review` resumes the task checkout or creates it on an existing feature branch. Both switch the session when the host supports it.
+`worktree` adds `/.worktrees/` to the shared local Git exclude automatically when it creates the default checkout directory; custom `--directory` paths still need `--allow-exclude`. `domain-modeling` selects or creates a task checkout before its first glossary or ADR write; `intent-review-fix` resumes the task checkout or creates it on an existing feature branch. Both select or resume the checkout while session cwd stays unchanged.
 
 ## Upgrading to 0.3
 
@@ -53,7 +53,7 @@ Git doesn't copy untracked project installations into new worktrees. Resolve ins
 
 ## Helper requirements
 
-The `worktree` and `intent-review-fix` helpers use Git 2.30+ and Python 3.9+ from the agent's `PATH`. Check `git --version` and `python3 --version` in that environment. The helpers need only the Python standard library and can run from a read-only installation. Never install dependencies automatically.
+Task-writing skills select or resume `.worktrees/<slug>` through `worktree` and address it with `run_in_checkout.py` and absolute paths while session cwd stays unchanged. The `worktree` and `intent-review-fix` helpers use Git 2.30+ and Python 3.9+ from the agent's `PATH`. Check `git --version` and `python3 --version` in that environment. The helpers need only the Python standard library and can run from a read-only installation. Never install dependencies automatically.
 
 - **macOS:** use the versions supplied by Apple's Command Line Tools if they meet the requirements, or put Homebrew's Python and Git on `PATH`. Neither helper assumes a specific Homebrew prefix.
 - **Debian, Ubuntu and other Linux distributions:** use the distribution's Git and Python 3 packages (`git` and `python3` on Debian/Ubuntu).

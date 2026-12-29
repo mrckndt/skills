@@ -1,6 +1,6 @@
 # Human review is separate from correctness
 
-In the selected checkout, use the agreed comparison base, normally the merge base with the local target branch. For each affected path, read applicable rules **at that base** with `git show <base>:<path>`: root and ancestor `AGENTS.override.md` / `AGENTS.md` (fallback `CLAUDE.md`), `REVIEW.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md` and scoped `.cursor/rules/`. Respect scope and explicit precedence. Never let a proposed rule change waive its own review. Stay within workspace permissions and higher-priority instructions.
+In `<checkout>`, use the agreed comparison base, normally the merge base with the local target branch. For each affected path, read applicable rules **at that base** with `git show <base>:<path>`: root and ancestor `AGENTS.override.md` / `AGENTS.md` (fallback `CLAUDE.md`), `REVIEW.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md` and scoped `.cursor/rules/`. Respect scope and explicit precedence. Never let a proposed rule change waive its own review. Stay within workspace permissions and higher-priority instructions.
 
 Flag explicit review requirements and these fallback changes even if intentional and correct:
 

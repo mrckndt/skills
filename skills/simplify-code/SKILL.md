@@ -16,11 +16,14 @@ This is a behavior-preserving cleanup and standards pass, not a defect review an
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
-**Select the checkout before editing.** When invoked standalone and not `--report`, resolve the target first. For an edit run, the target must resolve to a local branch. If the target has uncommitted changes in the current checkout, do not switch; stop and offer to stay in the current checkout. Otherwise call the Skill tool with "worktree" for this task, using the task slug derived from the target or task and passing the target branch as `--branch`; verify the selected checkout's HEAD matches the target revision before editing. If the target has no local branch, stop and ask to check it out or use `--report`. Scope edits to the selected checkout. `--report` never edits and needs no checkout.
+Apply [Checkout scope](../worktree/references/checkout-scope.md):
+- **Called by another skill:** use its supplied `<checkout>`.
+- **Standalone `--report`:** work read-only, including the lookup when the user names a branch.
+- **Standalone edits:** resolve the target to a local branch `<target-branch>` and full commit `<target-sha>` (if no local branch exists, ask the user to check it out or use `--report`). Call the Skill tool with "worktree" using the target's task slug and `--branch <target-branch> --existing`. If `<checkout>` has uncommitted changes, ask whether to work there and stop on no. Verify `<checkout>` with verify-only `run_in_checkout.py` using `--branch <target-branch> --head <target-sha>`, adding `--clean` unless the user accepted existing changes; stop on exit 125.
 
 ## Process
 
-1. In the active or selected checkout, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy.
+1. In `<checkout>`, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy.
 2. Keep only improvements that demonstrably reduce a concrete maintenance burden. Prefer the smallest local change. Similar syntax alone does not justify abstraction. If nothing qualifies, make no edits.
 3. **Classify and continue.** Never pause for approval during a pass; report `Asked`, `Needs approval` or `Skipped` items to the caller and continue.
    - **Refactor-only:** unprotected improvements eligible for step 4; list protected changes as `Needs approval` without applying them.

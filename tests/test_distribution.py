@@ -162,12 +162,16 @@ class DistributionTests(unittest.TestCase):
     def test_implement_fix_wrapper(self):
         text = (ROOT / "skills/implement-fix/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
+        implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
         for flag in ("--no-simplify", "--yolo", "--max-rounds"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "intent-review-fix"', body)
         self.assertNotIn("passing only `--yolo`", body)
         self.assertIn("original request", body)
+        self.assertIn("full HEAD commit", implement)
+        self.assertIn("--head <head>", body)
+        self.assertIn("default branch", body)
 
         intent_review_fix = (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("JSON handoff", intent_review_fix)
@@ -176,14 +180,75 @@ class DistributionTests(unittest.TestCase):
     def test_worktree_and_target_contracts(self):
         worktree = (ROOT / "skills/worktree/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("without `--base`", worktree)
-
+        self.assertIn("`--existing`", worktree)
+        self.assertIn("`--linked`", worktree)
+        self.assertIn("--accept-task-input", worktree)
+        self.assertIn("](references/checkout-scope.md)", worktree)
+        for skill in ("intent-review-fix", "simplify-code"):
+            self.assertIn("--existing", (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8"))
+        field_test = (ROOT / "skills/field-test/SKILL.md").read_text(encoding="utf-8")
         field_test_fix = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("--checkout <path>", field_test)
+        self.assertIn("--checkout <path>", field_test_fix)
+        self.assertIn("--linked", field_test_fix)
+        simplify = (ROOT / "skills/simplify-code/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("<target-sha>", simplify)
+        self.assertIn("--clean", simplify)
+        for path in (ROOT / "skills/to-plan/SKILL.md", ROOT / "skills/intent-review/references/report.md",
+                     ROOT / "skills/intent-review/references/plan.md"):
+            self.assertIn("both absolute paths under `<checkout>`", path.read_text(encoding="utf-8"))
+
+        checkout_scope = (ROOT / "skills/worktree/references/checkout-scope.md").read_text(encoding="utf-8")
+        self.assertIn("run_in_checkout.py", checkout_scope)
+        self.assertIn("select_checkout.py", checkout_scope)
+        self.assertIn("125", checkout_scope)
+        self.assertIn("verify checkout state only", checkout_scope)
+        self.assertIn("absolute paths", checkout_scope)
+        self.assertIn("repo-relative user paths", checkout_scope)
+        for term in ("Session checkout", "Active checkout", "Source checkout", "Outside Git"):
+            self.assertEqual(checkout_scope.count(f"**{term}:**"), 1)
+        for marker in ("--find", "--exclude <dir>", "--allow-exclude", "`run_in_checkout:`", "`$PWD`"):
+            self.assertIn(marker, checkout_scope)
+        self.assertIn("the active checkout when it has that branch or plan", checkout_scope)
+        for skill in ("intent-review", "bug-review", "explain-me", "field-test"):
+            with self.subTest(lookup_skill=skill):
+                self.assertIn("lookup when the user names a branch",
+                              (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("confirm with the user that it is the task's branch", worktree)
+        self.assertIn("post-checkout hook", worktree)
+        self.assertNotIn("changes nothing", worktree)
+        implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("other uncommitted planning docs", implement)
+        self.assertIn("the task branch already selected in this session",
+                      (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8"))
+
+        for skill in ("implement", "implement-fix", "to-plan", "domain-modeling", "diagnosing-bugs",
+                      "simplify-code", "intent-review", "intent-review-fix", "field-test",
+                      "field-test-fix", "bug-review", "explain-me", "improve-codebase-architecture"):
+            with self.subTest(checkout_scope_skill=skill):
+                body = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("../worktree/references/checkout-scope.md", body)
+        for skill in ("brainstorming", "codebase-design"):
+            with self.subTest(upstream_skill=skill):
+                body = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("checkout-scope.md", body)
+        # checkout-scope.md is the sole place for runner/addressing mechanics; no per-skill variants.
+        for doc in (ROOT / "skills").rglob("*.md"):
+            text = doc.read_text(encoding="utf-8")
+            for forbidden in ("workdir", "git -C", "session.move", "EnterWorktree", "worktree_create",
+                              "Switch the session", "switches when supported", "info/exclude",
+                              "active checkout root"):
+                self.assertNotIn(forbidden, text)
+
         self.assertIn("checked out in the main checkout", field_test_fix)
         self.assertIn("`<round-start HEAD>..<post-repair HEAD>`", field_test_fix)
+        self.assertIn("default branch", field_test_fix)
+        self.assertIn("revision or `--checkout`", field_test_fix)
 
-        simplify = (ROOT / "skills/simplify-code/SKILL.md").read_text(encoding="utf-8")
         target_table = (ROOT / "skills/intent-review/references/target.md").read_text(encoding="utf-8")
         self.assertIn("| None (working tree or branch) |", target_table)
+        self.assertIn("| Branch `<b>` |", target_table)
+        self.assertIn("per Checkout scope", target_table)
         self.assertIn("`None (working tree or branch)`", simplify)
 
         handoff = (ROOT / "skills/intent-review/references/handoff.md").read_text(encoding="utf-8")
@@ -198,8 +263,9 @@ class DistributionTests(unittest.TestCase):
         text = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
         repair_loop = (ROOT / "skills/field-test-fix/references/repair-loop.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
-        for flag in ("--verify-findings", "--max-rounds", "--no-simplify"):
+        for flag in ("--checkout <path>", "--verify-findings", "--max-rounds", "--no-simplify"):
             self.assertIn(flag, metadata)
+        self.assertIn("Resolve the tested revision in `<source>` to a full commit `<tested commit>`", body)
         self.assertIn('Skill tool with "field-test"', body)
         self.assertIn('Skill tool with "diagnosing-bugs"', body)
         self.assertIn('Skill tool with "simplify-code"', body)
@@ -217,7 +283,11 @@ class DistributionTests(unittest.TestCase):
         skills = ROOT / "skills"
         diagnosis = (skills / "diagnosing-bugs/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("\n## Embedded repair\n", diagnosis)
-        section = diagnosis.split("\n## Embedded repair\n", 1)[1].split("\n## ", 1)[0]
+        pointer = diagnosis.split("\n## Embedded repair\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("When another skill calls this skill", pointer)
+        self.assertIn("](references/embedded-repair.md)", pointer)
+        section = (skills / "diagnosing-bugs/references/embedded-repair.md").read_text(encoding="utf-8")
+        self.assertIn("../../worktree/references/checkout-scope.md", section)
         for value in ("reproduced", "not reproduced", "blocked", "not applicable"):
             self.assertIn(value, section)
         for field in ("reproduction", "hypothesis", "changed_paths", "tests", "regression_test",
@@ -273,7 +343,8 @@ class DistributionTests(unittest.TestCase):
             shutil.copytree(ROOT / "skills", skills, symlinks=True)
             for retired in ("to-spec", "fix-review", "fix-test", "implement-and-fix"):
                 self.assertFalse((skills / retired).exists())
-            for script in ("intent-review-fix/scripts/validate.py", "worktree/scripts/select_checkout.py"):
+            for script in ("intent-review-fix/scripts/validate.py", "worktree/scripts/select_checkout.py",
+                           "worktree/scripts/run_in_checkout.py"):
                 self.assertTrue((skills / script).is_file())
             for skill in skills.iterdir():
                 if skill.name.startswith("."):

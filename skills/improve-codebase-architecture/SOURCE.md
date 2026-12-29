@@ -12,7 +12,7 @@ Adapted from Matt Pocock's `improve-codebase-architecture`.
 - Make the skill model-invoked with a trigger-based description and argument hint, as with all skills in this collection.
 - Call `brainstorming` instead of upstream `grilling`.
 - Write the report to git-excluded `docs/reviews/` as a self-contained HTML page with inline CSS and SVG, a CSP tag and no scripts or CDN, instead of an OS temp file with Tailwind and Mermaid from CDNs. Upstream's Mermaid `securityLevel` change does not apply because the local report has no Mermaid.
-- Apply `domain-modeling` and its `worktree` checkout rule before the first glossary or ADR write, and support `GLOSSARY-MAP.md`.
+- Apply `domain-modeling` and its `worktree` checkout rule before the first glossary or ADR write, and support `GLOSSARY-MAP.md`. Use the shared Checkout scope; give delegated exploration subagents `<checkout>` and the Checkout scope brief line.
 - Require the report before any interview and limit each session to one chosen candidate.
 - Add shared technical decision principles, including in delegated exploration briefs, and harness-neutral fresh-context exploration.
 - State the read-only safety boundary: never change code, tracked files, the git index, branches or remotes, and never commit, push or merge; writes are limited to the HTML report, a permitted local git exclude entry, and (through `domain-modeling`) glossary or ADR docs.

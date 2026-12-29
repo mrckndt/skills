@@ -12,14 +12,7 @@ Read and apply the [technical decision principles](../codebase-design/references
 
 ## Embedded repair
 
-When another skill calls this skill, use this section in place of `Standalone setup`, user prompts and hypothesis checkpoints, HITL scripts, loop stop gates, commit messages, redaction and Phase 7. Standalone runs skip this section and start at `Standalone setup`.
-
-- **Brief and gates:** Follow the brief's checkout, branch, expected HEAD, one item or cluster, item IDs, symptom/evidence, expected outcome, authorized scope/paths, rules, holds/decisions, proof rules and redaction format, plus an optional git-excluded `patch_dir`. Its reproduction, protection and stop gates are yours. Take the brief as input; use `--full` only in standalone runs.
-- **In place, unattended:** Work in the supplied checkout, branch and HEAD. Leave `worktree`, branch/checkout changes, commits, pushes, merges and history edits to the caller. Edit only authorized paths; return a new protected remedy unedited as `blocked` with `proposed_remedy`. Work unattended: skip the Phase 3 checkpoint and `scripts/hitl-loop.template.sh`, return the hypothesis in the result, and return `blocked` with `blocked_reason` when a human-only reproduction, redaction gap or missing prerequisite prevents progress. Use the brief's redaction format, or the Redact section when none is given. Apply the brief's stop rules to blocked scope, policy, checkout/HEAD or contradictory evidence.
-- **Runnable defects:** Follow the diagnosis method below (`Short path and context` by default, full investigation under its escalation conditions). Reproduce with a tight loop and state the hypothesis. A missing test seam still needs a runtime loop (curl, CLI, script or harness), then Phase 5's missing-seam rule. Return `not reproduced` without edits when the defect does not reproduce, and `blocked` for a missing prerequisite.
-- **Static proof:** Use the brief's static proof rule only when it explicitly authorizes an item with no executable runtime loop; record why and return `reproduction: not applicable`. Record red only from observed output; prove any forced mutation against a pristine copy and clean it before return.
-- **Clean exit:** Leave verified changes uncommitted. Remove every `[DEBUG-...]` log, probe, temporary mutation and throwaway file. On `not reproduced` or `blocked`, save only your edits (including new files) as a patch in `patch_dir` when supplied, undo those edits and remove only files you created, and confirm clean expected HEAD or report the mismatch immediately.
-- **Result:** Return `reproduction` (`reproduced`, `not reproduced`, `blocked` or `not applicable`), `hypothesis`, `changed_paths`, `tests` (commands/results), `regression_test` (path or missing seam), `evidence`, `cleanup_status` and `residual_risks`; add `blocked_reason` and `proposed_remedy` when blocked and `patch_path` when a patch was saved. End with these fields in place of the Phase 7 cleanup line.
+When another skill calls this skill, follow [Embedded repair](references/embedded-repair.md). Standalone runs skip it and start at `Standalone setup`.
 
 ## Standalone setup
 
@@ -27,7 +20,7 @@ Input: `$ARGUMENTS`
 
 Read `Input` above if substituted; otherwise use the caller-supplied arguments or user request. Strip `--full` before deriving the task slug. `--full` skips the short path and runs the full investigation.
 
-**Select the task checkout before writing.** Call the Skill tool with "worktree" for this task. Derive the task slug from the bug or branch; use a branch named by the user when present. Pass the task slug and any named branch. Reuse a matching checkout or existing branch before creating a new one. Scope all tools and children to the selected checkout.
+**Select the task checkout before writing.** Call the Skill tool with "worktree" for this task. Derive the task slug from the bug or branch; pass `--branch` for a user-named branch or an active task branch already selected in this session. Reuse a matching checkout or existing branch before creating a new one. Apply [Checkout scope](../worktree/references/checkout-scope.md) with the selected `<checkout>`, including to loops, probes and bisects.
 
 ## Short path and context
 

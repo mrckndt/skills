@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATE = ROOT / "skills/intent-review-fix/scripts/validate.py"
 CONTRACT = ROOT / "skills/intent-review/references/handoff.md"
 OPENSPEC = ROOT / "skills/to-plan/references/openspec.md"
+
+# Keep every Git command inside the disposable repositories, even when run from a hook.
+for variable in runpy.run_path(str(ROOT / "skills/worktree/scripts/select_checkout.py"))["GIT_LOCATION_VARS"]:
+    os.environ.pop(variable, None)
+os.environ["GIT_CEILING_DIRECTORIES"] = str(ROOT / "tmp")
 
 
 class HandoffTests(unittest.TestCase):

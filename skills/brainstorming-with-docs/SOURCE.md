@@ -13,6 +13,7 @@ Adapted from Matt Pocock's `grill-with-docs`.
 - Rename the skill and update `name` and `description` to a trigger-based description.
 - Remove `disable-model-invocation: true` so agents can autoload it.
 - Call `brainstorming` and `domain-modeling` sequentially through the Skill tool and apply both throughout the interview, instead of upstream's single sentence calling the Skill tool twice for `grilling` and `domain-modeling`.
+- Give fact-finding sub-agents the active checkout so they read this task's docs.
 
 ## Unmodified files
 

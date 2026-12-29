@@ -11,7 +11,7 @@ Adapted from Matt Pocock's `code-review`.
 
 - Reference the shared technical decision principles.
 - Make the skill model-invoked with a trigger-based description and argument hint; `implement`, `intent-review-fix` and `field-test-fix` call it through the Skill tool.
-- When invoked standalone for edits, select or resume a task checkout through the `worktree` skill before the first edit, requiring a local target branch and offering to stay when target changes are uncommitted. Use the caller's checkout when called by another skill and skip checkout selection for `--report`.
+- When invoked standalone for edits, resolve the target to a local branch and full commit, select or resume a task checkout through the `worktree` skill before the first edit, require a clean target checkout unless the user accepts existing uncommitted changes there, and verify the expected branch, commit and clean state. Use the caller's checkout when called by another skill and skip checkout selection for `--report`. Use the shared Checkout scope.
 - Use only the standards portion of upstream review, rewritten as a behavior-preserving cleanup and standards pass. `intent-review` checks the change against the spec and shares the maintainability criteria.
 - Move the repo-standards override rules and twelve-smell Fowler baseline into local references, and apply only improvements with a concrete maintenance benefit. A smell alone never justifies an edit. `--report` keeps the pass read-only.
 - Limit automatic cleanup to the caller's implementation or repair diff so consecutive runs do not rework the whole branch. The caller owns commits and final verification.

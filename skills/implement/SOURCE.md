@@ -11,7 +11,7 @@ Adapted from Matt Pocock's `implement`.
 
 - Reference the shared technical decision principles, including in delegated work.
 - Make the skill model-invoked with a trigger-based description and argument hint so agents can autoload it. Resolve `worktree`, `tdd` and `simplify-code` through the Skill tool.
-- Select or resume the task checkout and use supplied requests, plans, specs or tickets without requiring upstream's tracker setup.
+- Select or resume the task checkout, passing a known branch and plan or input paths resolved by `worktree`, and use supplied requests, plans, specs or tickets without requiring upstream's tracker setup. Use the shared Checkout scope; commit the task plan and other planning docs with the work, and report the checkout path, branch, full HEAD commit and verification result.
 - Follow OpenSpec's apply state, context and tasks when available. Track task completion separately from evidence that scenarios pass.
 - Call `tdd` before changing behaviour at named or stated seams.
 - Replace the automatic `code-review` call with one `simplify-code` pass on this run's changes before final verification (`--no-simplify` skips it). Review and repair remain independent.
