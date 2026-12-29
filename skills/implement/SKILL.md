@@ -14,7 +14,7 @@ Read `$ARGUMENTS` or the words following `implement`. Strip `--no-simplify` befo
 
 1. **Select the checkout before writing.** Call the Skill tool with "worktree" for this task, using the plan's original slug and branch when a plan exists, otherwise the task slug and any named branch: pass `--plan` for a named plan file or OpenSpec change directory and `--input` for each other required source. Verify the plan's slug and branch against Git, even if its filename differs. Reuse the planning checkout; verify the requested input is present and current. Scope all tools and children to this checkout.
 2. **Read the work.** For an OpenSpec change follow **OpenSpec inputs** below before coding; otherwise read the named request, plan or tickets.
-3. **Test first.** Call the Skill tool with "tdd" at the seams the spec or plan names, or else the seams you state (see `tdd`).
+3. **Before changing behaviour, call `tdd`.** Call the Skill tool with "tdd" at the seams the spec or plan names, or else the seams you state (see `tdd`).
 4. **Simplify once.** Unless `--no-simplify` was passed, call the Skill tool with "simplify-code" after all slices, before final verification. Pass only this run's implementation and test diff, including new files. Exclude planning artifacts, task checkboxes and pre-existing edits, even in the same file.
 5. **Verify.** Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 6. **Finish.** Once done, commit your work to the current branch.
