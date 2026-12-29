@@ -58,6 +58,21 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(self.select(*args), checkout)
         self.assertIn("base", self.select(*args, "--base", "main", fails=True))
 
+    def test_existing_local_branch_without_checkout_and_base_conflict(self):
+        self.git("branch", "feat/export")
+        self.assertIn("Branch already exists", self.select("export", fails=True))
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+
+        self.git("branch", "fix/export")
+        self.git("switch", "-qc", "feat/other")
+        error = self.select("export", "--branch", "fix/export", "--base", "main", fails=True)
+        self.assertIn("Existing branch and explicit base conflict", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+
+        checkout = self.select("export", "--branch", "fix/export")
+        self.assertEqual(checkout, self.repo / ".worktrees/export")
+        self.assertEqual(self.git("-C", checkout, "branch", "--show-current"), "fix/export")
+
     def test_stale_registration_cannot_resume_a_different_repo_on_the_same_branch(self):
         task = self.select("export")
         task.rename(task.with_name("original"))

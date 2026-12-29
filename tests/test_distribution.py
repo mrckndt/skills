@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class DistributionTests(unittest.TestCase):
     def test_catalogs(self):
         versions = set()
+        descriptions = set()
         for host in ("claude", "cursor"):
             folder = ROOT / f".{host}-plugin"
             plugin = json.loads((folder / "plugin.json").read_bytes())
@@ -21,9 +22,12 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(plugin["name"], listing["name"])
             versions.add(plugin["version"])
             for item in (listing, plugin):
+                descriptions.add(item["description"])
                 self.assertNotIn("to-spec", item["description"])
                 self.assertIn("worktree", item["description"])
+                self.assertIn("architecture", item["description"])
         self.assertEqual(len(versions), 1)
+        self.assertEqual(len(descriptions), 1)
 
     def test_shared_technical_decisions(self):
         skills = ROOT / "skills"
@@ -84,9 +88,12 @@ class DistributionTests(unittest.TestCase):
         for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
             text = path.read_text(encoding="utf-8")
             metadata, body = text.split("\n---\n", 1)
+            has_hint = bool(re.search(r"(?m)^argument-hint: .+$", metadata))
             with self.subTest(skill=path.parent.name):
-                if "$ARGUMENTS" in body:
-                    self.assertRegex(metadata, r"(?m)^argument-hint: .+$")
+                self.assertEqual("$ARGUMENTS" in body, has_hint)
+                if has_hint:
+                    self.assertIn("\nInput: `$ARGUMENTS`\n", body)
+                    self.assertEqual(body.count("$ARGUMENTS"), 1)
 
     def test_cross_skill_calls_use_skill_tool(self):
         skills = ROOT / "skills"
@@ -128,15 +135,52 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "fix-review"', body)
+        self.assertNotIn("passing only `--yolo`", body)
+        self.assertIn("original request", body)
+
+        fix_review = (ROOT / "skills/fix-review/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("JSON handoff", fix_review)
+        self.assertIn("named plan, spec or OpenSpec change", fix_review)
+
+    def test_worktree_and_target_contracts(self):
+        worktree = (ROOT / "skills/worktree/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("without `--base`", worktree)
+
+        fix_test = (ROOT / "skills/fix-test/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("checked out in the main checkout", fix_test)
+        self.assertIn("`<round-start HEAD>..<post-repair HEAD>`", fix_test)
+
+        simplify = (ROOT / "skills/simplify-code/SKILL.md").read_text(encoding="utf-8")
+        target_table = (ROOT / "skills/intent-review/references/target.md").read_text(encoding="utf-8")
+        self.assertIn("| None (working tree or branch) |", target_table)
+        self.assertIn("`None (working tree or branch)`", simplify)
+
+        handoff = (ROOT / "skills/intent-review/references/handoff.md").read_text(encoding="utf-8")
+        self.assertIn('`action: "protected"` requires `policy.status: "required"`', handoff)
+
+        token_saver = (ROOT / "skills/token-saver/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("run no shell commands", token_saver)
+        for forbidden in ("/tmp", "TMPDIR", "echo ", "cat ", "date "):
+            self.assertNotIn(forbidden, token_saver)
 
     def test_fix_test_wrapper(self):
         text = (ROOT / "skills/fix-test/SKILL.md").read_text(encoding="utf-8")
+        repair_loop = (ROOT / "skills/fix-test/references/repair-loop.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
         for flag in ("--verify-findings", "--max-rounds", "--no-simplify"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "field-test"', body)
         self.assertIn('Skill tool with "diagnosing-bugs"', body)
         self.assertIn('Skill tool with "simplify-code"', body)
+        self.assertIn("scratch/fix-test/", body)
+        self.assertIn("scratch/fix-test/", repair_loop)
+        self.assertIn("omit `patch_dir`", repair_loop)
+        self.assertNotIn("verified run directory", repair_loop)
+        for doc in (body, repair_loop):
+            self.assertIn("Embedded repair", doc)
+            self.assertRegex(doc, r'call the Skill tool with "diagnosing-bugs"')
+            self.assertNotIn("instructed to follow `diagnosing-bugs`", doc)
+            self.assertNotIn("anchored in a protected document", doc)
 
     def test_embedded_diagnosis_contract(self):
         skills = ROOT / "skills"
@@ -151,8 +195,11 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(field, section)
         for marker in ("Phase 7", "scripts/hitl-loop.template.sh"):
             self.assertIn(marker, section)
-        for forbidden in ("intent-review", "--yolo", "handoff"):
+        for forbidden in ("intent-review", "--yolo", "handoff", "$ARGUMENTS", 'Skill tool with "worktree"'):
             self.assertNotIn(forbidden, section)
+        phase7 = diagnosis.split("\n## Phase 7:", 1)[1]
+        self.assertIn("(ignore if model-invoked by another skill)", phase7)
+        self.assertIn("In standalone runs, always print the line;", phase7)
 
         fix_review = (skills / "fix-review/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Embedded repair", fix_review)
@@ -166,7 +213,8 @@ class DistributionTests(unittest.TestCase):
 
     def test_independent_cleanup_entry_points(self):
         skills = ROOT / "skills"
-        for caller, other in (("implement", "fix-review"), ("fix-review", "implement")):
+        entry_points = ("implement", "fix-review", "fix-test")
+        for caller in entry_points:
             with self.subTest(caller=caller):
                 text = (skills / caller / "SKILL.md").read_text(encoding="utf-8")
                 metadata, body = text.split("\n---\n", 1)
@@ -174,7 +222,9 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("--no-simplify", body)
                 self.assertNotIn("--simplify", text)
                 self.assertIn('Skill tool with "simplify-code"', body)
-                self.assertNotIn(f'Skill tool with "{other}"', body)
+                for other in entry_points:
+                    if other != caller:
+                        self.assertNotIn(f'Skill tool with "{other}"', body)
 
     def test_explain_me_entry_point(self):
         skills = ROOT / "skills"

@@ -10,7 +10,9 @@ Implement the work described by the user in the request, plan, spec or tickets.
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Include them verbatim when delegating implementation.
 
-Read `$ARGUMENTS` or the words following `implement`. Strip `--no-simplify` before checkout selection. It skips only step 4.
+Input: `$ARGUMENTS`
+
+Read `Input` above if substituted; otherwise use the caller-supplied arguments or user request. Strip `--no-simplify` before checkout selection. It skips only step 4.
 
 1. **Select the checkout before writing.** Call the Skill tool with "worktree" for this task, using the plan's original slug and branch when a plan exists, otherwise the task slug and any named branch: pass `--plan` for a named plan file or OpenSpec change directory and `--input` for each other required source. Verify the plan's slug and branch against Git, even if its filename differs. Reuse the planning checkout; verify the requested input is present and current. Scope all tools and children to this checkout.
 2. **Read the work.** For an OpenSpec change follow **OpenSpec inputs** below before coding; otherwise read the named request, plan or tickets.

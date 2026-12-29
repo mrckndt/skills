@@ -8,7 +8,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "Portable engineering skills: brainstorming, domain modeling, codebase design, worktree, to-plan, TDD, implement, field testing, bug review, diagnosis, intent review, visual explanations, verified repairs, scoped cleanup and token saver.",
+      "description": "Portable engineering skills: brainstorming, domain modeling, codebase design, architecture review, worktree, to-plan, TDD, implement, field testing, bug review, diagnosis, intent review, visual explanations, verified repairs, scoped cleanup and token saver.",
       "category": "engineering"
     }
   ]

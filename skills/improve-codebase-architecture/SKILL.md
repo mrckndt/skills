@@ -6,6 +6,8 @@ argument-hint: "[direction, module, spec or pain point]"
 
 # Improve codebase architecture
 
+Input: `$ARGUMENTS`
+
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones for testability and AI-navigability.
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Call the Skill tool with "codebase-design" for the architecture vocabulary (module, interface, depth, seam, adapter, leverage, locality) and its principles, including the deletion test. Use these terms exactly; do not drift into component, service, API or boundary.

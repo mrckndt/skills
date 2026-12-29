@@ -9,7 +9,7 @@ argument-hint: "[--report] [target]"
 Input: `$ARGUMENTS`
 
 - `--report`: read-only mode. Find and classify candidates, then print the report without editing files.
-- `[target]`: the target the user named. Resolve standalone diff, range, PR/MR or path targets with [Resolve the Target](../intent-review/references/target.md), treating a named branch as the diff from its merge-base with the default branch. Default to the working tree only when invoked standalone with no target.
+- `[target]`: the target the user named. Resolve standalone diff, range, PR/MR or path targets with [Resolve the Target](../intent-review/references/target.md), treating a named branch as the diff from its merge-base with the default branch. When invoked standalone with no target, use the `None (working tree or branch)` target from `target.md`.
 - When called by another skill, use its checkout, explicit diff, restrictions and decisions. Read surrounding code for context but edit only the supplied changes, not entire files. Skip and report any changes you cannot isolate. An empty target means no work.
 
 This is a behavior-preserving cleanup and standards pass, not a defect review and not a feature change.

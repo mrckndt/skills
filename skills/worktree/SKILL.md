@@ -6,6 +6,8 @@ argument-hint: "<task> [--branch <branch>] [--base <ref>] [--directory <folder>]
 
 # Task checkout
 
+Input: `$ARGUMENTS`
+
 Run before the first write. A checkout is a location, not permission to edit, commit or publish.
 
 New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder only when the user passes `--directory`. Never use a harness worktree tool, such as Claude Code's `EnterWorktree` or `--worktree`.
@@ -21,7 +23,7 @@ New checkouts go in `.worktrees/<slug>` at the checkout root. Change the folder 
    The helper adds `/.worktrees/` to the shared local Git exclude on first creation. A custom directory without `--allow-exclude` exits with a permission request.
 
    It prints the checkout path, or exits and changes nothing. When it exits:
-   - Branch exists: confirm with the user that it is the task's branch, then rerun with `--branch`.
+   - Branch exists or conflicts with `--base`: confirm with the user that it is the task's branch, then rerun with `--branch` and without `--base`.
    - Exclude permission: ask the user. Rerun with `--allow-exclude` only if they agree.
    - Input dirty or ignored: ask whether to stay in the current checkout; if they agree, use it, otherwise stop and ask them to resolve the input.
    - Input changed since the task branched: ask whether to update the task branch or run from the task checkout.

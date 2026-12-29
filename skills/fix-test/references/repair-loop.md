@@ -4,17 +4,16 @@
 
 Group unresolved failures into dependency clusters by shared files, symbols, runtime state, lifecycle order and acceptance cases. A cluster is independent only when it shares no files, symbols, mutable sandbox or service state, lifecycle sequence, or acceptance cases with another open cluster, and can be verified without their changes. If anything is uncertain, keep the work in the main session. Independent clusters still run one at a time.
 
-Apply the reproduction and protection gates in `SKILL.md` before any edit. A verifier-confirmed defect whose diagnosis is blocked or cannot reproduce is `Repair blocked`. An unverified failure with a blocked diagnosis keeps its Failed Case or Unconfirmed status and records the prerequisite. Use `Unconfirmed` only after an actual non-reproduction, never for a blocked attempt.
+Apply the reproduction and protection gates in `SKILL.md` before any edit. A verifier-confirmed defect whose diagnosis returns `not reproduced` or `blocked` is `Repair blocked` (or `Needs approval` when `proposed_remedy` hits a protection or Source of Truth hold). An unverified failure with a `blocked` diagnosis promotes to a Confirmed Defect with `Needs approval` when positive reproduction `evidence` accompanies a protected `proposed_remedy`, records `Needs approval` on a pre-reproduction policy block, or otherwise keeps its Failed Case or Unconfirmed status with `blocked_reason`. Use `Unconfirmed` only after an actual `not reproduced` result, never for a blocked attempt.
 
-Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session, using the selected checkout in place without creating or switching checkouts or branches. For an independent cluster, dispatch a fresh-context subagent instructed to follow `diagnosing-bugs` with:
+Preflight `scratch/fix-test/<slug>/<run>/patch/` (if `scratch/` exists, otherwise `tmp/fix-test/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: check `git check-ignore -q <dir>/x`, add an anchored local exclude to `git rev-parse --git-path info/exclude` only with upfront permission and recheck; pass `patch_dir` only when that check succeeds, and omit `patch_dir` otherwise (never prompt mid-run). Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
 
-- exact checkout path, branch and expected HEAD; use that checkout without creating or switching checkouts;
+- the technical decision principles verbatim, exact checkout path, branch, current expected HEAD, cluster item IDs, authorized paths and optional `patch_dir`;
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
-- repository rules applicable at the tested revision, the protection rules from `SKILL.md` and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, redaction, a cleanup manifest for every resource created and cleanup on every exit;
-- unattended constraints: no commits, pushes, checkout changes, Source of Truth or README/user-doc edits; stop and report instead of fixing a protected or unreproducible case;
-- required return: reproduction result (`reproduced`, `not reproduced` or `blocked`), hypothesis, changed paths, focused tests and results, regression test path or the missing seam, resource cleanup status and residual risks.
+- repository rules applicable at the tested revision, the protection and Source of Truth holds from `SKILL.md`, and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, field-test redaction format, a cleanup manifest for every resource created and cleanup on every exit;
+- runtime-only proof: never authorize `Static proof`; leave commits, pushes and checkout changes to the main session; return any newly discovered protected or Source of Truth remedy unedited as `blocked` with `proposed_remedy`.
 
-Workers never commit. Only the main session may make a README or user-doc edit required by a confirmed fix anchored in a protected document, and records that anchor. After any worker returns, the main session checks branch, HEAD, changed files, cleanup and tests, then commits each verified repair cluster with a Conventional Commit naming the confirmed cause and its regression test when a correct seam exists. If branch, HEAD or scope changed unexpectedly, stop before committing.
+Workers never commit and return the `Embedded repair` fields. Only the main session commits: start each cluster from clean expected HEAD, check branch, HEAD, authorized paths, cleanup and tests on return, commit each verified repair cluster with a Conventional Commit naming the confirmed cause and its regression test when a correct seam exists, and update expected HEAD for the next cluster. On `not reproduced` or `blocked`, confirm clean expected HEAD (`patch_path` stays in the git-excluded run directory). If branch, HEAD, scope or clean state changed unexpectedly, stop before committing.
 
 ## Affected cases and verification
 
@@ -44,7 +43,7 @@ Include:
 
 - **Outcome**: branch, final revision and commits, rounds used, fixed defects and remaining failures;
 - **Field test**: link to the base report, scope, artifact digest and Boundary gaps;
-- **Defects**: each Confirmed Defect with case id, status (`Fixed`, `Still failing`, `Repair blocked`, `Repair unverified`), commit and verification evidence; separate unresolved and Unconfirmed items;
+- **Defects**: each Confirmed Defect with case id, status (`Fixed`, `Still failing`, `Repair blocked`, `Repair unverified`, `Needs approval`, `Asked`, `Skipped`), commit and verification evidence; separate unresolved and Unconfirmed items;
 - **Human decisions**: `Asked`, `Needs approval` with the proposed change, and `Skipped` items with reasons;
 - **Verification**: fresh verifier verdicts, cases rerun, cases not rerun and residual risk;
 - **Cleanup and safety**: resources removed or left behind, cleanup failures, redaction incidents and authorization limits.
