@@ -7,15 +7,15 @@ Use these standards when reviewing skills, references and runtime helpers. Reser
 Be specific about outcomes, evidence, permissions and human decisions. Leave implementation choices open unless a method or a known failure warrants a rule.
 
 - State the trigger, required behavior and observable stopping condition together. Distinguish optional work from conditional obligations: when the test seam is unresolved, TDD **must** consult the design vocabulary.
-- Say what to do. Reserve prohibitions for hard guardrails and pair them with the action to take instead.
+- Write positive, imperative, concise instructions. Say what to do; reserve prohibitions for hard guardrails and pair them with the action to take instead.
 - Keep steps common to every path inline. Link branch-specific material where the choice occurs. If agents miss a required reference, sharpen its trigger before duplicating the content.
-- Keep one source for shared rules. Put runtime references inside a shipped skill and resolve them from the installed location. Load another skill by calling the Skill tool with "<name>". Keep human presentation out of machine-only paths.
+- Deduplicate instructions and keep one source of truth for shared rules. Put runtime references inside a shipped skill and resolve them from the installed location. Load another skill by calling the Skill tool with "<name>". Keep human presentation out of machine-only paths.
 - Keep opinions that define the method. Repeat the same domain term rather than restating its definition or substituting synonyms. A list of code smells suggests where to look, not permission to refactor.
 - Optimize the whole path: loaded references, repeated passes, tool calls, output and human time. Line count is a review prompt, not a quota. Keep a fresh context where independence matters.
 
 ## Updating upstream skills
 
-- Compare against the commit and path recorded in `SOURCE.md`. Preserve upstream terminology, wording and behavior unless a local requirement justifies a change. Avoid unrelated rewrites so future updates are easy to compare.
+- Compare against the commit and path recorded in `SOURCE.md`. Keep skills derived from Matt Pocock as close to upstream as possible, adding or changing only what a local requirement needs. Preserve upstream terminology, wording and behavior unless a local requirement justifies a change. Avoid unrelated rewrites so future updates and issue checks are easy to compare.
 - Keep upstream licenses and notices intact. In `SOURCE.md`, distinguish direct ports, adaptations and original skills that borrow material. Record intentional differences, why they matter and which files remain unchanged.
 
 ## Portable runtime helpers
