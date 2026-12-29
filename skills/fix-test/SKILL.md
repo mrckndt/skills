@@ -1,7 +1,7 @@
 ---
 name: fix-test
 description: "Field-test a product as a real user, repair Confirmed Defects through diagnosing-bugs, simplify the repair diff once, and re-verify failed and affected cases in fresh context. Use when the user wants thorough real-world end-to-end testing followed by fixes for the defects found."
-argument-hint: "[--verify-findings] [--max-rounds <1|2>] [--no-simplify] [--artifact <path>] [revision or scope]"
+argument-hint: "[--verify-findings] [--max-rounds <1|2>] [--no-simplify] [--artifact <path>] [revision] [scope or instructions]"
 ---
 
 # Fix test
@@ -13,7 +13,7 @@ Input: `$ARGUMENTS`
 - `--max-rounds <1|2>`: maximum repair rounds; default 1. Reject any other value.
 - `--no-simplify`: skip the single `simplify-code` pass. Wrapper only.
 - `--verify-findings`: forward to `field-test` for optional pre-repair verification.
-- Keep `--artifact`, a named revision and the scope text for `field-test`; strip only the wrapper-only flags before forwarding.
+- Keep `--artifact`, a named revision, and scope or additional instructions for `field-test`; strip only the wrapper-only flags before forwarding.
 
 The main session owns this repair loop, change checks and commits. Field testing, diagnosis, repairs and verification all follow the [field-test execution rules](../field-test/references/execution.md) for writes, Boundaries, authorization, secrets, sandbox state, cleanup and redaction. One writer at a time. Never pause mid-run for approval, push, merge, open a PR or rewrite history.
 

@@ -1,7 +1,7 @@
 ---
 name: field-test
 description: "Verify user goals against a frozen, user-facing artifact under realistic conditions, covering options, lifecycle, limits, mistakes and hostile use; report evidence without editing source. Use when the user asks to field-test, dogfood or end-to-end test a tool, CLI, package, container image or service as a real user rather than run its test suite."
-argument-hint: "[--verify-findings] [--artifact <path>] [revision or scope]"
+argument-hint: "[--verify-findings] [--artifact <path>] [revision] [scope or instructions]"
 ---
 
 # Field test
@@ -12,7 +12,7 @@ Input: `$ARGUMENTS`
 
 - `--verify-findings`: reproduce each candidate failure in fresh-context verifier subagents before reporting. Off by default.
 - `--artifact <path>`: test this artifact (copied into the sandbox). Record its digest and any declared source revision.
-- Remaining text: optional revision (branch, tag or commit) and optional scope area. Default revision is the current commit; default scope is all Product Surfaces. A named area limits scope; report in-scope surfaces that remain unverified.
+- Remaining text: optional revision, scope area or additional instructions. Treat a token as a revision only when it names or resolves to a branch, tag or commit; otherwise treat the text as scope or instructions. Default revision is the current commit; default scope is all Product Surfaces. A named area limits scope; report in-scope surfaces that remain unverified. Additional instructions narrow the scope or add goals and cases and are recorded in the plan. They never override write-scope, Boundary authorization, secret handling, cleanup or report rules; if they conflict with those rules, record the conflict and follow the rules.
 
 This skill is report-only: it never edits product source, configuration or Source of Truth documents. Working files, reports and project state stay under the project root; disposable sandbox guest state and container-engine managed storage may live outside it, are listed in the cleanup manifest and are removed. Use the field-testing terms consistently: **User Goal**, **Product Surface**, **Condition**, **Expectation Source**, **Boundary**, **Failed Case**, **Confirmed Defect** and **Unconfirmed**.
 
