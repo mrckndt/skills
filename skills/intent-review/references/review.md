@@ -9,7 +9,7 @@ Flow: Intent → (Backtranslator subagent ‖ main-agent hunt) → Drift → opt
 
 With `--handoff`, Step 6 routes to the machine contract in [handoff.md](handoff.md): one JSON object on stdout, every verified finding, no human report and no saved Report.
 
-**Caller-supplied context (`--handoff`):** when a caller (such as `fix-review`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, `Accepted exceptions` (settled decisions to keep/skip), or `Revert-over-patch`, honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
+**Caller-supplied context (`--handoff`):** when a caller (such as `fix-review`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, or `Accepted exceptions` (settled decisions to keep/skip), honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
 
 **Subagent fallback (both human and `--handoff`):** always freeze Step 1 Intent before reading diff hunks. If the host cannot spawn nested subagents, run an inline non-blind backtranslation pass and a cold-evidence verification pass (re-reading cited code from disk/git) and record `"isolation degraded"` in Verdict `Notes` (or `notes` under `--handoff`).
 
@@ -19,8 +19,8 @@ Work best in a fresh session. If this session wrote the code, say so under Verdi
 
 Build the Goal List **before reading any diff hunks**, from the file-name scope summary only, so the Drift comparison is not circular.
 
-1. **Sources, in priority order:** caller-supplied `Intent` (under `--handoff`); a plan, spec or issue the user named in this request; active **plan locations** defined in `SKILL.md` that match the branch or files; what the user asked for in this session (messages only, not tool output); commit messages; PR/MR title and body; issues or docs those link to. Never read `docs/reviews/`: earlier Reports are not intent. While reading commits or PR/MR text, note any `"tests pass"` claims so Step 6 can mention them in `Notes` when tests were not run.
-2. **Goal List:** all observable goals with stable IDs (`G1`, `G2`, ...) capturing *why* the change is being made as an imperative outcome ("Lock an account after 5 failed logins to block brute-force attempts"). Preserve supplied goal/check IDs. For OpenSpec use the [native artifacts and scenario IDs](../../to-plan/references/openspec.md), never bare headings. Assign stable local IDs only where missing. Map each check to its goal. Include out-of-scope items, limits, checks and the user's focus area even when the source uses different headings.
+1. **Sources, in priority order:** caller-supplied `Intent` (under `--handoff`); a plan, spec or issue the user named in this request; active **plan locations** defined in `SKILL.md` that match the branch or files; what the user asked for in this session (messages only, not tool output); commit messages; PR/MR title and body; issues or docs those link to. Never read `docs/reviews/`: earlier Reports are not intent. While reading commits or PR/MR text, note any `"tests pass"` claims so `report.md` (or `notes` under `--handoff`) can mention them when tests were not run.
+2. **Goal List:** all observable goals with stable IDs (`G1`, `G2`, ...) capturing *why* the change is being made as an imperative outcome ("Lock an account after 5 failed logins to block brute-force attempts"). Preserve supplied goal/check IDs. For OpenSpec use the [native artifacts and scenario IDs](../../to-plan/references/openspec.md), never bare headings. Assign stable local IDs only where missing. Map each check to its goal. Under `--handoff`, every goal must have at least one check before reading diff hunks: if none was supplied, derive an observable check from the goal and mark it `(inferred)`. Include out-of-scope items, limits, checks and the user's focus area even when the source uses different headings.
 3. **Trust:** goals and plan checks count as stated only when they come from the user's own words or from a plan the user named or confirmed. Tag everything else `(inferred)`, including auto-discovered plans and OpenSpec changes. A plan or OpenSpec change that the diff itself added or edited counts as `(inferred)` until the user confirms it. Under `--handoff`, preserve caller-supplied goal IDs and goal/check `trust` as given; treat the user's original request or a plan explicitly labeled as user-named by the caller as stated (never promoting auto-discovered or diff-edited plans).
 4. **Hard rule:** an `(inferred)` goal never excuses deleted or skipped tests, weakened assertions, or removed runtime or security guards.
 5. **Ask only when needed:** if no source states any goal, ask one question for the original prompt or plan path, focus area and out-of-scope items (skip under `--handoff`: proceed with inferred goals and record it in `notes`). Otherwise proceed.
@@ -44,9 +44,9 @@ Return:
 
 ### 2B: Footprint sweep, then hunt (main agent, while 2A runs)
 
-Read the diff and the surrounding code yourself; footprint and findings need the Goal List and the code together, so this is not split into subagents. Use `git diff --stat` and headers for lockfiles, generated and deleted files instead of reading them whole. Do the footprint sweep first and finish it before hunting.
+Read the diff and the surrounding code yourself; footprint and findings need the Goal List and the code together, so this is not split into subagents. Use the resolved `git diff --stat` and headers for lockfiles, generated and deleted files instead of reading them whole. Do the footprint sweep first and finish it before hunting.
 
-**Footprint.** Check all twelve categories: network/API, permissions, database writes, files/processes, dependencies/config, state/concurrency, behavior, diagnostics, errors, duplicated work, control flow and scaling. For every affected or uncertain category, run the corresponding checks in [footprint.md](footprint.md). Record only actual deltas, frequency, locations and any checks you could not complete. Apply [policy.md](policy.md) independently of defects, including to proposed remedies.
+**Footprint.** Read [footprint.md](footprint.md) and check all twelve categories against the diff; mark a category empty only after checking its row (the sweep is done only when every category has an answer). Record only actual deltas, frequency, locations and any checks you could not complete. Apply [policy.md](policy.md) independently of defects, including to proposed remedies.
 
 **Maintainability.** Use [shared criteria](../../simplify-code/references/criteria.md) read-only. Separate maintenance costs from bugs. Do not load cleanup instructions or refactor.
 
@@ -95,7 +95,7 @@ With `--with-tests`, and only when the target is the checked-out working tree:
 
 ## Step 5: Verifier (subagent, fresh context)
 
-Skip spawning the Verifier subagent when there are zero candidates (still run Reconcile and finalize below). Otherwise spawn one read-only subagent with a fresh context. Give it the repo root, `<base>`, the diff command, the bare candidate records, the Goal List, `Out of scope`, `Rules and Scaling Limits`, base-revision rules, and any test output. Do not give it your reasoning or the backtranslation; it judges each claim cold.
+Skip spawning the Verifier subagent when there are zero candidates (still run Reconcile below). Otherwise spawn one read-only subagent with a fresh context. Give it the repo root, `<base>`, the diff command, the bare candidate records, the Goal List, `Out of scope`, `Rules and Scaling Limits`, base-revision rules, and any test output. Do not give it your reasoning or the backtranslation; it judges each claim cold.
 
 ```text
 Role: Verifier. Try to disprove each candidate against the actual code. Read-only: change no files or git state; run no scripts.
@@ -112,14 +112,14 @@ For each candidate:
 Return per id: verdict (VERIFIED | REFUTED), evidence (path/file.ext (symbolName, lines start-end when applicable) + mechanism), and when VERIFIED: severity, confidence, category, new_or_preexisting, title, what_can_go_wrong (plain systems terms), how_to_check (observable behavior, no code reading), fix (one sentence).
 ```
 
-**Reconcile** (main agent, before finalizing - run even when there are zero candidates): make sure every candidate id came back with a verdict, and check any missing one yourself. For each REFUTED candidate, read the evidence the verifier cites; keep the finding (with confidence at most Medium, adding `"verifier refutation did not hold for <title>"` under Verdict `Notes`) only if the verifier's stated refutation reason actually fails against the code, rules, or goals (wrong location, a guard on a different path, a helper it didn't read) **and** all five Step 5 criteria hold.
+**Reconcile** (main agent, before finalizing - run even when there are zero candidates): make sure every candidate id came back with a verdict, and check any missing one yourself. For each REFUTED candidate, read the evidence the verifier cites; keep the finding (with confidence at most Medium, adding `"verifier refutation did not hold for <title>"` under Verdict `Notes`, or `notes` under `--handoff`) only if the verifier's stated refutation reason actually fails against the code, rules, or goals (wrong location, a guard on a different path, a helper it didn't read) **and** all five Step 5 criteria hold.
 
-Apply caller-confirmed exceptions only to the exact agreed issue, never to human-review policy or new regressions. Deduplicate by cause and remedy. Reassess checks against test results. Keep only verified defect claims; describe other footprint changes neutrally. Correct the plain-language summary against evidence.
+Apply caller-confirmed exceptions only to the exact agreed issue, never to human-review policy or new regressions: suppress the matching finding from `findings` and record the exception in `Notes` (or `notes` under `--handoff`) without falsifying goal/check status. Deduplicate by cause and remedy. Reassess checks against test results. Keep only verified defect claims; drop footprint entries for unchanged behavior (anchor real cross-file deltas to their changed location) and describe non-defect footprint changes neutrally. Correct the plain-language summary against evidence.
 
 ## Step 6: Decide and route
 
 - **Fix first:** new verified Critical/High, new test failures, unjustified test weakening, unmet goals or failed checks.
-- **Check before merging:** other new defects, partial goals, harmful extras, unproven or blocked checks, incomplete review or pre-existing test failures.
+- **Check before merging:** other new defects, partial goals, harmful extras, unproven or blocked checks, incomplete review, or pre-existing or environment-blocked test failures.
 - **No blocking issues:** otherwise. A settled exception does not trigger a decision; never suppress real test failures or integrity defects. Human review is a separate status, even when no defects were found.
 
 For `--handoff` read only [handoff.md](handoff.md) for output. Otherwise read [report.md](report.md) and save the human report. Never mix formats.

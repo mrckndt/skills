@@ -143,7 +143,7 @@
     <!-- One per unrequested change. Badge: ok-b Beneficial, muted-b Neutral, bad-b Harmful. -->
     <li class="uc"><span class="mark">+</span><span>{{CHANGE}} <span class="badge {{ok-b|muted-b|bad-b}}">{{RATING}}</span> {{UC_WHY}}</span></li>
   </ul>
-  <!-- Plan checks with IDs and evidence. Badge: ok-b Verified, warn-b Unproven or Blocked, bad-b Failed. -->
+  <!-- Plan checks with IDs and evidence; omit when empty. Badge: ok-b Verified, warn-b Unproven or Blocked, bad-b Failed. -->
   <ul>
     <li><span class="badge {{ok-b|warn-b|bad-b}}">{{CHECK_STATUS}}</span> {{PLAN_CHECK}}</li>
   </ul>

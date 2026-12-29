@@ -1,6 +1,6 @@
 # Operational checks
 
-Use the rows relevant to the changed behavior. Describe deltas and frequency, not inventories. No empty records.
+Check every row below before marking a category empty. Record only actual deltas and frequency, not inventories; omit empty categories from the final output.
 
 | Key | What to look for | How to check |
 |---|---|---|

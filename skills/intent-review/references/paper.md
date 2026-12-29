@@ -53,7 +53,7 @@ The paper's closing question: "did the agent do what you intended, and where sho
 
 ## Key Results
 
-- **AI vs. human reviews** (2,000 each): AI reviewers under-cover security (−89.5%), correctness (−42.6%), and performance (−59.1%). They over-produce best-practice (+327.8%) and design (+350%) comments.
+- **AI vs. human reviews** (2,000 each): AI reviewers under-cover security (−89.5%), correctness (−42.6%), and performance (−59.1%), while code quality & maintainability is the #2 human review theme (19.2%, near parity at +19.3% for AI). They over-produce best-practice (+327.8%) and design (+350%) comments.
 - **Intent extraction:** F1 of 0.86 (agentic) and 0.84 (zero-shot) on 121 diffs. 90.2% of intent summaries were approved in production (n=112).
 - **Drift scoring:** QWK of 0.907 against human raters overall. Perfect and Major buckets are reliable (F1 0.89 and 0.81). **Moderate and Significant are weak** (F1 0.34 and 0.41).
 - **Effect on authors:** among consecutive version pairs with initial drift > 25 and stable intent (similarity > 0.8, n=193 of 247), drift fell by 11.82 points between versions. Authors who saw the score (n=94 vs. 99) cut it by a further 5.76 points (p = 0.026, small effect, quasi-experimental).
@@ -84,16 +84,16 @@ The paper's closing question: "did the agent do what you intended, and where sho
 | Five drift buckets | Omitted; the decision uses goals, harmful UCs, verified findings and tests, because the middle buckets are unreliable |
 | Non-agentic two-stage reviewer: generator + five-criterion critic | `review.md` Step 2B (main agent generates footprint and candidates in one pass) and Step 5 (one fresh-context Verifier applies the five Spotlight criteria). Adapted as an agentic local workflow (reading callers, siblings and git history for stronger grounding), so ARCTIC's 5x-token / 6x-latency figures do not transfer directly |
 | Focused, low-overhead isolation | Only two subagents, both for isolation: the blind backtranslator (must not see intent) and the cold verifier (judges candidates without generator reasoning) |
-| Prioritize correctness, security, performance over nits | `SKILL.md` Core Rule 5 (subjective design/refactoring and code-quality smells are handed to `simplify-code`) |
+| Prioritize correctness, security, performance over nits | `SKILL.md` Core Rule 5 (concrete maintainability burdens are reported read-only via `simplify-code/references/criteria.md`, separate from Spotlight defects; refactoring stays in `simplify-code`) |
 | Change Structure paragraph and goal checklist | "In plain words" and "Did it do what you asked?" output sections |
 | Key Milestones from agent trajectory | Omitted (CLI reviews lack structured trajectory logs; the separate `explain-me` skill provides a runtime walkthrough instead) |
 | Streamlined path for low-drift, no-finding diffs | "No blocking issues" decision, worded as not a sign-off given the higher revert rate |
 
 Additions not from the paper:
 
-- the systems-minded Reader Profile and the System Footprint sweep (`SKILL.md`, `review.md` Step 2B), shifting prose from code narration to operational and boundary shifts with drill-down on demand (grounded in Anthropic's study on AI assistance and coding skills, arXiv:2601.20245);
+- the systems-minded Reader Profile and the System Footprint sweep (`SKILL.md`, `review.md` Step 2B, `references/footprint.md`), shifting prose from code narration to operational and boundary shifts with drill-down on demand (grounded in Anthropic's study on AI assistance and coding skills, arXiv:2601.20245);
 - refutation by executable evidence only, following Qiu & Gill (*Adversarial Review: Structured Disagreement for Grounded Agentic Code Review*, [arXiv:2608.18167](https://arxiv.org/abs/2608.18167), 2026) and Agarwal (*Refute-or-Promote*, [arXiv:2604.19049](https://arxiv.org/abs/2604.19049), 2026);
-- a short security checklist (protections skipped, untrusted input to sinks, CI and manifest risks) with explicit noise exclusions (`review.md` Step 2B);
+- a short security checklist (protections skipped, untrusted input to sinks, CI and manifest risks) with explicit noise exclusions (`review.md` Step 2B, `references/sensitive.md`);
 - optional test runs with `--with-tests` (`review.md` Step 4);
 - test and guard integrity checks against reward hacking and test tampering by coding agents;
 - prior-commit invariants via `git log -L` on the riskiest blocks;

@@ -22,10 +22,10 @@ Show all new Critical/High, then up to 5 Medium and 3 Low, ordered by severity a
 - **Why**: <one or two systems-level sentences; for "No blocking issues", append "An AI review can miss bugs; this is not a security sign-off.">
 - **Tests**: `<command>` → <result> | Not run (see Try it yourself)
 - **Test integrity**: <1 to 2 lines summarizing test integrity; name only weak, tautological, deleted or skipped tests>
-- **Notes**: <only what applies: reviewed in the authoring session; isolation degraded; PR/MR reviewed from diff only; base commit unavailable locally (base rules/history skipped); changed test hooks executed; unverified "tests pass" claims in commits or PR/MR; environment-blocked commands; unproven plan checks; verifier refutation did not hold; edited rule files in the diff; +N more verified Medium or Low findings (ask to list them); consider splitting>
+- **Notes**: <only what applies: reviewed in the authoring session; isolation degraded; PR/MR reviewed from diff only; base commit unavailable locally (base rules/history skipped); changed test hooks executed; unverified "tests pass" claims in commits or PR/MR; environment-blocked commands; unproven or blocked plan checks; verifier refutation did not hold; edited rule files in the diff; +N more verified Medium or Low findings (ask to list them); consider splitting>
 
 ## System footprint
-*(Only non-empty categories, as deltas. If all are empty, describe what was actually checked and any limits.)*
+*(Only non-empty categories, as deltas. If all are empty, describe what was actually checked and any limits. When a footprint entry's backing finding is printed in Spotlight, end the entry with `→ Finding <n>` using its printed Spotlight number, not candidate ID; omit the link for overflowed findings.)*
 - **Network & API surface**: <delta> - `path/file.ext` (`symbolName`) [→ Finding <n>]
 - **Auth, permissions & trust**: ...
 - **Database schema & writes**: ...
