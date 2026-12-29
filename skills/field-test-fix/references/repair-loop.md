@@ -6,7 +6,7 @@ Group unresolved failures into dependency clusters by shared files, symbols, run
 
 Apply the protection, Source of Truth and reproduction gates and status mapping in `SKILL.md` Steps 3-4 before any edit.
 
-Preflight `scratch/field-test-fix/<slug>/<run>/patch/` in `<checkout>` (if `scratch/` exists there, otherwise `tmp/field-test-fix/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: confirm the directory is git-ignored per Checkout scope with upfront exclude permission, then pass `patch_dir` as its absolute path when that check succeeds and omit `patch_dir` otherwise. Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
+Preflight `scratch/field-test-fix/<slug>/<run>/patch/` (if `scratch/` exists, otherwise `tmp/field-test-fix/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: confirm the directory is git-ignored per Checkout scope with upfront exclude permission, then pass `patch_dir` as its absolute path when that check succeeds and omit `patch_dir` otherwise. Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
 
 - the technical decision principles verbatim, `<checkout>` (absolute checkout path), branch, current expected HEAD, the [Checkout scope](../../worktree/references/checkout-scope.md) brief line with absolute paths, cluster item IDs, authorized paths and optional `patch_dir` (absolute paths);
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
@@ -37,7 +37,7 @@ Never give verifiers diagnosis hypotheses, fix explanations, prior reports or re
 
 ## Report
 
-Preflight `docs/reviews/` in `<checkout>` per Checkout scope; if it is not git-ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` in `<checkout>` by absolute path without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
+Confirm `docs/reviews/` is git-ignored per Checkout scope; otherwise print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
 
 Include:
 

@@ -5,6 +5,7 @@ Run every command below in `<checkout>` per Checkout scope. Use read-only `git` 
 | Target | `<base>` | Diff |
 |---|---|---|
 | None (working tree or branch) | `git merge-base HEAD <default>`, trying `origin/HEAD`, `main`, `master`, then `@{u}`; ask if none resolves (under `--handoff`, error on stderr) | `git diff <base>`, plus untracked files from `git status --short` |
+| Branch `<b>` | as above, with `<b>` in place of `HEAD` | when `<checkout>` is on `<b>`: as above, including uncommitted changes; otherwise `git diff <base>...<b>` |
 | Range `A..B` or `A...B` | `A` (merge-base for `A...B`) | `git diff A..B` or `git diff A...B` |
 | PR/MR `<n>` | local merge-base when the PR/MR head is local, or an authoritative merge-base SHA from the host CLI (never substitute the target branch tip; never `git fetch`). If unresolved: human review proceeds from the host diff and notes the limitation; `--handoff` errors on stderr | checked out (confirm `HEAD` matches the PR/MR head SHA): `git diff <base>...HEAD`; otherwise the host CLI diff (for example `gh pr diff` or `glab mr diff`) |
 | Path `<p>` | as above | append `-- <p>` (for `git diff`; for a host CLI diff, filter to `<p>`) |

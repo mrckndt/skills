@@ -1,4 +1,3 @@
-import json
 import os
 import runpy
 import subprocess
@@ -13,6 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "skills/worktree/scripts/select_checkout.py"
 RUNNER = ROOT / "skills/worktree/scripts/run_in_checkout.py"
 PYTHON = [sys.executable, "-I", "-S", "-B", "-X", "utf8"]
+GIT_LOCATION_VARS = runpy.run_path(str(TOOL))["GIT_LOCATION_VARS"]
+
+# Keep every Git command inside the disposable repositories, even when run from a hook.
+for variable in GIT_LOCATION_VARS:
+    os.environ.pop(variable, None)
+os.environ["GIT_CEILING_DIRECTORIES"] = str(ROOT / "tmp")
 
 
 class CheckoutTests(unittest.TestCase):
@@ -320,20 +325,10 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(clean, self.repo / ".worktrees/two")
         self.assertEqual((clean / "GLOSSARY.md").read_text(), "baseline term")
 
-    def test_select_json_reports_path_branch_and_head(self):
-        result = subprocess.run(
-            [*PYTHON, str(TOOL), "export", "--json"],
-            cwd=self.repo, capture_output=True, encoding="utf-8")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        data = json.loads(result.stdout)
-        self.assertEqual(Path(data["path"]), self.repo / ".worktrees/export")
-        self.assertEqual(data["branch"], "feat/export")
-        self.assertEqual(data["head"], self.git("rev-parse", "HEAD"))
-
-    def run_runner(self, checkout, *args, cwd=None):
+    def run_runner(self, checkout, *args, cwd=None, env=None):
         return subprocess.run(
             [*PYTHON, str(RUNNER), str(checkout), *args],
-            cwd=cwd or self.repo, capture_output=True, encoding="utf-8")
+            cwd=cwd or self.repo, env=env, capture_output=True, encoding="utf-8")
 
     def test_runner_executes_in_target_checkout_from_any_caller_cwd(self):
         task = self.select("one")
@@ -546,3 +541,232 @@ class CheckoutTests(unittest.TestCase):
         self.git("commit", "-qm", "project exclusion")
         self.assertIn("ignored", self.select("one", fails=True))
         self.assertEqual(self.git("branch", "--list", "feat/one"), "")
+
+    def commit_file(self, name, text, checkout=None):
+        checkout = checkout or self.repo
+        (checkout / name).parent.mkdir(parents=True, exist_ok=True)
+        (checkout / name).write_text(text)
+        self.git("-C", checkout, "add", name)
+        self.git("-C", checkout, "commit", "-qm", f"{name}: {text}")
+
+    def test_input_named_in_another_checkout_is_checked_there(self):
+        self.commit_file("spec.md", "main version")
+        owner = self.select("owner")
+        spec = owner / "spec.md"
+        spec.write_text("owner draft")
+        for flag in ("--input", "--plan"):
+            for path in (str(spec), ".worktrees/owner/spec.md"):
+                args = ("other", "--base", "main", flag, path)
+                with self.subTest(flag=flag, path=path):
+                    error = self.select(*args, fails=True)
+                    self.assertIn("dirty", error)
+                    self.assertIn(str(spec), error)
+
+        self.commit_file("spec.md", "owner version", owner)
+        for flag in ("--input", "--plan"):
+            with self.subTest(flag=flag):
+                self.assertIn("differs from the task revision", self.select(
+                    "other", "--base", "main", flag, str(spec), fails=True))
+        self.assertFalse(self.git("branch", "--list", "feat/other"))
+
+        accepted = self.select("other", "--base", "main", "--plan", str(spec), "--accept-task-input")
+        self.assertEqual((accepted / "spec.md").read_text(), "main version")
+        stacked = self.select("stacked", "--base", "feat/owner", "--input", str(spec))
+        self.assertEqual((stacked / "spec.md").read_text(), "owner version")
+
+    def test_input_only_in_its_named_checkout_is_not_replaced(self):
+        owner = self.select("owner")
+        self.commit_file("spec.md", "owner version", owner)
+        self.assertIn("not found", self.select(
+            "other", "--base", "main", "--plan", str(owner / "spec.md"), fails=True))
+        self.commit_file("late.md", "main version")
+        self.assertIn("not found", self.select(
+            "other", "--input", str(owner / "late.md"), fails=True))
+        self.assertFalse(self.git("branch", "--list", "feat/other"))
+
+    def test_resume_checks_inputs_named_in_another_checkout(self):
+        self.commit_file("spec.md", "original")
+        task, other = self.select("task"), self.select("other")
+        (other / "spec.md").write_text("other draft")
+        args = ("task", "--input", str(other / "spec.md"))
+        for cwd in (self.repo, task):
+            with self.subTest(cwd=cwd):
+                self.assertIn("dirty", self.select(*args, cwd=cwd, fails=True))
+        self.commit_file("spec.md", "other version", other)
+        for cwd in (self.repo, task):
+            with self.subTest(cwd=cwd):
+                self.assertIn("changed since", self.select(*args, cwd=cwd, fails=True))
+                self.assertEqual(self.select(*args, "--accept-task-input", cwd=cwd), task)
+        self.assertEqual((task / "spec.md").read_text(), "original")
+
+    def test_accept_task_input_resumes_past_dirty_session_edits_only(self):
+        self.commit_file("GLOSSARY.md", "old term")
+        task = self.select("export")
+        (self.repo / "GLOSSARY.md").write_text("session draft")
+        args = ("--input", "GLOSSARY.md")
+        self.assertIn("--accept-task-input", self.select("export", *args, fails=True))
+        self.assertEqual(self.select("export", *args, "--accept-task-input"), task)
+        self.assertEqual((self.repo / "GLOSSARY.md").read_text(), "session draft")
+        self.assertEqual((task / "GLOSSARY.md").read_text(), "old term")
+        # Creation has no task version to resume, so the draft still needs a decision.
+        self.assertIn("dirty", self.select("fresh", *args, "--accept-task-input", fails=True))
+        self.assertFalse(self.git("branch", "--list", "feat/fresh"))
+        self.assertIn("Missing", self.select(
+            "export", "--input", "missing.md", "--accept-task-input", fails=True))
+
+    def test_inherited_git_location_cannot_redirect_either_helper(self):
+        self.assertEqual(GIT_LOCATION_VARS, runpy.run_path(str(RUNNER))["GIT_LOCATION_VARS"])
+        task = self.select("export")
+        decoy = self.repo / "decoy"
+        self.git("init", "-q", "-b", "decoy", decoy)
+        env = dict(os.environ, GIT_DIR=str(decoy / ".git"), GIT_WORK_TREE=str(decoy),
+                   GIT_COMMON_DIR=str(decoy / ".git"), GIT_INDEX_FILE=str(decoy / "index"))
+        result = self.run_runner(task, "--branch", "feat/export", "--", "git", "branch", "--show-current", env=env)
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "feat/export"), result.stderr)
+        result = self.run_runner(task, "--shell", "env", env=env)
+        self.assertFalse([line for line in result.stdout.splitlines()
+                          if line.split("=")[0] in GIT_LOCATION_VARS])
+        with patch.dict(os.environ, env):
+            result = subprocess.run([*PYTHON, TOOL, "export"], cwd=self.repo, capture_output=True, encoding="utf-8")
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, str(task)), result.stderr)
+
+    def test_runner_failures_are_marked_and_command_exits_are_not(self):
+        marker = "run_in_checkout:"
+        for args, code in (
+            (("--branch", "wrong", "--", "true"), 125),
+            (("--", "no-such-command"), 125),
+            (("--unknown", "--", "true"), 2),
+        ):
+            with self.subTest(args=args):
+                result = self.run_runner(self.repo, *args)
+                self.assertEqual(result.returncode, code)
+                self.assertIn(marker, result.stderr)
+        for code in (1, 2, 125):
+            result = self.run_runner(self.repo, "--shell", f"exit {code}")
+            self.assertEqual(result.returncode, code)
+            self.assertNotIn(marker, result.stderr)
+
+    def test_runner_sets_pwd_to_the_checkout(self):
+        task = self.select("export")
+        env = dict(os.environ, PWD=str(self.repo))
+        result = self.run_runner(task, "--", sys.executable, "-c", "import os; print(os.environ['PWD'])", env=env)
+        self.assertEqual(result.stdout.strip(), str(task))
+
+    def test_exclude_needs_permission_and_covers_linked_checkouts(self):
+        exclude = self.repo / ".git/info/exclude"
+        before = exclude.read_bytes()
+        task = self.select("export")
+        args = ("--exclude", "docs/reviews/")
+        self.assertIn("--allow-exclude", self.select(*args, cwd=task, fails=True, allow_exclude=False))
+        self.assertNotIn(b"docs/reviews", exclude.read_bytes())
+        self.assertEqual(self.select(*args, cwd=task), task / "docs/reviews")
+        self.assertEqual(self.select(*args, allow_exclude=False), self.repo / "docs/reviews")
+        self.assertEqual(exclude.read_text().count("/docs/reviews/"), 1)
+        self.assertTrue(exclude.read_bytes().startswith(before))
+        self.assertFalse((task / "docs").exists())
+        (task / "docs/reviews").mkdir(parents=True)
+        (task / "docs/reviews/report.md").touch()
+        self.assertEqual(self.git("-C", task, "status", "--porcelain"), "")
+        nested = self.run_runner(task, "--", *PYTHON, str(TOOL), "--exclude", "docs/reviews")
+        self.assertEqual(nested.returncode, 0, nested.stderr)
+
+    def test_exclude_refuses_to_hide_work_in_any_checkout(self):
+        exclude = self.repo / ".git/info/exclude"
+        task = self.select("export")
+        before = exclude.read_bytes()
+        (self.repo / "scratch").mkdir()
+        (self.repo / "scratch/draft.md").touch()
+        for cwd in (self.repo, task):
+            with self.subTest(cwd=cwd):
+                self.assertIn(".gitignore", self.select("--exclude", "scratch", cwd=cwd, fails=True))
+        self.commit_file("reports/kept.md", "tracked")
+        for cwd in (self.repo, task):
+            with self.subTest(tracked_from=cwd):
+                self.assertIn(".gitignore", self.select("--exclude", "reports", cwd=cwd, fails=True))
+        for unsafe in ("", ".", "../outside", "/outside", ".git", "docs/.git/x", "a*", "!docs", "a b"):
+            with self.subTest(unsafe=unsafe):
+                self.select("--exclude", unsafe, fails=True)
+        self.assertEqual(exclude.read_bytes(), before)
+
+    def test_exclude_reports_an_overriding_ignore_rule(self):
+        self.commit_file(".gitignore", "!/tmp/\n!/tmp/**\n")
+        self.assertIn("overrides", self.select("--exclude", "tmp", fails=True))
+
+    def test_blocked_shared_exclusion_names_a_remedy(self):
+        with tempfile.TemporaryDirectory(dir=self.repo.parent) as sibling:
+            self.git("worktree", "add", "-q", "--detach", sibling, "HEAD")
+            live = self.select("export", fails=True)
+        stale = self.select("export", fails=True)
+        for error in (live, stale):
+            self.assertIn("git worktree prune", error)
+            self.assertIn("/.worktrees/ in .gitignore", error)
+        self.git("worktree", "prune")
+        self.assertEqual(self.select("export"), self.repo / ".worktrees/export")
+
+    def snapshot(self):
+        return (self.git("for-each-ref"), self.git("worktree", "list", "--porcelain"),
+                self.git("status", "--porcelain"), (self.repo / ".git/info/exclude").read_bytes())
+
+    def test_find_maps_branches_and_plans_without_changing_anything(self):
+        plan = "docs/plans/export.md"
+        task, other = self.select("export", "--branch", "topic/export"), self.select("other")
+        (task / plan).parent.mkdir(parents=True)
+        (task / plan).write_text("uncommitted")
+        self.git("branch", "feat/idle")
+        before = self.snapshot()
+        for cwd in (self.repo, task, other):
+            for args in (("--branch", "topic/export"), ("--plan", plan), ("--plan", str(task / plan))):
+                with self.subTest(cwd=cwd, args=args):
+                    self.assertEqual(self.select("--find", *args, cwd=cwd), task)
+        self.assertEqual(self.select("--find", "--branch", "main", cwd=task), self.repo)
+        self.assertIn("No checkout has branch", self.select("--find", "--branch", "feat/idle", fails=True))
+        self.assertIn("No checkout contains", self.select("--find", "--plan", "missing.md", fails=True))
+        self.assertIn("either", self.select("--find", fails=True))
+        self.assertIn("either", self.select("--find", "--branch", "main", "--plan", plan, fails=True))
+        self.assertEqual(self.snapshot(), before)
+
+        (other / plan).parent.mkdir(parents=True)
+        (other / plan).touch()
+        self.assertIn("Multiple", self.select("--find", "--plan", plan, fails=True))
+        self.assertEqual(self.select("--find", "--plan", plan, cwd=other), other)
+
+    def test_find_rejects_missing_and_external_checkouts(self):
+        task = self.select("export")
+        task.rename(task.with_name("moved"))
+        self.assertIn("git worktree prune", self.select("--find", "--branch", "feat/export", fails=True))
+        with tempfile.TemporaryDirectory(dir=self.repo.parent) as sibling:
+            self.git("worktree", "add", "-q", "-b", "topic/ext", sibling, "HEAD")
+            self.assertIn("outside", self.select("--find", "--branch", "topic/ext", fails=True))
+            self.assertEqual(self.select("--find", "--branch", "topic/ext", cwd=sibling), Path(sibling))
+
+    def test_modes_are_mutually_exclusive(self):
+        for args in ((), ("task", "--find", "--branch", "main"), ("task", "--exclude", "tmp"),
+                     ("--find", "--branch", "main", "--exclude", "tmp")):
+            with self.subTest(args=args):
+                self.assertIn("exactly one", self.select(*args, fails=True))
+
+    def test_remote_only_branch_needs_confirmation(self):
+        self.git("remote", "add", "origin", ".")
+        self.git("update-ref", "refs/remotes/origin/feat/export", "HEAD")
+        error = self.select("export", fails=True)
+        self.assertIn("on a remote", error)
+        self.assertIn("--branch", error)
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+        self.assertEqual(self.select("export", "--branch", "feat/export"), self.repo / ".worktrees/export")
+
+    def test_failed_post_checkout_hook_is_reported_and_resumable(self):
+        hook = self.repo / ".git/hooks/post-checkout"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        error = self.select("export", fails=True)
+        self.assertIn("post-checkout hook", error)
+        self.assertIn("may already exist", error)
+        hook.unlink()
+        self.assertEqual(self.select("export"), self.repo / ".worktrees/export")
+
+    def test_submodule_selection_stops_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory(dir=self.repo.parent) as folder:
+            subprocess.check_call(["git", "clone", "-q", str(self.repo), folder])
+            self.git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", folder, "module")
+            self.assertIn("submodule", self.select("export", cwd=self.repo / "module", fails=True))

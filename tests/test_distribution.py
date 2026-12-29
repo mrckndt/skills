@@ -205,6 +205,22 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("verify checkout state only", checkout_scope)
         self.assertIn("absolute paths", checkout_scope)
         self.assertIn("repo-relative user paths", checkout_scope)
+        for term in ("Session checkout", "Active checkout", "Source checkout", "Outside Git"):
+            self.assertEqual(checkout_scope.count(f"**{term}:**"), 1)
+        for marker in ("--find", "--exclude <dir>", "--allow-exclude", "`run_in_checkout:`", "`$PWD`"):
+            self.assertIn(marker, checkout_scope)
+        self.assertIn("the active checkout when it has that branch or plan", checkout_scope)
+        for skill in ("intent-review", "bug-review", "explain-me", "field-test"):
+            with self.subTest(lookup_skill=skill):
+                self.assertIn("lookup when the user names a branch",
+                              (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("confirm with the user that it is the task's branch", worktree)
+        self.assertIn("post-checkout hook", worktree)
+        self.assertNotIn("changes nothing", worktree)
+        implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("other uncommitted planning docs", implement)
+        self.assertIn("the task branch already selected in this session",
+                      (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8"))
 
         for skill in ("implement", "implement-fix", "to-plan", "domain-modeling", "diagnosing-bugs",
                       "simplify-code", "intent-review", "intent-review-fix", "field-test",
@@ -220,7 +236,8 @@ class DistributionTests(unittest.TestCase):
         for doc in (ROOT / "skills").rglob("*.md"):
             text = doc.read_text(encoding="utf-8")
             for forbidden in ("workdir", "git -C", "session.move", "EnterWorktree", "worktree_create",
-                              "Switch the session", "switches when supported"):
+                              "Switch the session", "switches when supported", "info/exclude",
+                              "active checkout root"):
                 self.assertNotIn(forbidden, text)
 
         self.assertIn("checked out in the main checkout", field_test_fix)
@@ -230,6 +247,7 @@ class DistributionTests(unittest.TestCase):
 
         target_table = (ROOT / "skills/intent-review/references/target.md").read_text(encoding="utf-8")
         self.assertIn("| None (working tree or branch) |", target_table)
+        self.assertIn("| Branch `<b>` |", target_table)
         self.assertIn("per Checkout scope", target_table)
         self.assertIn("`None (working tree or branch)`", simplify)
 
@@ -265,7 +283,11 @@ class DistributionTests(unittest.TestCase):
         skills = ROOT / "skills"
         diagnosis = (skills / "diagnosing-bugs/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("\n## Embedded repair\n", diagnosis)
-        section = diagnosis.split("\n## Embedded repair\n", 1)[1].split("\n## ", 1)[0]
+        pointer = diagnosis.split("\n## Embedded repair\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("When another skill calls this skill", pointer)
+        self.assertIn("](references/embedded-repair.md)", pointer)
+        section = (skills / "diagnosing-bugs/references/embedded-repair.md").read_text(encoding="utf-8")
+        self.assertIn("../../worktree/references/checkout-scope.md", section)
         for value in ("reproduced", "not reproduced", "blocked", "not applicable"):
             self.assertIn(value, section)
         for field in ("reproduction", "hypothesis", "changed_paths", "tests", "regression_test",

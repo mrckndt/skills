@@ -1,7 +1,7 @@
 ---
 name: worktree
 description: "Create or resume an isolated Git worktree checkout for a task. Use only when the user explicitly asks to create or switch a task worktree, or when another skill invokes it."
-argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--json]"
+argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude]"
 ---
 
 # Task checkout
@@ -12,25 +12,26 @@ Run before the first write. A checkout is a location, not permission to edit, co
 
 New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the folder only when the user passes `--directory`. Select and create task checkouts only through `select_checkout.py`.
 
-`<skill-dir>` is the installed directory of this `SKILL.md`.
+`<skill-dir>` is the installed directory of this `SKILL.md`. [Checkout scope](references/checkout-scope.md) defines the terms below and the fallback outside Git.
 
-1. If the user asked to work in place, set `<checkout>` to the current checkout root (`git rev-parse --show-toplevel` in session cwd) and go to step 4. Outside Git, work in place and say Git operations are unavailable.
+1. If the user asked to work in place, set `<checkout>` to the session checkout and go to step 4.
 2. Choose the slug: lowercase and dashed, matching `[a-z0-9][a-z0-9-]{0,63}`, from the plan, OpenSpec ID or topic. If none fits, ask. Branch: `--branch` if given, else the project's convention, else `feat/<slug>`.
-3. Run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` in session cwd (it places worktrees under the main checkout root and checks inputs in the session's checkout) with:
+3. Run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` in session cwd with:
    - `--branch` for a known, named or existing branch; add `--existing` when the local branch must already exist; add `--linked` when a linked worktree is required.
-   - `--plan` for the plan file or OpenSpec change directory, and `--input` for each other required file, as checkout-relative paths (`GLOSSARY.md`, `docs/plans/x.md`) or paths inside a workspace checkout. Add `--json` to receive `path`, `branch` and `head` as JSON.
+   - `--plan` for the plan file or OpenSpec change directory, and `--input` for each other required file. Checkout-relative paths (`GLOSSARY.md`, `docs/plans/x.md`) are checked in the session checkout; paths inside another workspace checkout are checked there.
    - `--base <ref>` for a new branch from a non-default session branch: pass the default branch name (such as `main`) or the stacking base ref the user named.
    - `--directory` only if the user gave one.
 
    The helper adds `/.worktrees/` to the shared local Git exclude on first creation. A custom directory without `--allow-exclude` exits with a permission request.
 
-   It prints the checkout path (or JSON), or exits and changes nothing. When it exits:
-   - Branch exists or conflicts with `--base`: confirm it is the task's branch, then rerun with `--branch` and without `--base`.
-   - Asks to `Specify --base`: confirm the base ref (default branch unless stacking) and rerun with `--base <ref>`.
-   - Exclude permission: ask the user, then rerun with `--allow-exclude` once approved.
-   - Input dirty or ignored: ask whether to work in the session's current checkout. If yes, set `<checkout>` to its root and go to step 4; otherwise ask the user to clean the input and stop.
-   - Input changed since the task branched or differs from the task revision: offer the task's version; rerun with `--accept-task-input` on yes, otherwise stop for the user to reconcile.
+   It prints the checkout path on success. It checks everything before creating anything, so a failed check leaves branches and checkouts unchanged. When it exits with an error:
+   - Branch exists, locally or on a remote, or conflicts with `--base`: confirm with the user that it is the task's branch, then rerun with `--branch` and without `--base`.
+   - Asks to `Specify --base`: use the base the user or caller named, otherwise confirm it with the user (default branch unless stacking), then rerun with `--base <ref>`.
+   - Exclude permission: confirm with the user, then rerun with `--allow-exclude`.
+   - Input differs from the task's version, changed since the task branched, or is dirty with a task checkout to resume: offer the task's version and rerun with `--accept-task-input` on yes. Otherwise stop for the user to reconcile.
+   - Input dirty or ignored with no task checkout yet: ask whether to work in the session checkout. If yes, set `<checkout>` to it and go to step 4; otherwise ask the user to clean the input and stop.
+   - `git worktree add failed`: the branch or checkout may already exist, for example after a failing post-checkout hook. Report the cause, leave both in place, and rerun to resume once it is fixed.
    - Anything else: report the message and stop.
 
    Without Python 3.9+, stop and say so.
-4. Set `<checkout>` to the selected path and apply [Checkout scope](references/checkout-scope.md) for commands, paths and child briefs. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session's checkout. Keep sibling worktrees out of searches and leave existing work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.
+4. Set `<checkout>` to the selected path and apply Checkout scope. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session checkout. Leave existing work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.

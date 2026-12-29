@@ -12,7 +12,7 @@ Surface architectural friction and propose **deepening opportunities**: refactor
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Call the Skill tool with "codebase-design" for the architecture vocabulary (module, interface, depth, seam, adapter, leverage, locality) and its principles, including the deletion test. Use these terms exactly; do not drift into component, service, API or boundary.
 
-Read `GLOSSARY.md` (following `GLOSSARY-MAP.md` when present) and ADRs in the area first. ADRs record decisions not to re-litigate; surface a candidate that contradicts one only when the friction warrants revisiting it, and mark the card. In a Git checkout, set `<checkout>` to the active checkout root and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`; outside Git, use the current directory.
+Read `GLOSSARY.md` (following `GLOSSARY-MAP.md` when present) and ADRs in the area first. ADRs record decisions not to re-litigate; surface a candidate that contradicts one only when the friction warrants revisiting it, and mark the card. Apply [Checkout scope](../worktree/references/checkout-scope.md) with the active checkout.
 
 This skill never changes code, tracked files, the git index, branches or remotes, and never commits, pushes or merges. Its only writes are one HTML report and, with permission, the local git exclude entry; after the user chooses a candidate, `domain-modeling` owns any glossary or ADR writes and its task checkout selection.
 

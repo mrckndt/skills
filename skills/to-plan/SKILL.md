@@ -27,7 +27,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
    Call the Skill tool with "worktree" for this task, using this slug, `--branch` for any known branch, `--plan` for an existing OpenSpec change directory, and `--input` for each other required source (checkout-relative or inside a workspace checkout). Include glossary, glossary map and ADR files edited for this task.
 
-   In a Git checkout, set `<checkout>` to the selected checkout path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`; outside Git, work in the current directory. Plan Markdown and OpenSpec outputs live under `<checkout>`; stop if input versions differ or a plan output escapes `<checkout>`. Keep the original slug even if the output filename changes. Return the task, selected branch, `<checkout>` and checkout-relative plan or change path for `implement`.
+   Apply [Checkout scope](../worktree/references/checkout-scope.md) with the selected `<checkout>`. Plan Markdown and OpenSpec outputs live under `<checkout>`; stop if input versions differ or a plan output escapes `<checkout>`. Keep the original slug even if the output filename changes. Return the task, selected branch, `<checkout>` and checkout-relative plan or change path for `implement`.
 
 2. **Gather context.** Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the plan, and respect any ADRs in the area you're touching.
 

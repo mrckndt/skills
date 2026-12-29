@@ -4,7 +4,7 @@ These rules keep user-facing tests realistic without touching the host or leakin
 
 ## Write scope and sandbox
 
-Working files, reports and project state stay under the project root (`<checkout>` per Checkout scope): run directory, report, clean source copy, build outputs, redirected caches and sandbox state. Read refs and copy the pinned commit from `<checkout>`'s repository per Checkout scope. Never modify the original working tree, user home, host configuration, system services or unrelated repositories. Disposable sandbox guest state and container-engine managed storage are the only exception: keep them run-scoped, list them in the manifest and remove them with the run.
+Working files, reports and project state stay under the project root (`<checkout>` per Checkout scope): run directory, report, clean source copy, build outputs, redirected caches and sandbox state. Read refs and copy the pinned commit from `<checkout>`'s repository. Never modify the original working tree, user home, host configuration, system services or unrelated repositories. Disposable sandbox guest state and container-engine managed storage are the only exception: keep them run-scoped, list them in the manifest and remove them with the run.
 - Prefer a disposable container or virtual machine when it suits the product. Host tools are allowed when a container is not sensible or available. For host-run cases, redirect `HOME`, `TMPDIR`, config, cache, data and install prefixes into the run directory or another project-root path. If a case unavoidably writes outside the project root on the host, run it in a container or VM; if that is not possible, mark it `blocked`. Do not fall back to writing on the host.
 - Container or VM guest state and container-engine managed storage are disposable sandbox internals. Mount no writable host path outside the project root, and never reuse or delete a pre-existing resource.
 - Treat network endpoints, package registries, proxies, DNS and remote services as dependencies: record each one in the Boundary map and the network condition in the case. Record any authorized external access, or use a local cache or mirror under the project root; state what network or cache access was used.
@@ -61,7 +61,7 @@ Without `--verify-findings`, keep the result as a Failed Case. This skill does n
 
 ## Report
 
-Write the report to `docs/reviews/YYYY-MM-DD-field-test-<slug>.md` in `<checkout>` per Checkout scope. Never overwrite an existing report; append `-2`, `-3` and so on. Confirm `docs/reviews/` is git-ignored per Checkout scope; if it is not ignored, print the report in chat instead.
+Write the report to `docs/reviews/YYYY-MM-DD-field-test-<slug>.md`. Never overwrite an existing report; append `-2`, `-3` and so on. Confirm `docs/reviews/` is git-ignored per Checkout scope; if it is not ignored, print the report in chat instead.
 
 Include:
 

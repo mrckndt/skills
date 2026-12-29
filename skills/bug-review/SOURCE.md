@@ -9,7 +9,7 @@ Adapted from OpenAI Codex's review rubric.
 
 ## Intentional deviations
 
-- `SKILL.md` is new text by this repo. The local wrapper retains independent review and target selection, adds ranges, specs and project policy, and renders findings as readable Markdown. It no longer reproduces Codex's CLI, banners or strict priority parser. Restrictions are instructions unless enforced by the host. Address the selected or active checkout through the shared Checkout scope and `run_in_checkout.py` with absolute paths, keeping session cwd unchanged.
+- `SKILL.md` is new text by this repo. The local wrapper retains independent review and target selection, adds ranges, specs and project policy, and renders findings as readable Markdown. It no longer reproduces Codex's CLI, banners or strict priority parser. Restrictions are instructions unless enforced by the host. Use the shared Checkout scope.
 
 ## Unmodified files
 

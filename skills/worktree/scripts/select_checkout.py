@@ -1,6 +1,5 @@
-"""Print the selected checkout path without moving session cwd or switching branches."""
+"""Select a task checkout, find a registered one, or exclude a local folder. Session cwd and branches stay put."""
 import argparse
-import json
 import os
 import re
 import subprocess
@@ -9,6 +8,11 @@ from pathlib import Path
 
 
 DEFAULT_DIRECTORY = ".worktrees"
+# Git sets these inside hooks. Inherited values would redirect commands to another repository.
+GIT_LOCATION_VARS = (
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_SUPER_PREFIX", "GIT_GRAFT_FILE",
+)
 
 
 def git(*args, cwd=None, stderr=None):
@@ -45,34 +49,69 @@ def registered(cwd=None):
             yield Path(fields["worktree"]), fields.get("branch")
 
 
-def ensure_ignored(root, directory, trees, allow_exclude):
-    def ignored():
-        return subprocess.run(["git", "check-ignore", "-q", "--", directory + "/"],
-                              cwd=root).returncode == 0
+def workspace():
+    # source is the session's checkout (current branch, HEAD and input state); main_root owns placement.
+    source = Path(git("rev-parse", "--show-toplevel", cwd=Path.cwd())).resolve()
+    trees = list(registered(cwd=source))
+    main_root = trees[0][0].resolve()
+    if common_dir(main_root) != common_dir(source):
+        sys.exit("Main checkout belongs to a different repository.")
+    linked = [
+        (resolved, name) for path, name in trees[1:]
+        if (resolved := path.resolve()) == path and resolved.is_relative_to(main_root) and resolved != main_root
+    ]
+    roots = list(dict.fromkeys([source, main_root] + [path for path, _ in linked]))
+    return source, trees, main_root, linked, roots
 
+
+def verify_registered(path, ref, source, main_root):
+    if path != source and not path.is_relative_to(main_root):
+        sys.exit("Task checkout outside this workspace; open it separately.")
+    if not path.is_dir():
+        sys.exit(f"Registered checkout is missing: {path}. Restore it, or run git worktree prune if it is stale.")
+    if (path.resolve() != path or Path(git("rev-parse", "--show-toplevel", cwd=path)) != path
+            or (ref and git("symbolic-ref", "HEAD", cwd=path) != ref)):
+        sys.exit("Registered checkout does not match the task.")
+    if common_dir(path) != common_dir(source):
+        sys.exit("Registered checkout belongs to a different repository.")
+
+
+def ensure_ignored(main_root, checkout, directory, trees, allow_exclude):
+    def ignored():
+        return subprocess.run(["git", "check-ignore", "-q", "--", directory + "/x"],
+                              cwd=checkout).returncode == 0
+
+    def in_use(tree):
+        return (git("status", "--porcelain", "--untracked-files=all", "--", directory, cwd=tree)
+                or git("ls-files", "--", directory, cwd=tree))
+
+    if ignored():
+        return
+    remedy = f"ignore /{directory}/ in .gitignore"
+    if in_use(checkout):
+        sys.exit(f"Refusing to hide unrelated files in {checkout / directory}. Move them, or {remedy}.")
+    # info/exclude applies to every linked checkout, not just this one.
+    for tree, _ in trees:
+        if tree.resolve() == checkout:
+            continue
+        inside = tree == main_root or main_root in tree.parents
+        if not inside or tree.resolve() != tree or not tree.is_dir():
+            sys.exit(f"Cannot check shared exclusion: checkout unavailable or outside workspace: {tree}. "
+                     f"Run git worktree prune if it is stale, or {remedy}.")
+        if in_use(tree):
+            sys.exit(f"Refusing to exclude a path used by another checkout: {tree / directory}. "
+                     f"Move its files, or {remedy}.")
+    exclude = (main_root / git("rev-parse", "--git-path", "info/exclude", cwd=main_root)).resolve()
+    if exclude != (main_root / ".git/info/exclude").resolve():
+        sys.exit(f"Cannot safely update the local Git exclude file. Instead, {remedy}.")
+    if not allow_exclude:
+        sys.exit(f"Permission needed to add /{directory}/ to {exclude}, shared by all worktrees. "
+                 "Once granted, rerun with --allow-exclude.")
+    exclude.parent.mkdir(exist_ok=True)
+    with exclude.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n/{directory}/\n")
     if not ignored():
-        if git("status", "--porcelain", "--untracked-files=all", "--", directory, cwd=root):
-            sys.exit("Refusing to hide unrelated files in the worktree directory.")
-        # info/exclude applies to every linked checkout, not just this one.
-        for tree, _ in trees[1:]:
-            if root not in tree.parents or tree.resolve() != tree or not tree.is_dir():
-                sys.exit(f"Cannot check shared exclusion: checkout unavailable or outside workspace: {tree}")
-            try:
-                (tree / directory).lstat()
-            except FileNotFoundError:
-                continue
-            sys.exit(f"Refusing to exclude a path used by another checkout: {tree / directory}")
-        exclude = (root / git("rev-parse", "--git-path", "info/exclude", cwd=root)).resolve()
-        if exclude != (root / ".git/info/exclude").resolve():
-            sys.exit("Cannot safely update the local Git exclude file.")
-        if not allow_exclude:
-            sys.exit(f"Permission needed to add /{directory}/ to {exclude}, shared by all worktrees. "
-                     "Once granted, rerun with --allow-exclude.")
-        exclude.parent.mkdir(exist_ok=True)
-        with exclude.open("a", encoding="utf-8") as stream:
-            stream.write(f"\n/{directory}/\n")
-    if not ignored():
-        sys.exit("Worktree directory must be ignored before creation.")
+        sys.exit(f"/{directory}/ must be ignored first. Check .gitignore for a rule that overrides the local exclude.")
 
 
 def input_path(tree, name):
@@ -86,62 +125,61 @@ def input_path(tree, name):
 
 
 def workspace_input(name, source, roots):
+    """Return the checkout-relative path and the checkout an explicit path names (None for a relative path)."""
     path = Path(name)
     if not path.parts or ".." in path.parts:
         sys.exit("Use checkout-relative input paths or a path inside a workspace checkout.")
-    root_set = set(roots)
+    owner = None
     if path.is_absolute():
-        matched_root = matched_anc = None
         for anc in (*reversed(path.parents), path):
-            if matched_root is not None and anc.is_symlink():
+            if owner is not None and anc.is_symlink():
                 sys.exit("Input crosses a symlink.")
             resolved = anc.resolve()
-            if resolved in root_set:
-                matched_root = resolved
-                matched_anc = anc
-        if matched_root is None:
+            if resolved in roots:
+                owner, relative = resolved, path.relative_to(anc)
+        if owner is None:
             sys.exit("Use checkout-relative input paths or a path inside a workspace checkout.")
-        rel = path.relative_to(matched_anc)
-        input_path(matched_root, rel)
-        return str(rel), matched_root
-    raw = source / path
-    matches = [root for root in roots if root != source and root.is_relative_to(source) and raw.is_relative_to(root)]
-    if matches:
-        matched_root = max(matches, key=lambda candidate: len(candidate.parts))
-        rel = raw.relative_to(matched_root)
-        input_path(matched_root, rel)
-        return str(rel), matched_root
-    return str(input_path(source, path).relative_to(source)), None
+    else:
+        relative = path
+        raw = source / path
+        nested = [root for root in roots
+                  if root != source and root.is_relative_to(source) and raw.is_relative_to(root)]
+        if nested:
+            owner = max(nested, key=lambda root: len(root.parts))
+            relative = raw.relative_to(owner)
+    located = input_path(owner or source, relative)
+    if owner not in (None, source) and not located.exists():
+        sys.exit(f"Required input not found: {located}")
+    return str(relative), owner
 
 
-def check_inputs(root, inputs, start=None, accept_task_input=False):
-    for name in inputs:
-        path = input_path(root, name)
-        if git("--literal-pathspecs", "status", "--porcelain", "--ignored",
-               "--untracked-files=all", "--", name, cwd=root):
-            sys.exit(f"Required input is dirty or ignored: {name}")
-        if start is None:
-            continue
-        try:
-            version = git("rev-parse", "--verify", "--quiet", f"{start}:{name}", cwd=root)
-        except subprocess.CalledProcessError:
-            sys.exit(f"Required input not found in the task's start revision: {name}")
-        if (not accept_task_input and path.exists()
-                and git("rev-parse", "--verify", f"HEAD:{name}", cwd=root) != version):
-            sys.exit(f"Required input differs from the task revision: {name}. Update the task branch, "
-                     "or rerun with --accept-task-input to use the task revision's version.")
+def check_clean(owner, name, hint=""):
+    if git("--literal-pathspecs", "status", "--porcelain", "--ignored",
+           "--untracked-files=all", "--", name, cwd=owner):
+        sys.exit(f"Required input is dirty or ignored: {owner / name}.{hint}")
 
 
-def check_current(source, ref, inputs):
+def check_start(owner, name, start, accept_task_input):
+    check_clean(owner, name)
+    try:
+        version = git("rev-parse", "--verify", "--quiet", f"{start}:{name}", cwd=owner)
+    except subprocess.CalledProcessError:
+        sys.exit(f"Required input not found in the task's start revision: {name}")
+    if (not accept_task_input and (owner / name).exists()
+            and git("rev-parse", "--verify", f"HEAD:{name}", cwd=owner) != version):
+        sys.exit(f"Required input differs from the task revision: {owner / name}. Update the task branch, "
+                 "or rerun with --accept-task-input to use the task revision's version.")
+
+
+def check_current(owner, name, ref):
     def differs(*revisions):
         return subprocess.run(["git", "--literal-pathspecs", "diff", "--quiet", "--no-ext-diff",
-                               *revisions, "--", name], cwd=source).returncode != 0
+                               *revisions, "--", name], cwd=owner).returncode != 0
 
-    for name in inputs:
-        # The task may edit its own inputs. Only newer changes on this side make them stale.
-        if differs(ref + "...HEAD") and differs(ref, "HEAD"):
-            sys.exit(f"Required input changed since the task branched: {name}. Update the task branch, "
-                     "or rerun with --accept-task-input to use the task checkout's version.")
+    # The task may edit its own inputs. Only newer changes on this side make them stale.
+    if differs(ref + "...HEAD") and differs(ref, "HEAD"):
+        sys.exit(f"Required input changed since the task branched: {owner / name}. Update the task branch, "
+                 "or rerun with --accept-task-input to use the task checkout's version.")
 
 
 def start_point(source, branch, requested_base):
@@ -169,26 +207,54 @@ def start_point(source, branch, requested_base):
                (requested_base or "HEAD") + "^{commit}", cwd=source), False
 
 
+def find(args):
+    if bool(args.branch) == bool(args.plan):
+        sys.exit("Pass --find with either --branch or --plan.")
+    source, trees, main_root, _, roots = workspace()
+    if args.branch:
+        if git("branch", "--show-current", cwd=source) == args.branch:
+            return source
+        matches = [path for path, name in trees if name == "refs/heads/" + args.branch]
+        missing = f"No checkout has branch {args.branch}."
+    else:
+        plan, owner = workspace_input(args.plan, source, roots)
+        if owner or input_path(source, plan).exists():
+            matches = [owner or source]
+        else:
+            matches = [root for root in roots if input_path(root, plan).exists()]
+        missing = f"No checkout contains {plan}."
+    if not matches:
+        sys.exit(missing)
+    if len(matches) > 1:
+        sys.exit("Multiple checkouts match. Specify --branch.")
+    path = matches[0]
+    verify_registered(path, dict(trees).get(path), source, main_root)
+    return path
+
+
+def exclude(args):
+    directory = args.exclude.rstrip("/")
+    if (not re.fullmatch(r"[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*", directory)
+            or {".", "..", ".git"} & set(directory.lower().split("/"))):
+        sys.exit("Use a plain checkout-relative directory to exclude.")
+    source, trees, main_root, _, _ = workspace()
+    path = input_path(source, directory)
+    ensure_ignored(main_root, source, directory, trees, args.allow_exclude)
+    return path
+
+
 def select(args):
-    # source is the session's checkout (current branch, HEAD and input state); main_root owns placement.
-    source = Path(git("rev-parse", "--show-toplevel", cwd=Path.cwd())).resolve()
-    trees = list(registered(cwd=source))
-    main_root = trees[0][0].resolve()
-    if common_dir(main_root) != common_dir(source):
-        sys.exit("Main checkout belongs to a different repository.")
+    source, trees, main_root, linked, roots = workspace()
+    if git("rev-parse", "--show-superproject-working-tree", cwd=source):
+        sys.exit("Task checkouts are unsupported inside a submodule. Work in place if the user agrees.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", args.task):
         sys.exit("Use a short lowercase task slug.")
-    linked_trees = [
-        (resolved, name) for path, name in trees[1:]
-        if (resolved := path.resolve()) == path and resolved.is_relative_to(main_root) and resolved != main_root
-    ]
-    roots = list(dict.fromkeys([source, main_root] + [path for path, _ in linked_trees]))
     plan, plan_owner = workspace_input(args.plan, source, roots) if args.plan else (None, None)
-    inputs = [workspace_input(name, source, roots)[0] for name in args.input]
+    inputs = [workspace_input(name, source, roots) for name in args.input]
     if plan:
-        inputs.append(plan)
-    inputs = [str(input_path(source, name).relative_to(source)) for name in inputs]
-    linked_branches = {path: name for path, name in linked_trees if name}
+        inputs.append((plan, plan_owner))
+    inputs = [(name, owner or source) for name, owner in inputs]
+    linked_branches = {path: name for path, name in linked if name}
     owner_branches = dict(linked_branches)
     for path, name in trees[1:]:
         if name and path.resolve() == source:
@@ -200,7 +266,8 @@ def select(args):
             sys.exit("Plan path checkout and --branch conflict.")
         if not args.branch and not args.base:
             branch = owner_branch
-    elif plan and not args.branch and not args.base and not input_path(source, plan).exists():
+    elif (plan and plan_owner in (None, source) and not args.branch and not args.base
+          and not input_path(source, plan).exists()):
         # A collision-safe plan filename need not match its original task slug.
         owners = [name for path, name in linked_branches.items()
                   if input_path(path, plan).exists()]
@@ -223,20 +290,16 @@ def select(args):
             sys.exit("Branch is checked out in the main checkout; switch it off or choose another task.")
         if args.base:
             sys.exit("Existing checkout and explicit base conflict.")
-        if path != source and not path.is_relative_to(main_root):
-            sys.exit("Task checkout outside this workspace; open it separately.")
-        if (path.resolve() != path or Path(git("rev-parse", "--show-toplevel", cwd=path)) != path
-                or git("symbolic-ref", "HEAD", cwd=path) != ref):
-            sys.exit("Registered checkout does not match the task.")
-        if common_dir(path) != common_dir(source):
-            sys.exit("Registered checkout belongs to a different repository.")
-        if path != source:
-            check_inputs(source, inputs)
-        for name in inputs:
+        verify_registered(path, ref, source, main_root)
+        for name, owner in inputs:
+            compare = owner != path and not args.accept_task_input
+            if compare:
+                check_clean(owner, name, " Clean it, or rerun with --accept-task-input "
+                                         "to use the task checkout's version.")
             if not input_path(path, name).exists():
                 sys.exit(f"Missing task input: {name}")
-        if path != source and not args.accept_task_input:
-            check_current(source, ref, inputs)
+            if compare:
+                check_current(owner, name, ref)
         return path
     if not re.fullmatch(r"\.?[a-zA-Z0-9_-]+", args.directory) or args.directory.lower() == ".git":
         sys.exit("Use a single, dedicated worktree directory under the main checkout root.")
@@ -250,21 +313,31 @@ def select(args):
         sys.exit("Worktree folder contains tracked content.")
     start, track = start_point(source, branch, args.base)
     existing = start == ref
-    if existing and not args.branch:
-        sys.exit("Branch already exists. Confirm its identity with --branch.")
-    check_inputs(source, inputs, start, args.accept_task_input)
-    ensure_ignored(main_root, args.directory, trees,
+    if (existing or track) and not args.branch:
+        sys.exit(f"Branch already exists{' on a remote' if track else ''}: {branch}. "
+                 "Confirm its identity with --branch.")
+    for name, owner in inputs:
+        check_start(owner, name, start, args.accept_task_input)
+    ensure_ignored(main_root, main_root, args.directory, trees,
                    args.allow_exclude or args.directory == DEFAULT_DIRECTORY)
     options = [target, branch] if existing else ["-b", branch, target, start]
     if track:
         options.insert(0, "--track")
-    git("worktree", "add", *options, cwd=main_root)
+    try:
+        git("worktree", "add", *options, cwd=main_root)
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f"git worktree add failed with exit {exc.returncode}. Branch {branch} or checkout {target} "
+                 "may already exist. Fix the cause, such as a post-checkout hook, then rerun to resume.")
     return target
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task")
+    parser.add_argument("task", nargs="?", help="task slug to select or create a checkout for")
+    parser.add_argument("--find", action="store_true",
+                        help="print the registered checkout for --branch or --plan and change nothing")
+    parser.add_argument("--exclude", metavar="DIRECTORY",
+                        help="ensure this directory is git-ignored in the current checkout")
     parser.add_argument("--branch")
     parser.add_argument("--base")
     parser.add_argument("--existing", action="store_true",
@@ -272,26 +345,20 @@ if __name__ == "__main__":
     parser.add_argument("--linked", action="store_true",
                         help="require a linked worktree, refusing the main checkout")
     parser.add_argument("--accept-task-input", action="store_true",
-                        help="use the task branch or base revision's input version when it differs from the session checkout")
+                        help="use the task's input version when it differs from the named or session checkout")
     parser.add_argument("--plan",
                         help="plan file or OpenSpec change directory, checkout-relative or workspace-absolute")
     parser.add_argument("--input", action="append", default=[],
                         help="required input path, checkout-relative or workspace-absolute")
     parser.add_argument("--directory", default=DEFAULT_DIRECTORY)
     parser.add_argument("--allow-exclude", action="store_true",
-                        help="permit adding a custom worktree directory to the shared local Git exclude file")
-    parser.add_argument("--json", action="store_true",
-                        help="print JSON with path, branch and head instead of only the path")
+                        help="permit adding a directory to the shared local Git exclude file")
     args = parser.parse_args()
+    if (args.task is not None) + args.find + (args.exclude is not None) != 1:
+        parser.error("pass exactly one of a task slug, --find or --exclude")
+    for variable in GIT_LOCATION_VARS:
+        os.environ.pop(variable, None)
     try:
-        path = select(args)
-        if args.json:
-            print(json.dumps({
-                "path": str(path),
-                "branch": git("branch", "--show-current", cwd=path),
-                "head": git("rev-parse", "HEAD", cwd=path),
-            }))
-        else:
-            print(path)
+        print(find(args) if args.find else exclude(args) if args.exclude is not None else select(args))
     except (OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

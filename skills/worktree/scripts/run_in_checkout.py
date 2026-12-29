@@ -7,7 +7,13 @@ import sys
 from pathlib import Path
 
 
-VERIFY_EXIT = 125
+PROG = "run_in_checkout"
+GUARD_EXIT = 125
+# Git sets these inside hooks. Inherited values would redirect commands to another repository.
+GIT_LOCATION_VARS = (
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_SUPER_PREFIX", "GIT_GRAFT_FILE",
+)
 
 
 def git(*args, cwd):
@@ -16,8 +22,8 @@ def git(*args, cwd):
 
 
 def fail(message):
-    sys.stderr.write(str(message).rstrip("\n") + "\n")
-    sys.exit(VERIFY_EXIT)
+    sys.stderr.write(f"{PROG}: {message}".rstrip("\n") + "\n")
+    sys.exit(GUARD_EXIT)
 
 
 def is_linked(path):
@@ -59,9 +65,10 @@ def main(argv):
     split = argv.index("--") if has_sep else len(argv)
     options, command = argv[:split], argv[split + 1:]
     parser = argparse.ArgumentParser(
+        prog=PROG,
         description=__doc__,
-        epilog=f"Verification failures exit {VERIFY_EXIT} without running the command. "
-               "With no command or --shell, exit 0 after verification passes; "
+        epilog=f"Runner failures print '{PROG}:' on stderr and exit {GUARD_EXIT}, or 2 for invalid arguments, "
+               "without running the command. With no command or --shell, exit 0 after verification passes; "
                "otherwise return the command's exit status.")
     parser.add_argument("checkout", help="path to a checkout root")
     parser.add_argument("--branch", help="require this current branch")
@@ -74,17 +81,19 @@ def main(argv):
         parser.error("pass either --shell or a command after --, not both")
     if has_sep and not command:
         parser.error("pass a command after --, or omit -- to verify only")
+    for variable in GIT_LOCATION_VARS:
+        os.environ.pop(variable, None)
     try:
         cwd = verify(args)
     except (OSError, subprocess.CalledProcessError) as exc:
-        fail(str(exc))
+        fail(exc)
     if args.shell is None and not command:
         sys.exit(0)
     try:
         completed = subprocess.run(args.shell if args.shell is not None else command,
-                                   shell=args.shell is not None, cwd=cwd)
+                                   shell=args.shell is not None, cwd=cwd, env=dict(os.environ, PWD=str(cwd)))
     except OSError as exc:
-        sys.exit(f"Failed to start command: {exc}")
+        fail(f"Failed to start command: {exc}")
     sys.exit(completed.returncode if completed.returncode >= 0 else 128 - completed.returncode)
 
 
