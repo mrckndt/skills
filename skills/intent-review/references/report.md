@@ -65,7 +65,7 @@ Show all new Critical/High, then up to 5 Medium and 3 Low, ordered by severity a
 
 Always save, after printing the review in chat. The Report is the same review as two files: Markdown to keep and diff, HTML to read.
 
-1. **Exclude first:** apply Core Rule 2 for `/docs/reviews/`; create the directory only after `git check-ignore -q docs/reviews/x` succeeds.
+1. **Exclude first:** apply Core Rule 2 for `/docs/reviews/`; create `docs/reviews/` only after confirming it is git-excluded per Checkout scope.
 2. **Name:** `docs/reviews/<YYYY-MM-DD>-intent-review-<slug>.md` and `.html` with the same stem. `<slug>` is the branch name for the working tree or a branch, `pr-<n>` or `mr-<n>` for a PR/MR, or `<A>-<B>` (short SHAs or ref names) for a range; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `change`). If either file exists, append `-2`, `-3` and so on to the stem; never overwrite.
 3. **Markdown:** a metadata header, then the review exactly as printed:
 
@@ -80,4 +80,4 @@ Always save, after printing the review in chat. The Report is the same review as
    ```
 
 4. **HTML:** read and fill `<skill-dir>/references/report.html`, following all comments in it.
-5. **Tell the user:** end the chat output with one line giving both paths, the HTML first as a `file://` link with its absolute path.
+5. **Tell the user:** end the chat output with one line giving both absolute paths under `<checkout>`, the HTML first as a `file://` link.

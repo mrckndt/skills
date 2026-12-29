@@ -6,9 +6,9 @@ Group unresolved failures into dependency clusters by shared files, symbols, run
 
 Apply the protection, Source of Truth and reproduction gates and status mapping in `SKILL.md` Steps 3-4 before any edit.
 
-Preflight `scratch/field-test-fix/<slug>/<run>/patch/` (if `scratch/` exists, otherwise `tmp/field-test-fix/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: check `git check-ignore -q <dir>/x`, add an anchored local exclude to `git rev-parse --git-path info/exclude` only with upfront permission and recheck; pass `patch_dir` only when that check succeeds, and omit `patch_dir` otherwise (never prompt mid-run). Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
+Preflight `scratch/field-test-fix/<slug>/<run>/patch/` in `<checkout>` (if `scratch/` exists there, otherwise `tmp/field-test-fix/<slug>/<run>/patch/`) in Step 1 before `field-test` runs: confirm the directory is git-ignored per Checkout scope with upfront exclude permission, then pass `patch_dir` as its absolute path when that check succeeds and omit `patch_dir` otherwise (never prompt mid-run). Run dependent diagnosis through the Skill tool with "diagnosing-bugs" in the main session using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair` with a brief carrying:
 
-- the technical decision principles verbatim, exact checkout path, branch, current expected HEAD, cluster item IDs, authorized paths and optional `patch_dir`;
+- the technical decision principles verbatim, `<checkout>` (absolute checkout path), branch, current expected HEAD, the [Checkout scope](../../worktree/references/checkout-scope.md) brief line with absolute paths, cluster item IDs, authorized paths and optional `patch_dir` (absolute paths);
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
 - repository rules applicable at the tested revision, the protection and Source of Truth holds from `SKILL.md`, and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, field-test redaction format, a cleanup manifest for every resource created and cleanup on every exit;
 - runtime-only proof: never authorize `Static proof`; leave commits, pushes and checkout changes to the main session; return any newly discovered protected or Source of Truth remedy unedited as `blocked` with `proposed_remedy`.
@@ -28,7 +28,7 @@ Include a case when uncertain whether it is affected. Record the chosen set and 
 
 Dispatch fresh-context verifier subagents for independent case sets or sandbox environments; run shared-resource cases sequentially or against separate copies. Follow the verifier isolation rules in [field-test execution rules](../../field-test/references/execution.md) and provide only:
 
-- the repaired checkout revision and HEAD, artifact path or digest, and build or run commands;
+- `<checkout>` (absolute repaired checkout path) with the Checkout scope brief line, the repaired checkout revision and HEAD, absolute artifact/run paths and digest, and build or run commands to run in `<checkout>`;
 - the frozen case entries, including Goal, Surface, Condition, Expectation Source, expected outcome, Boundary map and minimal reproduction;
 - the failed, affected, regression and repository test commands to run;
 - sandbox, project-root write, redaction and cleanup constraints.
@@ -37,11 +37,11 @@ Never give verifiers diagnosis hypotheses, fix explanations, prior reports or re
 
 ## Report
 
-Preflight `docs/reviews/` with `git check-ignore -q docs/reviews/x`; add an anchored `/docs/reviews/` entry to `git rev-parse --git-path info/exclude` only with permission and recheck. If it still is not ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
+Preflight `docs/reviews/` in `<checkout>` per Checkout scope (add an anchored `/docs/reviews/` exclude entry only with permission and recheck). If it is not git-ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` in `<checkout>` by absolute path without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
 
 Include:
 
-- **Outcome**: branch, final revision and commits, rounds used, fixed defects and remaining failures;
+- **Outcome**: `<checkout>`, branch, tested revision, final revision and commits, rounds used, fixed defects and remaining failures;
 - **Field test**: link to the base report, scope, artifact digest and Boundary gaps;
 - **Defects**: each Confirmed Defect with case id, status (`Fixed`, `Still failing`, `Repair blocked`, `Repair unverified`, `Needs approval`, `Asked`, `Skipped`), commit and verification evidence; separate unresolved and Unconfirmed items;
 - **Human decisions**: `Asked`, `Needs approval` with the proposed change, and `Skipped` items with reasons;

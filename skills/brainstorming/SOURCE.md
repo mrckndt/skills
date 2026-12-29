@@ -15,6 +15,7 @@ Adapted from Matt Pocock's `grilling`.
 - Replace the question format `❓ **Q1** - **<title>**: <body>` with `**N. <title>**`, a blank line, and the body.
 - Replace the recommendation arrow `➡️` with `->`.
 - List multiple choices as `a)`, `b)`, `c)` with the recommended choice first and marked `(Recommended)`, and state that the lettered form is used only when a question has multiple choices.
+- Reference Checkout scope from `SKILL.md` and give fact-finding sub-agents `<checkout>` and its brief line when a task checkout is active.
 
 ## Unmodified files
 

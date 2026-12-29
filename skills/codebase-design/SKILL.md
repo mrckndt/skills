@@ -7,7 +7,7 @@ description: Shared vocabulary for designing deep modules. Use when the user wan
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
 
-Read and apply the [technical decision principles](references/technical-decisions.md). Include them verbatim in each delegated design brief.
+Read and apply the [technical decision principles](references/technical-decisions.md). Include them verbatim in each delegated design brief. When a task checkout is active, give each delegated design agent `<checkout>` and the Checkout scope brief line from [Checkout scope](../worktree/references/checkout-scope.md).
 
 ## Glossary
 

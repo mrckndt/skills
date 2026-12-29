@@ -9,7 +9,7 @@ For the default spec-driven schema:
 - Each `### Requirement:` is a goal. Each `#### Scenario:` is a check: use its trigger and expected outcome, not just the title.
 - `tasks.md` tracks implementation and verification work. Connect tasks to the relevant scenarios. A checked box is not proof that a scenario passes.
 
-For other schemas use the configured artifacts. If there are no scenarios, derive checks from stated behavior, marking any inference. Do not invent missing tasks or silently skip missing required artifacts. After changing artifacts, run `openspec validate "<id>" --type change --strict` when available, retaining the selected store. This checks the artifacts, not the implementation.
+For other schemas use the configured artifacts. If there are no scenarios, derive checks from stated behavior, marking any inference. Do not invent missing tasks or silently skip missing required artifacts. After changing artifacts, run `openspec validate "<id>" --type change --strict` in `<checkout>` per Checkout scope when available, retaining the selected store. This checks the artifacts, not the implementation.
 
 ## Stable IDs for tests and reviews
 

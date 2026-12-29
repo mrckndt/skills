@@ -1,3 +1,7 @@
+import contextlib
+import io
+import json
+import os
 import runpy
 import subprocess
 import sys
@@ -9,6 +13,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "skills/worktree/scripts/select_checkout.py"
+RUNNER = ROOT / "skills/worktree/scripts/run_in_checkout.py"
+PYTHON = [sys.executable, "-I", "-S", "-B", "-X", "utf8"]
 
 
 class CheckoutTests(unittest.TestCase):
@@ -19,8 +25,9 @@ class CheckoutTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.repo = Path(directory.name)
         self.git("init", "-q", "-b", "main")
-        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
-                 "commit", "--allow-empty", "-qm", "baseline")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.org")
+        self.git("commit", "--allow-empty", "-qm", "baseline")
 
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
@@ -28,8 +35,8 @@ class CheckoutTests(unittest.TestCase):
     def select(self, *args, cwd=None, fails=False, allow_exclude=True):
         if allow_exclude:
             args += ("--allow-exclude",)
-        result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", TOOL, *args],
-                                cwd=cwd or self.repo, capture_output=True, encoding="utf-8")
+        result = subprocess.run([*PYTHON, TOOL, *args], cwd=cwd or self.repo,
+                                capture_output=True, encoding="utf-8")
         if fails:
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(result.stdout)
@@ -48,7 +55,7 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual((first / "plan.md").read_text(), "not committed")
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertEqual(self.git("branch", "--show-current"), "main")
-        self.assertIn("linked", self.select("three", cwd=second, fails=True))
+        self.assertIn("--base", self.select("three", cwd=second, fails=True))
 
     def test_custom_path_and_existing_branch(self):
         self.git("branch", "topic/export")
@@ -94,8 +101,7 @@ class CheckoutTests(unittest.TestCase):
     def test_remote_only_task_uses_the_fetched_tip_without_fetching(self):
         self.git("remote", "add", "origin", ".")
         self.git("update-ref", "refs/remotes/origin/feat/export", "HEAD")
-        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
-                 "commit", "--allow-empty", "-qm", "different local tip")
+        self.git("commit", "--allow-empty", "-qm", "different local tip")
         args = ("export", "--branch", "feat/export")
         self.assertIn("base", self.select(*args, "--base", "main", fails=True))
         checkout = self.select(*args)
@@ -129,6 +135,22 @@ class CheckoutTests(unittest.TestCase):
         for path in ("missing.md", "../outside", "/outside"):
             self.select("export", "--plan", path, fails=True)
         self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_workspace_absolute_inputs_are_normalized(self):
+        task = self.select("export", "--branch", "topic/export")
+        plan = task / "docs/plans/export.md"
+        plan.parent.mkdir(parents=True)
+        plan.write_text("# Export plan\n")
+        self.assertEqual(self.select("export-plan", "--plan", str(plan)), task)
+        (self.repo / "spec.md").write_text("spec\n")
+        self.git("add", "spec.md")
+        self.git("commit", "-qm", "spec")
+        other = self.select("other", "--input", str(self.repo / "spec.md"))
+        self.assertEqual(other, self.repo / ".worktrees/other")
+        self.assertEqual((other / "spec.md").read_text(), "spec\n")
+        error = self.select("outside", "--input", str(self.repo.parent / "outside.md"), fails=True)
+        self.assertIn("workspace checkout", error)
+        self.assertFalse(self.git("branch", "--list", "feat/outside"))
 
     def test_unrelated_feature_needs_explicit_base(self):
         self.git("switch", "-qc", "feat/unrelated")
@@ -192,8 +214,7 @@ class CheckoutTests(unittest.TestCase):
     def test_session_docs_stay_with_the_task_that_owns_them(self):
         (self.repo / "GLOSSARY.md").write_text("old term")
         self.git("add", "GLOSSARY.md")
-        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
-                 "commit", "-qm", "glossary")
+        self.git("commit", "-qm", "glossary")
         task = self.select("export")
         (self.repo / "GLOSSARY.md").write_text("new term")
         args = ("--input", "GLOSSARY.md")
@@ -208,8 +229,7 @@ class CheckoutTests(unittest.TestCase):
         def commit(text, checkout=self.repo):
             (checkout / "GLOSSARY.md").write_text(text)
             self.git("-C", checkout, "add", "GLOSSARY.md")
-            self.git("-C", checkout, "-c", "user.name=Test", "-c", "user.email=test@example.org",
-                     "commit", "-qm", text)
+            self.git("-C", checkout, "commit", "-qm", text)
 
         commit("old term")
         task = self.select("export")
@@ -218,6 +238,7 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(self.select(*args), task)
         commit("new term")
         self.assertIn("changed since", self.select(*args, fails=True))
+        self.assertEqual(self.select(*args, "--accept-task-input"), task)
         self.assertEqual(self.select("export"), task)
         self.assertEqual(self.select(*args, cwd=task), task)
         commit("new term", task)
@@ -269,21 +290,145 @@ class CheckoutTests(unittest.TestCase):
             self.assertNotIn("Traceback", message)
         self.assertFalse(self.git("branch", "--list", "feat/x"))
 
-    def test_other_tasks_from_a_task_checkout_point_to_the_main_checkout(self):
+    def test_other_tasks_selected_from_a_linked_worktree_never_nest_or_move_session(self):
         first = self.select("one")
-        self.select("two")
-        for task in ("two", "three"):
-            with self.subTest(task=task):
-                error = self.select(task, cwd=first, fails=True)
-                self.assertIn("main checkout", error)
-                self.assertIn(str(self.repo), error)
+        second = self.select("two")
+        self.assertEqual(self.select("two", cwd=first), second)
+        # New task from a non-default linked checkout needs --base and lands under main root.
+        self.assertIn("--base", self.select("three", cwd=first, fails=True))
+        third = self.select("three", "--base", "main", cwd=first)
+        self.assertEqual(third, self.repo / ".worktrees/three")
+        self.assertEqual(self.git("-C", third, "rev-parse", "HEAD"), self.git("rev-parse", "main"))
+        self.assertEqual(self.git("-C", third, "branch", "--show-current"), "feat/three")
+        self.assertEqual(self.git("-C", first, "branch", "--show-current"), "feat/one")
+        self.assertEqual(self.git("-C", self.repo, "branch", "--show-current"), "main")
+
+    def test_session_subdirectory_and_source_inputs_used_for_selection(self):
+        (self.repo / "GLOSSARY.md").write_text("baseline term")
+        self.git("add", "GLOSSARY.md")
+        self.git("commit", "-qm", "glossary")
+        task = self.select("one")
+        subdir = task / "docs" / "sub"
+        subdir.mkdir(parents=True)
+        # Session inside a linked worktree subdirectory: dirty input in that checkout is caught,
+        # while main's clean copy is irrelevant to where the session is.
+        (task / "GLOSSARY.md").write_text("uncommitted in session checkout")
+        self.assertIn("dirty", self.select(
+            "two", "--base", "main", "--input", "GLOSSARY.md", cwd=subdir, fails=True))
+        self.assertEqual((self.repo / "GLOSSARY.md").read_text(), "baseline term")
+
+        self.git("-C", task, "checkout", "--", "GLOSSARY.md")
+        clean = self.select("two", "--base", "main", "--input", "GLOSSARY.md", cwd=subdir)
+        self.assertEqual(clean, self.repo / ".worktrees/two")
+        self.assertEqual((clean / "GLOSSARY.md").read_text(), "baseline term")
+
+    def test_select_json_reports_path_branch_and_head(self):
+        result = subprocess.run(
+            [*PYTHON, str(TOOL), "export", "--json"],
+            cwd=self.repo, capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(Path(data["path"]), self.repo / ".worktrees/export")
+        self.assertEqual(data["branch"], "feat/export")
+        self.assertEqual(data["head"], self.git("rev-parse", "HEAD"))
+
+    def run_runner(self, checkout, *args, cwd=None):
+        return subprocess.run(
+            [*PYTHON, str(RUNNER), str(checkout), *args],
+            cwd=cwd or self.repo, capture_output=True, encoding="utf-8")
+
+    def test_runner_executes_in_target_checkout_from_any_caller_cwd(self):
+        task = self.select("one")
+        other = self.select("two")
+        result = self.run_runner(
+            task, "--", sys.executable, "-c", "import os; print(os.getcwd())", cwd=other)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), str(task.resolve()))
+        shell = self.run_runner(task, "--branch", "feat/one", "--shell", "git rev-parse --show-toplevel")
+        self.assertEqual(shell.returncode, 0, shell.stderr)
+        self.assertEqual(shell.stdout.strip(), str(task.resolve()))
+
+    def test_runner_verification_guards_exit_125_without_running_command(self):
+        task = self.select("one")
+        marker = task / "should-not-exist"
+        commands = (
+            ("--branch", "feat/wrong", "--", "touch", str(marker)),
+            ("--head", "0" * 40, "--", "touch", str(marker)),
+        )
+        for args in commands:
+            result = self.run_runner(task, *args)
+            self.assertEqual(result.returncode, 125, result.stderr)
+            self.assertFalse(marker.exists())
+        self.git("commit", "--allow-empty", "-qm", "advance main")
+        self.assertEqual(self.run_runner(
+            task, "--head", self.git("rev-parse", "HEAD"), "--", "touch", str(marker)).returncode, 125)
+        self.assertEqual(self.run_runner(self.repo / "missing", "--", "touch", str(marker)).returncode, 125)
+        self.assertEqual(self.run_runner(self.repo, "--linked", "--", "touch", str(marker)).returncode, 125)
+        self.assertEqual(self.run_runner(task, "--clean", "--", "git", "status").returncode, 0)
+        (task / "dirty.txt").write_text("x")
+        self.assertEqual(self.run_runner(task, "--clean", "--", "touch", str(marker)).returncode, 125)
+        # A subdirectory of a checkout is rejected rather than silently running in its parent root.
+        (task / "sub").mkdir()
+        self.assertEqual(self.run_runner(task / "sub", "--", "touch", str(marker)).returncode, 125)
+        self.assertFalse(marker.exists())
+
+    def test_runner_returns_command_exit_status_and_allows_stay_on_main(self):
+        self.assertEqual(self.run_runner(self.repo, "--branch", "main", "--clean",
+                                         "--", sys.executable, "-c", "import sys; sys.exit(7)").returncode, 7)
+
+    def test_runner_linked_check_accepts_linked_worktree_and_old_git_listing(self):
+        task = self.select("one")
+        self.assertEqual(self.run_runner(task, "--linked", "--", sys.executable, "-c", "pass").returncode, 0)
+        main_checkout = runpy.run_path(str(RUNNER))["main_checkout"]
+        listing = subprocess.check_output(["git", "worktree", "list", "--porcelain"], cwd=self.repo)
+        unsupported = subprocess.CalledProcessError(129, "git worktree list --porcelain -z")
+        with patch("subprocess.check_output", side_effect=[unsupported, listing]) as git:
+            self.assertEqual(main_checkout(task), self.repo.resolve())
+            self.assertNotIn("-z", git.call_args.args[0])
+        malformed = listing.replace(b"task repo", b"task\nrepo")
+        with patch("subprocess.check_output", side_effect=[unsupported, malformed]), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                main_checkout(task)
+            self.assertEqual(raised.exception.code, 125)
+
+    def test_existing_flag_requires_local_branch(self):
+        error = self.select("missing", "--branch", "feat/missing", "--existing", fails=True)
+        self.assertIn("does not exist", error)
+        self.assertFalse((self.repo / ".worktrees/missing").exists())
+        self.assertEqual(self.git("branch", "--list", "feat/missing"), "")
+        self.git("branch", "topic/export")
+        checkout = self.select("export", "--branch", "topic/export", "--existing")
+        self.assertEqual(checkout, self.repo / ".worktrees/export")
+        self.assertIn("does not exist", self.select("missing", "--plan", "plan.md", "--existing", fails=True))
+
+    def test_resumes_external_linked_worktree_from_itself_but_not_from_main(self):
+        with tempfile.TemporaryDirectory(dir=self.repo.parent) as sibling:
+            external = Path(sibling) / "external"
+            self.git("worktree", "add", "-q", "-b", "feat/ext", str(external), "HEAD")
+            self.assertEqual(
+                self.select("ext", "--branch", "feat/ext", "--existing", cwd=external), external)
+            self.assertIn("outside", self.select(
+                "ext", "--branch", "feat/ext", "--existing", fails=True))
+
+    def test_existing_plan_requires_confirming_an_existing_local_branch(self):
+        (self.repo / "docs/plans").mkdir(parents=True)
+        (self.repo / "docs/plans/export.md").write_text("# Export plan\n")
+        self.git("add", "docs/plans/export.md")
+        self.git("commit", "-qm", "plan")
+        self.git("branch", "feat/export")
+        error = self.select("export", "--plan", "docs/plans/export.md", "--existing", fails=True)
+        self.assertIn("Branch already exists", error)
+        checkout = self.select(
+            "export", "--branch", "feat/export", "--plan", "docs/plans/export.md", "--existing")
+        self.assertEqual(checkout, self.repo / ".worktrees/export")
+        self.assertEqual(self.git("-C", checkout, "branch", "--show-current"), "feat/export")
 
     def test_leaves_unrelated_dirty_files_behind_but_checks_required_versions(self):
         self.git("branch", "older")
         (self.repo / "spec.md").write_text("original")
         self.git("add", "spec.md")
-        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
-                 "commit", "-qm", "input")
+        self.git("commit", "-qm", "input")
         (self.repo / "draft.md").write_text("leave me")
         self.select("old", "--base", "older", "--input", "spec.md", fails=True)
         task = self.select("fresh", "--input", "spec.md")
@@ -293,10 +438,18 @@ class CheckoutTests(unittest.TestCase):
         self.git("add", "spec.md")
         self.assertIn("dirty", self.select("next", "--input", "spec.md", fails=True))
 
+    def test_selector_outside_git_fails_without_output(self):
+        with tempfile.TemporaryDirectory(dir=self.repo.parent) as folder:
+            env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(self.repo.parent))
+            result = subprocess.run(
+                [*PYTHON, TOOL, "task"], cwd=folder, env=env,
+                capture_output=True, encoding="utf-8")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+
     def test_no_branch_created_if_exclusion_is_overridden(self):
         (self.repo / ".gitignore").write_text("!.worktrees/\n!.worktrees/**\n")
         self.git("add", ".gitignore")
-        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
-                 "commit", "-qm", "project exclusion")
+        self.git("commit", "-qm", "project exclusion")
         self.assertIn("ignored", self.select("one", fails=True))
         self.assertEqual(self.git("branch", "--list", "feat/one"), "")

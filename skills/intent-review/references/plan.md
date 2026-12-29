@@ -68,7 +68,7 @@ Ready to build: tell the coding agent to implement the plan, with the goals, out
 
 Leave the plan untouched. Save the review as Markdown + HTML in `docs/reviews/`, so later `intent-review review` runs never see it in diffs or intent sources:
 
-1. **Exclude first:** apply Core Rule 2 for `/docs/reviews/`; create the directory only after `git check-ignore -q docs/reviews/x` succeeds.
+1. **Exclude first:** apply Core Rule 2 for `/docs/reviews/`; create `docs/reviews/` only after confirming it is git-excluded per Checkout scope.
 2. **Name:** `docs/reviews/<YYYY-MM-DD>-intent-review-plan-<slug>.md` and `.html` with the same stem. `<slug>` comes from the plan filename, OpenSpec change id or short topic name; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `plan`). If either file exists, append `-2`, `-3` and so on; never overwrite.
 3. **Markdown:** a short metadata header, then the review exactly as printed:
 
@@ -82,4 +82,4 @@ Leave the plan untouched. Save the review as Markdown + HTML in `docs/reviews/`,
    ```
 
 4. **HTML:** read and fill `<skill-dir>/references/plan-report.html`, following all comments in it.
-5. **Tell the user:** end the chat output with one line giving both paths, the HTML first as a `file://` link with its absolute path.
+5. **Tell the user:** end the chat output with one line giving both absolute paths under `<checkout>`, the HTML first as a `file://` link.

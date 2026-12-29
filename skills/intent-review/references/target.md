@@ -1,6 +1,6 @@
 # Resolve the Target
 
-Use read-only `git` (and the host's PR/MR CLI, such as `gh` or `glab`, when reviewing a PR/MR by number or URL). In `plan` mode, resolve `<base>` (for base-revision rules) and skip the diff steps below. In `review` mode, look only at file names and line counts here; build intent before reading any hunks.
+Run every command below in `<checkout>` per Checkout scope. Use read-only `git` (and the host's PR/MR CLI, such as `gh` or `glab`, when reviewing a PR/MR by number or URL). In `plan` mode, resolve `<base>` (for base-revision rules) and skip the diff steps below. In `review` mode, look only at file names and line counts here; build intent before reading any hunks.
 
 | Target | `<base>` | Diff |
 |---|---|---|
