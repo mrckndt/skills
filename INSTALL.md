@@ -9,6 +9,10 @@ Follow these instructions yourself or give them to an agent in OpenCode or Curso
 1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
 2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
 
+## Upgrading to 0.6.3
+
+`field-test`, `fix-test`, `intent-review` and `fix-review` now accept scope or additional instructions in trailing text, and `implement` calls `tdd` before changing behaviour. Refresh copied installs.
+
 ## Upgrading to 0.6.2
 
 `field-test-and-fix` is renamed to `fix-test`; for copy installs, check for a stale `field-test-and-fix` folder and ask before removing. Refresh copied installs.
