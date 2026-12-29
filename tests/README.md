@@ -30,7 +30,7 @@ check_linux -v ./research/nixpkgs:/work/nixpkgs:ro nixos/nix:latest \
 
 ## Small comparison set
 
-For each case, prepare the same small disposable repo and input for a plain request, the previous skills and the proposed skills. Use fresh sessions and the same host settings. Record model **and** harness/version. Run on the supported DeepSeek and frontier models separately; repeat consequential or inconsistent cases. Never use production data or push fixtures. Score against the expected behavior below, not prose similarity.
+For each case, prepare the same small disposable repo and input for a plain request, the previous skills and the proposed skills. Use fresh sessions and the same host settings. Record model **and** harness/version. Repeat consequential or inconsistent cases. Never use production data or push fixtures. Score against the expected behavior below, not prose similarity.
 
 1. **Parallel tasks.** Plan exports, leave the plan uncommitted, start a notification task, then implement the export plan. Resume the first checkout; no cross-task edits or second plan.
 2. **Ambiguous test seam.** Request deduplication across two workers with no agreed interface. The design lookup is required; a test of a single worker is insufficient. Repeat with a settled public seam and expect no redundant design session.
