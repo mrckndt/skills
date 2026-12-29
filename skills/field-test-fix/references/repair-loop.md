@@ -33,7 +33,7 @@ Dispatch fresh-context verifier subagents for independent case sets or sandbox e
 - the failed, affected, regression and repository test commands to run;
 - sandbox, project-root write, redaction and cleanup constraints.
 
-Never give verifiers diagnosis hypotheses, fix explanations, prior reports or repair rationale. They must not edit source or fix failures. Ask them to return per-case verdicts with commands, evidence, any new reproduction, environment differences, resources created and removed, and cleanup status. A verifier-reproduced mismatch grounded in an Expectation Source is a Confirmed Defect for the next round; unreproduced failures are not confirmed; a blocked verification leaves the repair `Repair unverified` and the case unresolved. `Fixed` requires fresh-verifier passing verdicts for every failed and affected case with no regression. Report anything not rerun as residual risk.
+Withhold diagnosis hypotheses, fix explanations, prior reports and repair rationale from verifiers. Keep verifiers read-only and out of repairs: they return per-case verdicts with commands, evidence, any new reproduction, environment differences, resources created and removed, and cleanup status. A verifier-reproduced mismatch grounded in an Expectation Source is a Confirmed Defect for the next round; unreproduced failures are not confirmed; a blocked verification leaves the repair `Repair unverified` and the case unresolved. `Fixed` requires fresh-verifier passing verdicts for every failed and affected case with no regression. Report anything not rerun as residual risk.
 
 ## Report
 

@@ -16,7 +16,7 @@ Read `Input` above if substituted; otherwise take the text after `explain-me` in
 
 Follow any audience, depth or focus the user names. Otherwise write for a systems-minded reader who understands architecture, I/O, state, permissions and scaling, but does not read application code day-to-day:
 
-- Make components, data flows, trust boundaries and consequences the subjects of sentences. Do not narrate call chains. Quote code only when asked or when the snippet itself is the subject.
+- Make components, data flows, trust boundaries and consequences the subjects of sentences, and keep call chains out of the prose. Quote code only when asked or when the snippet itself is the subject.
 - Put exact locations at the end of a line as a trailing reference (for example: "adds a public refund route - `api/refunds.ts` (`createRefund`)").
 - Define a practical mechanism (N+1 query, race condition, idempotent) in one short clause on first use.
 
@@ -36,7 +36,7 @@ For anything in a repo, use `GLOSSARY.md` vocabulary when present, flag verified
   - Read [Resolve the Target](../intent-review/references/target.md) and use its target table, its rules for reading a target that is not checked out, and the `docs/reviews/` exclusion. Ignore its plan-mode, review-mode, handoff and verdict notes.
   - For a PR/MR that is not checked out, explain from the host CLI diff alone. State that and any other limitation on the page and in chat.
 - **Doc or plan:** explain what it says and why it matters, and check its claims about the repo against the source.
-- **General concept:** do not trace the repo or invent source locations. Look up version-specific or fast-moving facts when web access is available and cite them. Mark what you could not verify.
+- **General concept:** explain the concept without tracing repo code or inventing source locations. Look up version-specific or fast-moving facts when web access is available and cite them. Mark what you could not verify.
 
 With no topic, explain the current changes. If there are none, the target cannot be resolved or the subject is unclear, ask one question and write nothing.
 

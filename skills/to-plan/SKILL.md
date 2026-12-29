@@ -45,7 +45,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 ## Authoring Rules
 
 - **No restatement:** goals say why, behavior says what and checks say how to prove it. State each behavior once across those sections.
-- Use one stable ID per observable requirement and a separate ID for each check. Preserve IDs across revisions; never reuse retired IDs. Link every check to a goal. Cover failure, boundary and preservation cases where relevant. Walk the source once more for omissions.
+- Use one stable ID per observable requirement and a separate ID for each check. Preserve IDs across revisions and give new requirements IDs unused in any prior revision. Link every check to a goal. Cover failure, boundary and preservation cases where relevant. Walk the source once more for omissions.
 - Example: `G1 Prevent duplicate refunds` → `C1 (G1) Two simultaneous requests cause exactly one refund`. A checkbox is not evidence.
 - Include build sequence only when ordering matters.
 - **Tables over prose** for states, edge cases, and decision/trade-off pairs.

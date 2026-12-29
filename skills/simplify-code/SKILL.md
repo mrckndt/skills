@@ -24,14 +24,14 @@ Apply [Checkout scope](../worktree/references/checkout-scope.md):
 ## Process
 
 1. In `<checkout>`, use [shared criteria](references/criteria.md). Check the target diff against documented repo standards and all [twelve Fowler smells](references/smells.md). Apply the [human-review policy](../intent-review/references/policy.md) to each proposed remedy.
-2. Keep only improvements that demonstrably reduce a concrete maintenance burden. Prefer the smallest local change. Similar syntax alone does not justify abstraction. If nothing qualifies, make no edits.
+2. Keep only candidates that meet the criteria, preferring the smallest local change. If nothing qualifies, make no edits.
 3. **Classify and continue.** Never pause for approval during a pass; report `Asked`, `Needs approval` or `Skipped` items to the caller and continue.
    - **Refactor-only:** unprotected improvements eligible for step 4; list protected changes as `Needs approval` without applying them.
-   - **Structural change:** changing a module's interface or seam, or needing edits outside the target diff. Do not edit; list it as `Skipped` with a pointer to `improve-codebase-architecture` or `to-plan`.
+   - **Structural change:** changing a module's interface or seam, or needing edits outside the target diff. Skip the edit and list it as `Skipped` with a pointer to `improve-codebase-architecture` or `to-plan`.
    - **Feature or component removal:** deleting a path, flag, mode, fallback, alias, public behavior, or an unrequested component. List it as `Needs approval`; never remove it without explicit approval.
 4. **Apply in small batches (skip when `--report` is set).** One standard/smell or tightly related group at a time. Run focused tests, typecheck, and lint for the changed area after each batch. Leave final verification and commits to the caller. When standalone, run the full suite if no focused command exists.
-5. **Preserve behavior.** If a cleanup would change an observable result, contract, error mode, or performance guarantee, list it as `Skipped` instead of editing. Do not halt the rest of the pass.
-6. **Report.** Separate documented violations from judgment calls. List applied (or candidates under `--report`), asked, needs approval and skipped items with location, concrete consequence and verification. Use `Asked` only when a question was actually put to the user; use `Needs approval` for candidates that still need authorization. Never commit in a reviewer's place.
+5. **Preserve behavior.** If a cleanup would change an observable result, contract, error mode, or performance guarantee, list it as `Skipped` instead of editing and continue the pass.
+6. **Report.** Separate documented violations from judgment calls. List applied (or candidates under `--report`), asked, needs approval and skipped items with location, concrete consequence and verification. Use `Asked` only when a question was actually put to the user; use `Needs approval` for candidates that still need authorization. Leave commits to the caller.
 
 ## Safety
 

@@ -66,7 +66,7 @@ Record the Boundary for each dependency a case exercises, not one label for the 
 | `contract twin` | Local service implementing the documented contract and negative cases | Client, protocol, error handling and state behavior against that contract | Synthetic; record the contract source and unmodeled behavior |
 | `fake` | Local stub or injected fake | Only the client branch it exercises | Synthetic; do not claim protocol or provider behavior |
 
-A fake that accepts every credential or response proves plumbing, not security. State what each Boundary leaves unproven. Record external Boundaries and downloads in the plan before execution, including what the user authorized; otherwise use a local twin or fake where that answers the question, or mark the case Blocked. Package registry and network downloads are external dependencies, not implicitly authorized.
+A fake that accepts every credential or response proves plumbing, not security. State what each Boundary leaves unproven. Use synthetic consumers and contract twins by default. Record external services, provider sandboxes, accounts, credentials, downloads and paid calls and the user's preflight authorization for them in the plan before execution; use them only within that authorization, otherwise use a local twin or fake where that answers the question, or mark the case Blocked. Package registry and network downloads are external dependencies, not implicitly authorized.
 
 ## Plan record
 

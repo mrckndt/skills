@@ -22,9 +22,9 @@ Ask if missing or ambiguous. Reject conflicting targets or invalid refs. Resolve
 
 ## Review
 
-Apply [review policy](../intent-review/references/policy.md) separately, even if no bug is found. Give one fresh read-only reviewer `<checkout>`, the Checkout scope brief line, resolved base, target and diff commands, applicable base rules and the absolute installed [Codex rubric](references/rubric.md). Require inspecting call sites and relevant tests to confirm each candidate finding is real before reporting it, and returning the rubric's JSON only. No web, nested agents, edits or questions. With `--spec`, pass the named plan or OpenSpec proposal/design/scenarios to interpret intended behavior, not to audit completeness. If isolation is unavailable, disclose it.
+Apply [review policy](../intent-review/references/policy.md) separately, even if no bug is found. Give one fresh read-only reviewer `<checkout>`, the Checkout scope brief line, resolved base, target and diff commands, applicable base rules and the absolute installed [Codex rubric](references/rubric.md). Require inspecting call sites and relevant tests to confirm each candidate finding is real before reporting it, and returning the rubric's JSON only. Give the reviewer only local read access and the task brief; it works alone, asks no questions and makes no edits. With `--spec`, pass the named plan or OpenSpec proposal/design/scenarios to interpret intended behavior, not to audit completeness. If isolation is unavailable, disclose it.
 
-Parse the response with a JSON parser. Require the rubric fields and types, including valid locations, line ranges and confidence scores. `priority` may be absent, null or an integer 0-3. On interruption, malformed output or incomplete review, clearly report that limitation; never convert it to zero findings.
+Parse the response with a JSON parser. Require the rubric fields and types, including valid locations, line ranges and confidence scores. `priority` may be absent, null or an integer 0-3. On interruption, malformed output or incomplete review, clearly report that limitation as a failed review, distinct from zero findings.
 
 ## Present
 

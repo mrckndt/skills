@@ -33,7 +33,9 @@ class DistributionTests(unittest.TestCase):
         skills = ROOT / "skills"
         reference = skills / "codebase-design/references/technical-decisions.md"
         rule = reference.read_text(encoding="utf-8").strip()
-        self.assertTrue(rule.startswith("When making technical decisions,"))
+        principle, separator, _ = rule.partition(" Include these principles verbatim")
+        self.assertTrue(separator)
+        self.assertTrue(principle.startswith("When making technical decisions,"))
         for skill in ("implement", "implement-fix", "to-plan", "tdd", "intent-review-fix", "diagnosing-bugs",
                       "simplify-code", "brainstorming", "codebase-design", "domain-modeling",
                       "improve-codebase-architecture", "field-test", "field-test-fix"):
@@ -42,7 +44,7 @@ class DistributionTests(unittest.TestCase):
                 text = (folder / "SKILL.md").read_text(encoding="utf-8")
                 links = re.findall(r"\]\(([^)]+technical-decisions\.md)\)", text)
                 self.assertEqual([(folder / link).resolve() for link in links], [reference])
-                self.assertNotIn(rule, text)
+                self.assertNotIn(principle, text)
 
     def test_interview_entry_points(self):
         skills = ROOT / "skills"

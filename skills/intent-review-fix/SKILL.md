@@ -6,7 +6,7 @@ argument-hint: "[--yolo] [--no-simplify] [--max-rounds <1|2>] [branch | handoff.
 
 # Intent review fix
 
-Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md). Include them verbatim in each fixer's instructions.
+Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
 Input: `$ARGUMENTS`
 
@@ -49,7 +49,7 @@ Use `--previous` after each changed round, comparing the final revision with the
    - For each selected defect or same-cause cluster (shared root cause and remedy), brief the fixer with `<checkout>`, branch, current expected head, the Checkout scope brief line, selected items only, frozen intent, rules, holds, human instructions, violated invariant, authorized paths, proof rules and a git-excluded `patch_dir` in `<run-dir>` (all paths absolute); pass selected evidence only and keep reviewer reasoning out.
    - Authorize static fallback only for items with no runtime loop.
    - Tell the fixer to call the Skill tool with "diagnosing-bugs" for that item using its `Embedded repair` section: inspect sibling sites in scope, make the smallest coherent fix and prefer removing unnecessary local indirection to adding machinery.
-   - Keep tests and guards intact, edit only authorized paths, leave commits to the main session and never push. Stop on unexpected scope, policy or checkout changes.
+   - Keep tests and guards intact, edit only authorized paths, and leave commits and pushes to the main session. Stop on unexpected scope, policy or checkout changes.
 2. **Verify and commit between clusters.**
    - Only the main session commits. Start each item from clean expected HEAD; after a main-session commit, give the next item the new expected HEAD.
    - After each worker return, check branch, HEAD, authorized paths, tests and probe/mutation cleanup.
@@ -64,4 +64,4 @@ Use `--previous` after each changed round, comparing the final revision with the
 
 ## 5. Human summary
 
-Report branch and final revision, rounds, verified fixes with evidence, cleanup applied or skipped, tests, unverified items, skipped decisions, isolation limits and artifact path. Separate **Human review required** and the exact outstanding decisions from the defect verdict. In unattended mode list every judgment and hold. Never call a blocked, unverified or pending run clean. Never approve a merge.
+Report branch and final revision, rounds, verified fixes with evidence, cleanup applied or skipped, tests, unverified items, skipped decisions, isolation limits and artifact path. Separate **Human review required** and the exact outstanding decisions from the defect verdict. In unattended mode list every judgment and hold. Never call a blocked, unverified or pending run clean.

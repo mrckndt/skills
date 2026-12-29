@@ -21,7 +21,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at agreed seams.** Before writing any test, write down the seams under test. If the plan or spec names them (for example a "Test seams" section in the plan or in OpenSpec's `design.md`), use those. Otherwise pick the seams yourself and state them; confirm them with the user only when unsure. No test is written at an unstated seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at agreed seams.** Before writing any test, write down the seams under test. If the plan or spec names them (for example a "Test seams" section in the plan or in OpenSpec's `design.md`), use those. Otherwise pick the seams yourself and state them; confirm them with the user only when unsure. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 Give each seam you state a one-line note on what it catches and what it misses. When unsure, ask: "What's the public interface, and which seams should we test?"
 

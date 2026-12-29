@@ -1,1 +1,1 @@
-When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
+When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability. Include these principles verbatim in every brief for delegated design, exploration, implementation or repair work.
