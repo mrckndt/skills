@@ -2,7 +2,6 @@
 
 import argparse
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,24 +20,9 @@ def fail(message):
     sys.exit(VERIFY_EXIT)
 
 
-def main_checkout(path):
-    try:
-        listing = git("worktree", "list", "--porcelain", "-z", cwd=path)
-    except subprocess.CalledProcessError as exc:
-        if exc.returncode != 129:
-            raise
-        # Older Git lacks -z. Reject ambiguous records rather than guessing a path.
-        listing = git("-c", "core.quotePath=false", "worktree", "list", "--porcelain", cwd=path)
-        match = re.fullmatch(
-            r"worktree (/[^\r\n]+)\n(?:bare|HEAD [0-9a-f]+\n(?:branch refs/heads/[^\r\n]+|detached))"
-            r"(?:\n(?:locked|prunable)(?: [^\r\n]*)?)*", listing.split("\n\n", 1)[0])
-        if not match:
-            fail("Ambiguous worktree listing. Use Git with worktree list --porcelain -z.")
-        return Path(match[1]).resolve()
-    for field in listing.split("\0\0", 1)[0].split("\0"):
-        if field.startswith("worktree "):
-            return Path(field[len("worktree "):]).resolve()
-    fail("Could not read the main checkout from git worktree list.")
+def is_linked(path):
+    return ((path / git("rev-parse", "--git-dir", cwd=path)).resolve(strict=True)
+            != (path / git("rev-parse", "--git-common-dir", cwd=path)).resolve(strict=True))
 
 
 def verify(args):
@@ -51,7 +35,7 @@ def verify(args):
         fail(f"Checkout is not a Git checkout: {path} ({exc})")
     if top != path:
         fail(f"Expected checkout root {path}, but its root is {top}.")
-    if args.linked and path == main_checkout(path):
+    if args.linked and not is_linked(path):
         fail(f"Checkout must be a linked worktree, not the main checkout: {path}")
     if args.branch is not None:
         branch = git("branch", "--show-current", cwd=path)
@@ -60,12 +44,12 @@ def verify(args):
     if args.head is not None:
         head = git("rev-parse", "HEAD", cwd=path)
         try:
-            expected = git("rev-parse", "--verify", f"{args.head}^{{commit}}", cwd=path)
+            expected = git("rev-parse", "--verify", "--end-of-options", f"{args.head}^{{commit}}", cwd=path)
         except subprocess.CalledProcessError:
             fail(f"Expected HEAD revision does not resolve in checkout: {args.head}")
         if head != expected:
             fail(f"Checkout HEAD mismatch: expected {expected}, found {head}.")
-    if args.clean and git("status", "--porcelain", cwd=path):
+    if args.clean and git("status", "--porcelain", "--untracked-files=all", cwd=path):
         fail(f"Checkout working tree is not clean: {path}")
     return path
 
@@ -76,7 +60,8 @@ def main(argv):
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog=f"Verification failures exit {VERIFY_EXIT} without running the command. "
-               "Otherwise the command's exit status is returned.")
+               "With no command or --shell, exit 0 after verification passes; "
+               "otherwise return the command's exit status.")
     parser.add_argument("checkout", help="path to a checkout root")
     parser.add_argument("--branch", help="require this current branch")
     parser.add_argument("--head", help="require HEAD to resolve to this commit")
@@ -86,12 +71,12 @@ def main(argv):
     args = parser.parse_args(options)
     if args.shell is not None and command:
         parser.error("pass either --shell or a command after --, not both")
-    if args.shell is None and not command:
-        parser.error("pass --shell or a command after --")
     try:
         cwd = verify(args)
     except (OSError, subprocess.CalledProcessError) as exc:
         fail(str(exc))
+    if args.shell is None and not command:
+        sys.exit(0)
     try:
         completed = subprocess.run(args.shell if args.shell is not None else command,
                                    shell=args.shell is not None, cwd=cwd)

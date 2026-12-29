@@ -1,5 +1,3 @@
-import contextlib
-import io
 import json
 import os
 import runpy
@@ -376,21 +374,79 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(self.run_runner(self.repo, "--branch", "main", "--clean",
                                          "--", sys.executable, "-c", "import sys; sys.exit(7)").returncode, 7)
 
-    def test_runner_linked_check_accepts_linked_worktree_and_old_git_listing(self):
+    def test_runner_linked_check_uses_git_dir_and_common_dir(self):
         task = self.select("one")
         self.assertEqual(self.run_runner(task, "--linked", "--", sys.executable, "-c", "pass").returncode, 0)
-        main_checkout = runpy.run_path(str(RUNNER))["main_checkout"]
-        listing = subprocess.check_output(["git", "worktree", "list", "--porcelain"], cwd=self.repo)
-        unsupported = subprocess.CalledProcessError(129, "git worktree list --porcelain -z")
-        with patch("subprocess.check_output", side_effect=[unsupported, listing]) as git:
-            self.assertEqual(main_checkout(task), self.repo.resolve())
-            self.assertNotIn("-z", git.call_args.args[0])
-        malformed = listing.replace(b"task repo", b"task\nrepo")
-        with patch("subprocess.check_output", side_effect=[unsupported, malformed]), \
-                contextlib.redirect_stderr(io.StringIO()):
-            with self.assertRaises(SystemExit) as raised:
-                main_checkout(task)
-            self.assertEqual(raised.exception.code, 125)
+        self.assertEqual(self.run_runner(self.repo, "--linked", "--", sys.executable, "-c", "pass").returncode, 125)
+        is_linked = runpy.run_path(str(RUNNER))["is_linked"]
+        self.assertTrue(is_linked(task.resolve()))
+        self.assertFalse(is_linked(self.repo.resolve()))
+
+    def test_runner_verify_only_mode_and_guard_edge_cases(self):
+        task = self.select("one")
+        head = self.git("-C", task, "rev-parse", "HEAD")
+        ok = self.run_runner(task, "--linked", "--branch", "feat/one", "--head", head, "--clean")
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(ok.stdout, "")
+        self.assertEqual(self.run_runner(task, "--branch", "feat/wrong").returncode, 125)
+        self.assertEqual(self.run_runner(self.repo, "--linked").returncode, 125)
+        both = self.run_runner(task, "--shell", "true", "--", "true")
+        self.assertEqual(both.returncode, 2)
+
+        for option_like in ("--all", "-q", "--show-toplevel"):
+            self.assertEqual(self.run_runner(task, f"--head={option_like}").returncode, 125)
+
+        self.git("-C", task, "config", "status.showUntrackedFiles", "no")
+        (task / "untracked.txt").write_text("x")
+        self.assertEqual(self.run_runner(task, "--clean").returncode, 125)
+
+    def test_select_linked_refuses_main_checkout_and_accepts_linked_worktree(self):
+        self.git("switch", "-qc", "fix/export")
+        error = self.select("export", "--branch", "fix/export", "--linked", fails=True)
+        self.assertIn("main checkout", error)
+        error_with_base = self.select("export", "--branch", "fix/export", "--base", "main", "--linked", fails=True)
+        self.assertIn("main checkout", error_with_base)
+        self.git("switch", "-q", "main")
+        checkout = self.select("export", "--branch", "fix/export", "--linked")
+        self.assertEqual(checkout, self.repo / ".worktrees/export")
+        self.assertEqual(self.select("export", "--branch", "fix/export", "--linked"), checkout)
+
+    def test_explicit_worktree_plan_paths_resume_owner_unambiguously(self):
+        plan_rel = "docs/plans/export.md"
+        (self.repo / plan_rel).parent.mkdir(parents=True)
+        (self.repo / plan_rel).write_text("main plan\n")
+        self.git("add", plan_rel)
+        self.git("commit", "-qm", "plan on main")
+        first = self.select("export", "--branch", "topic/export")
+        second = self.select("other")
+        (first / plan_rel).write_text("first plan\n")
+        (first / "notes.md").write_text("first notes\n")
+        (second / plan_rel).write_text("second plan\n")
+
+        self.assertEqual(self.select("export-plan", "--plan", str(first / plan_rel)), first)
+        self.assertEqual(
+            self.select("export-plan", "--plan", ".worktrees/export/docs/plans/export.md",
+                        "--input", ".worktrees/export/notes.md"),
+            first,
+        )
+        self.assertFalse(self.git("branch", "--list", "feat/export-plan"))
+
+    def test_absolute_input_crossing_symlink_inside_checkout_is_rejected(self):
+        (self.repo / "real.md").write_text("real\n")
+        (self.repo / "link.md").symlink_to(self.repo / "real.md")
+        self.assertIn("symlink", self.select("sym", "--input", str(self.repo / "link.md"), fails=True))
+
+        task = self.select("export", "--branch", "topic/export")
+        other = self.select("other")
+        (task / "real.md").write_text("real\n")
+        (task / "link.md").symlink_to(task / "real.md")
+        (task / "dir-link").symlink_to(other)
+        (other / "target.md").write_text("target\n")
+        self.assertIn("symlink", self.select("sym-file", "--input", str(task / "link.md"), fails=True))
+        self.assertIn("symlink", self.select("sym-dir", "--input", str(task / "dir-link/target.md"), fails=True))
+        self.assertFalse(self.git("branch", "--list", "feat/sym"))
+        self.assertFalse(self.git("branch", "--list", "feat/sym-file"))
+        self.assertFalse(self.git("branch", "--list", "feat/sym-dir"))
 
     def test_existing_flag_requires_local_branch(self):
         error = self.select("missing", "--branch", "feat/missing", "--existing", fails=True)

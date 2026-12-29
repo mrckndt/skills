@@ -9,7 +9,7 @@ Adapted from Matt Pocock's `codebase-design`.
 
 ## Intentional deviations
 
-- Add `references/technical-decisions.md` for this collection, reference it from `SKILL.md`, and include its text in delegated design briefs. The vocabulary is unchanged. When a task checkout is active, reference Checkout scope from `SKILL.md` and give delegated design agents `<checkout>` and its brief line.
+- Add `references/technical-decisions.md` for this collection, reference it from `SKILL.md`, and include its text in delegated design briefs. The vocabulary is unchanged.
 
 ## Unmodified files
 

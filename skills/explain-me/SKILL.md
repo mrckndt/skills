@@ -54,7 +54,7 @@ Choose headings and visuals to fit the topic, with at least one meaningful inlin
 ## Step 3: Save HTML and Summarize in Chat
 
 1. **Pick the folder:**
-   - **In a Git checkout:** `docs/reviews/` in `<checkout>`, so later reviews never see the page. Confirm it is git-ignored per Checkout scope (append an anchored `/docs/reviews/` exclude entry only with permission and recheck). Create the folder only after the check succeeds and write the HTML by absolute path.
+   - **In a Git checkout:** `docs/reviews/` in `<checkout>`, so later reviews never see the page. Confirm it is git-ignored per Checkout scope. Create the folder only after the check succeeds and write the HTML by absolute path.
    - **Outside Git:** the current directory, only when Git reports that it is not a repository. Any other Git failure counts as blocked.
    - **Blocked** (permission refused or the check still fails): write no file. Give the full explanation in chat, with text diagrams or tables instead of SVG, and say why there is no page.
 2. **Name:** `<YYYY-MM-DD>-explain-me-<slug>.html`. `<slug>` comes from the topic, component or change; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `walkthrough`). If the file exists, append `-2`, `-3` and so on; never overwrite.

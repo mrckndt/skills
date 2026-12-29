@@ -41,7 +41,7 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 
 Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
-Read existing glossary and ADR files from the session's active checkout first. In a Git repository, select a task checkout before the first write: call the Skill tool with "worktree" for this task, using the task slug, `--branch` when known, and `--input` for each existing glossary, map or ADR file you will edit; skip checkout selection if the session writes no glossary or ADR change. Set `<checkout>` to the selected path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`, using the `<checkout>` versions of glossary and ADR files.
+Read existing glossary and ADR files from the active `<checkout>` if one is already selected, otherwise from the session checkout. In a Git repository, select a task checkout before the first write: call the Skill tool with "worktree" for this task using the task slug, `--branch` when known, and `--input` for each existing glossary, map or ADR file you will edit (skip selection when writing no docs). Set `<checkout>` to the selected path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path, using the `<checkout>` versions of glossary and ADR files.
 
 ## During the session
 

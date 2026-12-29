@@ -25,20 +25,20 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
 1. **Select the task checkout before writing.** Reuse the task slug and branch selected for brainstorming. Otherwise use an explicit slug or derive one from the intended plan filename, OpenSpec ID, spec stem or topic: lowercase, replace runs outside `a-z0-9` with `-`, trim `-`, cap at 64 characters. If empty, stop before selecting a checkout or writing files and request only a nonempty ASCII task slug. Do not guess a shared fallback like `plan`.
 
-   Call the Skill tool with "worktree" for this task, using this slug, `--branch` for any known branch, `--plan` for an existing OpenSpec change directory, and `--input` for each other required source (checkout-relative or absolute inside a workspace checkout). Include glossary, glossary map and ADR files edited for this task.
+   Call the Skill tool with "worktree" for this task, using this slug, `--branch` for any known branch, `--plan` for an existing OpenSpec change directory, and `--input` for each other required source (checkout-relative or inside a workspace checkout). Include glossary, glossary map and ADR files edited for this task.
 
    In a Git checkout, set `<checkout>` to the selected checkout path and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`; outside Git, work in the current directory. Plan Markdown and OpenSpec outputs live under `<checkout>`; stop if input versions differ or a plan output escapes `<checkout>`. Keep the original slug even if the output filename changes. Return the task, selected branch, `<checkout>` and checkout-relative plan or change path for `implement`.
 
-2. **Gather context.** Explore the repo in `<checkout>` to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the plan, and respect any ADRs in the area you're touching.
+2. **Gather context.** Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the plan, and respect any ADRs in the area you're touching.
 
-   Read the relevant `GLOSSARY.md` in `<checkout>` when present (follow `GLOSSARY-MAP.md` for multiple contexts). Read the whole supplied spec, merge newer decisions and preserve every requirement, state, edge case and constraint.
+   Read the relevant `GLOSSARY.md` when present (follow `GLOSSARY-MAP.md` for multiple contexts). Read the whole supplied spec, merge newer decisions and preserve every requirement, state, edge case and constraint.
 
    **OpenSpec:** follow the [native artifacts and scenario IDs](references/openspec.md). Keep the change as the plan. Update only requested artifacts using their schema; put behavior in scenarios, not extra task checkboxes. Report unresolved decisions that block planning instead of guessing. Skip step 3 and the Markdown template. If `--html` was requested, render the change as a read-only view and return the change directory alongside it.
 
-3. **Write the Markdown plan.** Write to `docs/plans/<slug>.md` in `<checkout>` (creating `docs/plans/` if needed) or an explicit `.md` output path resolved per Checkout scope; stop and ask when that path resolves outside `<checkout>`. Compare canonical paths so Step 3 never overwrites the input spec (fall back to `docs/plans/<slug>-plan.md`, `-plan-2`, ...). If an unrelated plan already exists and was not explicitly passed as output, confirm before overwriting.
+3. **Write the Markdown plan.** Write to `docs/plans/<slug>.md` (creating `docs/plans/` if needed) or an explicit `.md` output path resolved per Checkout scope; stop and ask when that path resolves outside `<checkout>`. Compare canonical paths so Step 3 never overwrites the input spec (fall back to `docs/plans/<slug>-plan.md`, `-plan-2`, ...). If an unrelated plan already exists and was not explicitly passed as output, confirm before overwriting.
 
 4. **Optional HTML copy (`--html` or explicit `.html` path).** Read and fill `<skill-dir>/references/plan.html`, following all comments in it.
-   - Default path: `docs/reviews/<YYYY-MM-DD>-to-plan-<slug>.html` in `<checkout>` (create `docs/reviews/` if needed; append `-2`, `-3`, ... if it exists; or use the resolved explicit `.html` path).
+   - Default path: `docs/reviews/<YYYY-MM-DD>-to-plan-<slug>.html` (create `docs/reviews/` if needed; append `-2`, `-3`, ... if it exists; or use the resolved explicit `.html` path).
    - Never overwrite an existing view. Confirm `docs/reviews/` is git-excluded per Checkout scope; otherwise skip the view and explain.
    - End chat output with one line giving both absolute paths under `<checkout>`, HTML first as a `file://` link.
 

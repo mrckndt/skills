@@ -181,6 +181,7 @@ class DistributionTests(unittest.TestCase):
         worktree = (ROOT / "skills/worktree/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("without `--base`", worktree)
         self.assertIn("`--existing`", worktree)
+        self.assertIn("`--linked`", worktree)
         self.assertIn("--accept-task-input", worktree)
         self.assertIn("](references/checkout-scope.md)", worktree)
         for skill in ("intent-review-fix", "simplify-code"):
@@ -189,6 +190,7 @@ class DistributionTests(unittest.TestCase):
         field_test_fix = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("--checkout <path>", field_test)
         self.assertIn("--checkout <path>", field_test_fix)
+        self.assertIn("--linked", field_test_fix)
         simplify = (ROOT / "skills/simplify-code/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("<target-sha>", simplify)
         self.assertIn("--clean", simplify)
@@ -200,16 +202,20 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("run_in_checkout.py", checkout_scope)
         self.assertIn("select_checkout.py", checkout_scope)
         self.assertIn("125", checkout_scope)
+        self.assertIn("verify checkout state only", checkout_scope)
         self.assertIn("absolute paths", checkout_scope)
         self.assertIn("repo-relative user paths", checkout_scope)
 
         for skill in ("implement", "implement-fix", "to-plan", "domain-modeling", "diagnosing-bugs",
                       "simplify-code", "intent-review", "intent-review-fix", "field-test",
-                      "field-test-fix", "bug-review", "explain-me", "improve-codebase-architecture",
-                      "codebase-design", "brainstorming"):
+                      "field-test-fix", "bug-review", "explain-me", "improve-codebase-architecture"):
             with self.subTest(checkout_scope_skill=skill):
                 body = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
                 self.assertIn("../worktree/references/checkout-scope.md", body)
+        for skill in ("brainstorming", "codebase-design"):
+            with self.subTest(upstream_skill=skill):
+                body = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("checkout-scope.md", body)
         # checkout-scope.md is the sole place for runner/addressing mechanics; no per-skill variants.
         for doc in (ROOT / "skills").rglob("*.md"):
             text = doc.read_text(encoding="utf-8")

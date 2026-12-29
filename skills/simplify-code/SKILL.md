@@ -16,7 +16,10 @@ This is a behavior-preserving cleanup and standards pass, not a defect review an
 
 Read and apply the [technical decision principles](../codebase-design/references/technical-decisions.md).
 
-**Select `<checkout>` and apply Checkout scope.** Set `<checkout>` to the checkout you will work in and apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`. When called by another skill, use its supplied `<checkout>`. For standalone `--report`, use the active checkout root for read-only review. For standalone edits, resolve the target to a local branch and full commit `<target-sha>` first. Call the Skill tool with "worktree" using the task slug derived from the target or task, passing `--branch <target-branch> --existing`; for a target with no local branch, ask to check it out or use `--report`. If the selected `<checkout>` has uncommitted changes, ask whether to work there and stop on no. Verify `<checkout>` per Checkout scope with `--branch <target-branch> --head <target-sha>` before editing, adding `--clean` unless the user accepted existing changes; stop on exit 125.
+**Checkout scope.** Apply [Checkout scope](../worktree/references/checkout-scope.md) for every command and file path in `<checkout>`:
+- **Called by another skill:** use its supplied `<checkout>`.
+- **Standalone `--report`:** use the active checkout root for read-only review.
+- **Standalone edits:** resolve the target to a local branch `<target-branch>` and full commit `<target-sha>` (if no local branch exists, ask the user to check it out or use `--report`). Call the Skill tool with "worktree" using the target's task slug and `--branch <target-branch> --existing`. If `<checkout>` has uncommitted changes, ask whether to work there and stop on no. Verify `<checkout>` with verify-only `run_in_checkout.py` using `--branch <target-branch> --head <target-sha>`, adding `--clean` unless the user accepted existing changes; stop on exit 125.
 
 ## Process
 

@@ -1,7 +1,7 @@
 ---
 name: worktree
 description: "Create or resume an isolated Git worktree checkout for a task. Use only when the user explicitly asks to create or switch a task worktree, or when another skill invokes it."
-argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--json]"
+argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--json]"
 ---
 
 # Task checkout
@@ -17,8 +17,8 @@ New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the fo
 1. If the user asked to work in place, set `<checkout>` to the current checkout root (`git rev-parse --show-toplevel` in session cwd) and go to step 4. Outside Git, work in place and say Git operations are unavailable.
 2. Choose the slug: lowercase and dashed, matching `[a-z0-9][a-z0-9-]{0,63}`, from the plan, OpenSpec ID or topic. If none fits, ask. Branch: `--branch` if given, else the project's convention, else `feat/<slug>`.
 3. Run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" <slug>` in session cwd (it places worktrees under the main checkout root and checks inputs in the session's checkout) with:
-   - `--branch` for a named or existing branch, and for any branch already known for this task. Add `--existing` when the local branch must already exist.
-   - `--plan` for the plan file or OpenSpec change directory, and `--input` for each other required file, as checkout-relative paths (`GLOSSARY.md`, `docs/plans/x.md`) or absolute paths inside a workspace checkout. Add `--json` to receive `path`, `branch` and `head` as JSON.
+   - `--branch` for a known, named or existing branch; add `--existing` when the local branch must already exist; add `--linked` when a linked worktree is required.
+   - `--plan` for the plan file or OpenSpec change directory, and `--input` for each other required file, as checkout-relative paths (`GLOSSARY.md`, `docs/plans/x.md`) or paths inside a workspace checkout. Add `--json` to receive `path`, `branch` and `head` as JSON.
    - `--base <ref>` for a new branch from a non-default session branch: pass the default branch name (such as `main`) or the stacking base ref the user named.
    - `--directory` only if the user gave one.
 
@@ -33,4 +33,4 @@ New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the fo
    - Anything else: report the message and stop.
 
    Without Python 3.9+, stop and say so.
-4. Set `<checkout>` to the selected path and apply [Checkout scope](references/checkout-scope.md) for every command and file path in `<checkout>`. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session's checkout. Pass `<checkout>` and the Checkout scope path to child agents. Keep sibling worktrees out of searches and leave existing work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.
+4. Set `<checkout>` to the selected path and apply [Checkout scope](references/checkout-scope.md) for commands, paths and child briefs. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session's checkout. Keep sibling worktrees out of searches and leave existing work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.

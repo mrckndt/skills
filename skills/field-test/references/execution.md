@@ -61,7 +61,7 @@ Without `--verify-findings`, keep the result as a Failed Case. This skill does n
 
 ## Report
 
-Write the report to `docs/reviews/YYYY-MM-DD-field-test-<slug>.md` in `<checkout>` per Checkout scope. Never overwrite an existing report; append `-2`, `-3` and so on. Confirm `docs/reviews/` is git-ignored per Checkout scope (add an anchored `/docs/reviews/` exclude entry only with permission and recheck). If it still is not ignored, print the report in chat instead.
+Write the report to `docs/reviews/YYYY-MM-DD-field-test-<slug>.md` in `<checkout>` per Checkout scope. Never overwrite an existing report; append `-2`, `-3` and so on. Confirm `docs/reviews/` is git-ignored per Checkout scope; if it is not ignored, print the report in chat instead.
 
 Include:
 

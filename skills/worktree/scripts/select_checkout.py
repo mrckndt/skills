@@ -80,21 +80,38 @@ def input_path(tree, name):
     if not relative.parts or relative.is_absolute() or ".." in relative.parts:
         sys.exit("Use checkout-relative input paths.")
     path = tree / relative
-    if path.resolve() != path:
+    if path.is_symlink() or path.resolve() != path:
         sys.exit("Input crosses a symlink.")
     return path
 
 
-def workspace_input(name, roots):
+def workspace_input(name, source, roots):
     path = Path(name)
-    if not path.is_absolute():
-        return name
-    resolved = path.resolve()
-    matches = [root for root in roots if resolved.is_relative_to(root)]
-    if not matches:
+    if not path.parts or ".." in path.parts:
         sys.exit("Use checkout-relative input paths or a path inside a workspace checkout.")
-    root = max(matches, key=lambda candidate: len(candidate.parts))
-    return str(resolved.relative_to(root))
+    root_set = set(roots)
+    if path.is_absolute():
+        matched_root = matched_anc = None
+        for anc in (*reversed(path.parents), path):
+            if matched_root is not None and anc.is_symlink():
+                sys.exit("Input crosses a symlink.")
+            resolved = anc.resolve()
+            if resolved in root_set:
+                matched_root = resolved
+                matched_anc = anc
+        if matched_root is None:
+            sys.exit("Use checkout-relative input paths or a path inside a workspace checkout.")
+        rel = path.relative_to(matched_anc)
+        input_path(matched_root, rel)
+        return str(rel), matched_root
+    raw = source / path
+    matches = [root for root in roots if root != source and root.is_relative_to(source) and raw.is_relative_to(root)]
+    if matches:
+        matched_root = max(matches, key=lambda candidate: len(candidate.parts))
+        rel = raw.relative_to(matched_root)
+        input_path(matched_root, rel)
+        return str(rel), matched_root
+    return str(input_path(source, path).relative_to(source)), None
 
 
 def check_inputs(root, inputs, start=None):
@@ -159,20 +176,29 @@ def select(args):
         sys.exit("Main checkout belongs to a different repository.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", args.task):
         sys.exit("Use a short lowercase task slug.")
-    roots = list(dict.fromkeys([source, main_root] + [
-        path.resolve() for path, _ in trees if path.is_relative_to(main_root)]))
-    plan = workspace_input(args.plan, roots) if args.plan else None
-    inputs = [workspace_input(name, roots) for name in args.input + ([plan] if plan else [])]
+    linked_trees = [
+        (resolved, name) for path, name in trees[1:]
+        if (resolved := path.resolve()) == path and resolved.is_relative_to(main_root) and resolved != main_root
+    ]
+    roots = list(dict.fromkeys([source, main_root] + [path for path, _ in linked_trees]))
+    plan, plan_owner = workspace_input(args.plan, source, roots) if args.plan else (None, None)
+    inputs = [workspace_input(name, source, roots)[0] for name in args.input]
+    if plan:
+        inputs.append(plan)
     inputs = [str(input_path(source, name).relative_to(source)) for name in inputs]
+    linked_branches = {path: name for path, name in linked_trees if name}
     branch = args.branch or "feat/" + args.task
-    if plan and not args.branch and not args.base and not input_path(source, plan).exists():
-        # A collision-safe plan filename need not match its original task slug.
-        owners = [name for path, name in trees if name and main_root in path.parents
-                  and path.resolve() == path and input_path(path, plan).exists()]
-        if len(owners) > 1:
-            sys.exit("Multiple checkouts contain the plan. Specify --branch.")
-        if owners:
-            branch = owners[0].removeprefix("refs/heads/")
+    if plan and not args.branch and not args.base:
+        if plan_owner in linked_branches:
+            branch = linked_branches[plan_owner].removeprefix("refs/heads/")
+        elif not input_path(source, plan).exists():
+            # A collision-safe plan filename need not match its original task slug.
+            owners = [name for path, name in linked_branches.items()
+                      if input_path(path, plan).exists()]
+            if len(owners) > 1:
+                sys.exit("Multiple checkouts contain the plan. Specify --branch.")
+            if owners:
+                branch = owners[0].removeprefix("refs/heads/")
     ref = "refs/heads/" + branch
     if branch.startswith("-") or branch == "HEAD":
         sys.exit("Invalid task branch.")
@@ -183,9 +209,11 @@ def select(args):
     if len(matches) > 1:
         sys.exit("Multiple matching checkouts.")
     if matches:
+        path = matches[0]
+        if args.linked and path.resolve() == main_root:
+            sys.exit("Branch is checked out in the main checkout; switch it off or choose another task.")
         if args.base:
             sys.exit("Existing checkout and explicit base conflict.")
-        path = matches[0]
         if path != source and not path.is_relative_to(main_root):
             sys.exit("Task checkout outside this workspace; open it separately.")
         if (path.resolve() != path or Path(git("rev-parse", "--show-toplevel", cwd=path)) != path
@@ -232,6 +260,8 @@ if __name__ == "__main__":
     parser.add_argument("--base")
     parser.add_argument("--existing", action="store_true",
                         help="require the local branch to already exist")
+    parser.add_argument("--linked", action="store_true",
+                        help="require a linked worktree, refusing the main checkout")
     parser.add_argument("--accept-task-input", action="store_true",
                         help="resume a registered task checkout even when an input changed since it branched")
     parser.add_argument("--plan",

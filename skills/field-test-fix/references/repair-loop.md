@@ -37,7 +37,7 @@ Never give verifiers diagnosis hypotheses, fix explanations, prior reports or re
 
 ## Report
 
-Preflight `docs/reviews/` in `<checkout>` per Checkout scope (add an anchored `/docs/reviews/` exclude entry only with permission and recheck). If it is not git-ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` in `<checkout>` by absolute path without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
+Preflight `docs/reviews/` in `<checkout>` per Checkout scope; if it is not git-ignored, print the report in chat. Write wrapper reports to `docs/reviews/YYYY-MM-DD-field-test-fix-<slug>.md` in `<checkout>` by absolute path without overwriting an existing file; append `-2`, `-3` and so on. Keep the base `field-test` report unchanged.
 
 Include:
 
