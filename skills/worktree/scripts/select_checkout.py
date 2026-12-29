@@ -78,7 +78,7 @@ def verify_registered(path, ref, source, main_root):
 
 def ensure_ignored(main_root, checkout, directory, trees, allow_exclude):
     def ignored():
-        return subprocess.run(["git", "check-ignore", "-q", "--", directory + "/x"],
+        return subprocess.run(["git", "check-ignore", "-q", "--", directory + "/"],
                               cwd=checkout).returncode == 0
 
     def in_use(tree):
@@ -108,9 +108,17 @@ def ensure_ignored(main_root, checkout, directory, trees, allow_exclude):
         sys.exit(f"Permission needed to add /{directory}/ to {exclude}, shared by all worktrees. "
                  "Once granted, rerun with --allow-exclude.")
     exclude.parent.mkdir(exist_ok=True)
+    try:
+        before = exclude.read_bytes()
+    except FileNotFoundError:
+        before = None
     with exclude.open("a", encoding="utf-8") as stream:
         stream.write(f"\n/{directory}/\n")
     if not ignored():
+        if before is None:
+            exclude.unlink()
+        else:
+            exclude.write_bytes(before)
         sys.exit(f"/{directory}/ must be ignored first. Check .gitignore for a rule that overrides the local exclude.")
 
 
@@ -148,7 +156,7 @@ def workspace_input(name, source, roots):
             owner = max(nested, key=lambda root: len(root.parts))
             relative = raw.relative_to(owner)
     located = input_path(owner or source, relative)
-    if owner not in (None, source) and not located.exists():
+    if owner is not None and not located.exists():
         sys.exit(f"Required input not found: {located}")
     return str(relative), owner
 

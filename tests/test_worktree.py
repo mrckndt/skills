@@ -690,7 +690,20 @@ class CheckoutTests(unittest.TestCase):
 
     def test_exclude_reports_an_overriding_ignore_rule(self):
         self.commit_file(".gitignore", "!/tmp/\n!/tmp/**\n")
-        self.assertIn("overrides", self.select("--exclude", "tmp", fails=True))
+        exclude = self.repo / ".git/info/exclude"
+        before = exclude.read_bytes()
+        for _ in range(2):
+            self.assertIn("overrides", self.select("--exclude", "tmp", fails=True))
+            self.assertEqual(exclude.read_bytes(), before)
+
+    def test_exclude_ignores_unrelated_child_rule(self):
+        self.commit_file(".gitignore", "x\n")
+        exclude = self.repo / ".git/info/exclude"
+        self.assertEqual(self.select("--exclude", "docs/reviews"), self.repo / "docs/reviews")
+        self.assertIn("/docs/reviews/", exclude.read_text())
+        (self.repo / "docs/reviews").mkdir(parents=True)
+        (self.repo / "docs/reviews/report.md").touch()
+        self.assertEqual(self.git("status", "--porcelain"), "")
 
     def test_blocked_shared_exclusion_names_a_remedy(self):
         with tempfile.TemporaryDirectory(dir=self.repo.parent) as sibling:
@@ -729,6 +742,14 @@ class CheckoutTests(unittest.TestCase):
         (other / plan).touch()
         self.assertIn("Multiple", self.select("--find", "--plan", plan, fails=True))
         self.assertEqual(self.select("--find", "--plan", plan, cwd=other), other)
+
+    def test_find_rejects_missing_absolute_plan_in_session_checkout(self):
+        missing = self.repo / "docs/plans/missing.md"
+        for plan in (missing, self.repo / "missing.md"):
+            with self.subTest(plan=plan):
+                error = self.select("--find", "--plan", str(plan), fails=True)
+                self.assertIn("not found", error)
+                self.assertIn(str(plan), error)
 
     def test_find_rejects_missing_and_external_checkouts(self):
         task = self.select("export")
