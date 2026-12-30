@@ -308,6 +308,74 @@ class CheckoutTests(unittest.TestCase):
         self.assertFalse((self.repo / ".worktrees/export").exists())
         self.assertFalse(self.git("branch", "--list", "feat/export"))
 
+    def test_worktreeinclude_broad_pattern_skips_nested_checkout_directories(self):
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text("*\n**\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "broad include")
+        first = self.select("first")
+        second = self.select("second")
+        for checkout in (first, second):
+            with self.subTest(checkout=checkout):
+                self.assertEqual((checkout / ".env").read_text(), "TOKEN=1\n")
+                self.assertFalse((checkout / ".worktrees").exists())
+                self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_requires_copied_paths_ignored_in_new_checkout(self):
+        self.git("branch", "older")
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore env")
+        error = self.select("export", "--base", "older", fails=True)
+        self.assertIn("not ignored in the new checkout", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_failure_removes_partial_checkout_and_new_branch(self):
+        self.git("switch", "-qc", "older")
+        (self.repo / "config").write_text("file at older base\n")
+        self.git("add", "config")
+        self.git("commit", "-qm", "older config file")
+        self.git("switch", "-q", "main")
+        (self.repo / ".gitignore").write_text("config/\n")
+        (self.repo / ".worktreeinclude").write_text("config/secret\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include config")
+        (self.repo / "config").mkdir()
+        (self.repo / "config/secret").write_text("secret\n")
+
+        error = self.select("export", "--base", "older", fails=True)
+        self.assertIn("over a file", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+        self.assertNotIn(".worktrees/export", self.git("worktree", "list"))
+
+        error = self.select("existing", "--branch", "older", fails=True)
+        self.assertIn("over a file", error)
+        self.assertFalse((self.repo / ".worktrees/existing").exists())
+        self.assertIn("older", self.git("branch", "--list", "older"))
+        self.assertNotIn(".worktrees/existing", self.git("worktree", "list"))
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read unreadable files")
+    def test_worktreeinclude_unreadable_source_fails_before_creation(self):
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include env")
+        (self.repo / ".env").chmod(0)
+        self.addCleanup((self.repo / ".env").chmod, 0o600)
+        error = self.select("export", fails=True)
+        self.assertIn("Could not read .worktreeinclude file", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
     def test_custom_directory_exclusion_needs_permission(self):
         exclude = self.repo / ".git/info/exclude"
         before = exclude.read_bytes()

@@ -26,9 +26,9 @@ A session may start inside a host-created or manually created linked worktree. T
 
    The helper adds `/.worktrees/` to the shared local Git exclude on first creation. A custom directory without `--allow-exclude` exits with a permission request.
 
-   On creation, the helper copies gitignored files from the main checkout that match `.worktreeinclude` in the main checkout root. The file uses `.gitignore` syntax; only untracked ignored files are copied and existing paths in the new checkout are left untouched.
+   On creation, the helper copies gitignored files from the main checkout that match `.worktreeinclude` in the main checkout root. The file uses `.gitignore` syntax; only untracked ignored files are copied and existing paths in the new checkout are left untouched. Each copied path must also be ignored in the new checkout.
 
-   It prints the checkout path on success. It checks everything before creating anything, so a failed check leaves branches and checkouts unchanged. When it exits with an error:
+   It prints the checkout path on success. It validates before creating and rolls back on copy failure, so a failed check leaves branches and checkouts unchanged. When it exits with an error:
    - Branch exists, locally or on a remote, or conflicts with `--base`: confirm with the user that it is the task's branch, then rerun with `--branch` and without `--base`.
    - Asks to `Specify --base`: use the base the user or caller named, otherwise confirm it with the user (default branch unless stacking), then rerun with `--base <ref>`.
    - Exclude permission: confirm with the user, then rerun with `--allow-exclude`.
