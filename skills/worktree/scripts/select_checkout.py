@@ -132,6 +132,13 @@ def input_path(tree, name):
     return path
 
 
+def input_repository(path):
+    probe = path if path.is_dir() else path.parent
+    while not probe.exists():
+        probe = probe.parent
+    return Path(git("rev-parse", "--show-toplevel", cwd=probe)).resolve()
+
+
 def workspace_input(name, source, roots):
     """Return the checkout-relative path and the checkout an explicit path names (None for a relative path)."""
     path = Path(name)
@@ -155,7 +162,12 @@ def workspace_input(name, source, roots):
         if nested:
             owner = max(nested, key=lambda root: len(root.parts))
             relative = raw.relative_to(owner)
-    located = input_path(owner or source, relative)
+    root = owner or source
+    located = input_path(root, relative)
+    repository = input_repository(located)
+    if repository != root:
+        sys.exit(f"Required input is inside a nested Git repository: {repository}. "
+                 "Open a session in that repository and rerun.")
     if owner is not None and not located.exists():
         sys.exit(f"Required input not found: {located}")
     return str(relative), owner
