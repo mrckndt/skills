@@ -205,7 +205,7 @@ Quick, independent, report-only check for bugs introduced by a change. Uses one 
 
 `[topic | path | diff | PR/MR]`
 
-Builds a clear visual walkthrough of code, a workflow, a change, a doc, a plan or a concept, with at least one inline SVG diagram per page. This is a guided tour, not a verdict: it tells the user to run `intent-review review` for a judgment. Read-only; saves HTML to `docs/reviews/` with permission and prints a `file://` link.
+Builds a clear visual walkthrough of code, a workflow, a change, a doc, a plan or a concept, with at least one inline SVG diagram per page. Matches each figure to the content (containment map, sequence view, flow chart, swimlane, state machine, dependency chart, tradeoff plane, quantity chart or change figure), builds a trace model before drawing and marks inferred paths, opens with a one-sentence answer and its confidence, folds supporting detail one level deep and runs a read-only page check. This is a guided tour, not a verdict: it tells the user to run `intent-review review` for a judgment. Read-only; saves HTML to `docs/reviews/` with permission and prints a `file://` link.
 
 **Full instructions:** [SKILL.md](../skills/explain-me/SKILL.md)
 

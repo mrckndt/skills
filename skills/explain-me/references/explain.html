@@ -3,18 +3,13 @@
   explain-me page shell (SKILL.md Step 3).
   Minimal visual wrapper - choose headings, flow, diagrams, tables and callouts to fit the topic.
   Fill every {{PLACEHOLDER}} and remove all template comments, including this one.
-  HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes, SVG); keep the CSP meta tag; add no <script> or external assets (no external stylesheet, font or image).
-  Inline SVG diagram recipe (include <defs> inside each <svg> that draws arrows; give every <marker> and other <defs> element a document-wide unique id such as arr-1, arr-2 so diagrams never collide or resolve to an id inside a closed <details>):
-    <figure class="diagram">
-      <svg viewBox="0 0 720 180" role="img" aria-label="Short description">
-        <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
-        <rect class="box box-info" x="20" y="55" width="160" height="60" rx="10"/>
-        <text class="label" x="100" y="82">Trigger</text>
-        <text class="sublabel" x="100" y="100">short subtitle</text>
-        <line class="edge" x1="180" y1="85" x2="255" y2="85" marker-end="url(#arr-1)"/>
-      </svg>
-      <figcaption>One-line takeaway explaining what the figure shows.</figcaption>
-    </figure>
+  HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes, SVG); keep the CSP meta tag; add no <script> or external assets (no external stylesheet, font, image or frame).
+  Inline SVG diagram recipe: include <defs> inside each <svg> that draws arrows, and give every <marker> and other <defs> element a document-wide unique id such as arr-1, arr-2, so figures never collide or resolve to an id inside a closed <details>. A marker:
+    <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
+  Draw the figure the topic calls for - do not reuse one shape everywhere. Read references/diagrams.md before drawing a containment map, sequence view, flowchart, swimlane, state machine, dependency chart, tradeoff plane, quantity chart or change figure.
+  SVG classes: boxes box, box-ext, box-info, box-ok, box-warn, box-bad; boundary and lanes group, group-label, lane; states state-start, state-end-in; edges edge, edge-info/ok/warn/bad, edge-back, edge-dashed, edge-chip, edge-label; labels label, label-start, sublabel, fine, num, value; change marks dim, delta-add, delta-rem, delta-chg, tag, tag-add, tag-rem, tag-chg; charts axis, bar, bar-focus, fork-join, plan-bar, plan-bar-captain.
+  HTML pieces: .answer for the one-sentence answer, dl.terms for pre-taught terms, .key for a small figure legend, .split for aligned before/after or normal-vs-failure columns, .callout for gotchas or claim-vs-source discrepancies, table.tradeoff or table.plane for tradeoffs, and one level of <details> for folded evidence (never nest <details>).
+  After saving, run scripts/check_page.py from the skill directory (SKILL.md Step 3) and fix every error it reports.
   Use trailing locations as <span class="loc"><code>path</code> (<code>symbol</code>)</span>.
 -->
 <html lang="en">
@@ -51,6 +46,13 @@
   pre { background: var(--code); padding: .9rem 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
   .meta { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; color: var(--muted); font-size: .875rem; margin: 0 0 1.5rem; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: .75rem 0; }
+  .answer { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--info); border-radius: 8px; padding: .85rem 1.1rem; margin: 1rem 0; }
+  .answer p { margin: 0; }
+  .answer .note { margin-top: .35rem; }
+  dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1rem; margin: 1rem 0; padding: .85rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: .92rem; }
+  dl.terms dt { font-weight: 600; color: var(--fg); }
+  dl.terms dd { margin: 0; color: var(--muted); }
+  @media (max-width: 44rem) { dl.terms { grid-template-columns: 1fr; gap: .1rem; } dl.terms dd { margin: 0 0 .5rem; } }
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: .75rem 0; }
   @media (max-width: 44rem) { .split { grid-template-columns: 1fr; } }
   .callout { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--info); border-radius: 8px; padding: .85rem 1.1rem; margin: 1rem 0; }
@@ -60,10 +62,28 @@
   .bad-b { color: var(--bad); background: var(--bad-bg); } .info-b { color: var(--info); background: var(--info-bg); }
   .loc { display: block; color: var(--muted); font-size: .85rem; margin-top: .15rem; }
   .note { color: var(--muted); font-style: italic; font-size: .9rem; }
+  .key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .6rem 0 0; font-size: .85rem; color: var(--muted); }
+  .key span { display: inline-flex; align-items: center; gap: .35rem; }
+  .key i { display: inline-block; flex: none; }
+  .key i.box { width: 16px; height: 11px; border: 1.5px solid var(--line); border-radius: 3px; background: var(--bg); }
+  .key i.box-ext { width: 16px; height: 11px; border: 1.5px dashed var(--muted); border-radius: 3px; background: transparent; }
+  .key i.group { width: 18px; height: 12px; border: 1.25px dashed var(--line); border-radius: 3px; background: transparent; }
+  .key i.edge { width: 20px; height: 0; border-top: 1.6px solid var(--muted); }
+  .key i.line-back { width: 20px; height: 0; border-top: 1.6px dashed var(--muted); }
+  .key i.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .key i.dot.ok { background: var(--ok); } .key i.dot.warn { background: var(--warn); }
+  .key i.dot.bad { background: var(--bad); } .key i.dot.info { background: var(--info); }
+  .key i.dim { width: 12px; height: 12px; border-radius: 3px; background: var(--line); opacity: .38; }
   table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: .93rem; }
   th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { background: var(--code); font-weight: 600; color: var(--muted); }
   tr:last-child td { border-bottom: 0; }
+  table.tradeoff td, table.tradeoff th { vertical-align: top; }
+  table.plane { table-layout: fixed; font-size: .85rem; }
+  table.plane thead th { text-align: center; }
+  table.plane tbody th { color: var(--fg); font-weight: 600; vertical-align: top; }
+  table.plane td { vertical-align: top; color: var(--muted); }
+  table.plane td b { color: var(--fg); font-weight: 600; }
   details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: .5rem 0; }
   summary { cursor: pointer; padding: .6rem .9rem .6rem 2rem; font-weight: 600; position: relative; list-style: none; }
   summary::-webkit-details-marker { display: none; }
@@ -72,20 +92,44 @@
   details > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
   details > :last-child { margin-bottom: .9rem; }
   figure.diagram { margin: 1.25rem 0; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-  figure.diagram svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  figure.diagram svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12.5px; }
   figure.diagram figcaption { margin-top: .65rem; font-size: .875rem; color: var(--muted); }
+  .figure-sentence { margin: -.25rem 0 1rem; }
   svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  svg .box-ext { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
   svg .box-info { fill: var(--info-bg); stroke: var(--info); }
   svg .box-ok { fill: var(--ok-bg); stroke: var(--ok); }
   svg .box-warn { fill: var(--warn-bg); stroke: var(--warn); }
   svg .box-bad { fill: var(--bad-bg); stroke: var(--bad); }
   svg .group { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  svg .group-label { fill: var(--muted); font-size: 11px; font-weight: 600; text-anchor: start; letter-spacing: .04em; }
+  svg .lane { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+  svg .state-start { stroke: var(--fg); stroke-width: 2.5; }
+  svg .state-end-in { fill: none; stroke: var(--line); stroke-width: 1; }
   svg .edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
   svg .edge-ok { stroke: var(--ok); } svg .edge-warn { stroke: var(--warn); } svg .edge-bad { stroke: var(--bad); } svg .edge-info { stroke: var(--info); }
   svg .edge-dashed { stroke-dasharray: 5 4; }
+  svg .edge-back { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  svg .edge-chip { fill: var(--card); stroke: none; }
   svg .label { fill: var(--fg); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+  svg .label-start { fill: var(--fg); font-size: 13px; font-weight: 600; text-anchor: start; dominant-baseline: middle; }
   svg .sublabel { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
-  svg .edge-label { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+  svg .fine { fill: var(--muted); font-size: 11px; }
+  svg .num { fill: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; }
+  svg .value { fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  svg .edge-label { fill: var(--muted); font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+  svg .tag { font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+  svg .tag-add { fill: var(--ok); } svg .tag-rem { fill: var(--bad); } svg .tag-chg { fill: var(--warn); }
+  svg .delta-add { stroke: var(--ok); }
+  svg .delta-rem { stroke: var(--bad); stroke-dasharray: 5 4; }
+  svg .delta-chg { stroke: var(--warn); }
+  svg .dim { opacity: .38; }
+  svg .axis { fill: none; stroke: var(--line); stroke-width: 1; }
+  svg .bar { fill: var(--muted); stroke: none; }
+  svg .bar-focus { fill: var(--info); stroke: none; }
+  svg .fork-join { fill: var(--muted); stroke: none; }
+  svg .plan-bar { fill: var(--code); stroke: var(--muted); stroke-width: 1.2; }
+  svg .plan-bar-captain { fill: var(--warn-bg); stroke: var(--warn); }
   @media print { main { padding: 0; } figure.diagram, details, .card { break-inside: avoid; } }
 </style>
 </head>
@@ -97,11 +141,11 @@
     <!-- Omit Repository when the topic is not in a repo. -->
     <span><strong>Repository:</strong> {{REPOSITORY}}</span>
     <span><strong>Target:</strong> {{TARGET}}</span>
-    <!-- Basis: what the explanation rests on - source revision (note uncommitted changes), host diff only, cited links, or general knowledge. -->
+    <!-- Basis: what the explanation rests on - source revision (note uncommitted changes), host diff only, cited links, or general knowledge. Say what was not run or checked. -->
     <span><strong>Basis:</strong> {{BASIS}}</span>
   </div>
 
-  <!-- Freeform walkthrough content: pick the sections, inline SVG diagrams, tables, splits and callouts that fit the topic. -->
+  <!-- Orient first: 1-2 sentences naming what this is and why it matters. Then the answer in one sentence and how sure it is (.answer). Then figures with one adjacent sentence each, consequences and boundary conditions in the open, and one level of <details> for supporting evidence. -->
   {{CONTENT}}
 </main>
 </body>

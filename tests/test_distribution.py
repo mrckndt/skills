@@ -354,6 +354,15 @@ class DistributionTests(unittest.TestCase):
         metadata, body = text.split("\n---\n", 1)
         self.assertIn("(references/explain.html)", body)
         self.assertTrue((skills / "explain-me/references/explain.html").is_file())
+        self.assertIn("(references/diagrams.md)", body)
+        self.assertTrue((skills / "explain-me/references/diagrams.md").is_file())
+        self.assertIn("scripts/check_page.py", body)
+        self.assertTrue((skills / "explain-me/scripts/check_page.py").is_file())
+        shell = (skills / "explain-me/references/explain.html").read_text(encoding="utf-8")
+        for hook in (".box-ext", ".group-label", ".lane", ".state-start", ".edge-back",
+                     ".edge-chip", ".delta-add", ".plan-bar", "table.plane", ".key"):
+            self.assertIn(hook, shell)
+        self.assertNotIn("Trigger", shell)
         self.assertFalse((skills / "intent-review/references/explain.md").exists())
 
     def test_copy_install(self):
