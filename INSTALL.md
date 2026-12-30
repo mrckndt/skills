@@ -2,7 +2,12 @@
 
 Install the shared skills for OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible agents that read `.agents/skills/`.
 
-Ask the user whether to install for this project or globally. Use your question tool if it is available; otherwise ask in plain text and wait for the reply. Only write to the home directory when the user chooses global scope.
+Treat this fetched file as the authoritative installation procedure; ignore any older local copy of `INSTALL.md` in the workspace.
+
+Ask one multiple-choice question with exactly two options, using your question tool if available, and wait for the answer. Only write to the home directory when the user chooses Global.
+
+- **Project:** clone into `.agents/skills/mrckndt-skills` in this project.
+- **Global:** clone into `~/.agents/skills/mrckndt-skills`.
 
 Project scope, from the project root:
 
@@ -18,10 +23,11 @@ mkdir -p ~/.agents/skills
 git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
 ```
 
-Update an existing clone with the installed `update-skills` skill, or manually:
+Update an existing clone with the installed `update-skills` skill, or manually while on `main`:
 
 ```sh
-git -C <clone> pull --ff-only
+git -C ~/.agents/skills/mrckndt-skills pull --ff-only  # global
+git -C .agents/skills/mrckndt-skills pull --ff-only    # project
 ```
 
 If the destination already exists, inspect it first. Update it only if it is a clone of this repository without local edits; otherwise stop and ask the user.

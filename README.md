@@ -61,7 +61,7 @@ Shared `.agents/skills` works with OpenCode, Antigravity, Cursor/Grok Build, oh-
 To install, tell the agent:
 
 ```text
-Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md
+Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md. Treat the fetched file as authoritative even if this workspace contains an older copy of INSTALL.md.
 ```
 
 Or clone this repository into a subfolder of the skills directory:
@@ -80,7 +80,12 @@ git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
       ...
 ```
 
-For project scope, clone into `.agents/skills/mrckndt-skills` in the project instead. To update a clone, ask the agent to update skills (`update-skills`); it checks out the latest release tag only when the version in `.claude-plugin/plugin.json` changes. Manual update while on `main`: `git -C <clone> pull --ff-only`.
+For project scope, clone into `.agents/skills/mrckndt-skills` in the project instead. To update a clone, ask the agent to update skills (`update-skills`); it checks out the latest release tag only when the version in `.claude-plugin/plugin.json` changes. Manual update while on `main`:
+
+```sh
+git -C ~/.agents/skills/mrckndt-skills pull --ff-only  # global
+git -C .agents/skills/mrckndt-skills pull --ff-only    # project
+```
 
 The nested clone relies on recursive discovery. If an agent does not scan nested `SKILL.md` files, copy each `skills/<name>/` folder into `.agents/skills/` or `~/.agents/skills/` directly.
 
