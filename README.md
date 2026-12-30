@@ -88,7 +88,7 @@ The nested clone relies on recursive discovery. If an agent does not scan nested
 
 ## Helper requirements
 
-The `worktree` and `intent-review-fix` helpers need Git 2.30+ and Python 3.9+ (standard library only). Use Apple's Command Line Tools or Homebrew on macOS, the distribution's `git` and `python3` packages on Debian/Ubuntu, or `python3` and `gitMinimal` (or `git`) on NixOS. No third-party Python packages or Docker are required.
+The `worktree`, `intent-review-fix` and `update-skills` helpers need Git 2.30+ and Python 3.9+ (standard library only). Use Apple's Command Line Tools or Homebrew on macOS, the distribution's `git` and `python3` packages on Debian/Ubuntu, or `python3` and `gitMinimal` (or `git`) on NixOS. No third-party Python packages or Docker are required.
 
 ## Credits
 

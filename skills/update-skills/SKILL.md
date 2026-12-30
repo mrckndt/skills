@@ -10,12 +10,10 @@ Input: `$ARGUMENTS`
 
 Read `Input` above if substituted; otherwise take the text after `update-skills` in the user message. `<skill-dir>` is the installed directory of this `SKILL.md`.
 
-Run the updater from the clone containing this skill:
+Run the updater from the clone containing this skill with Git 2.30+ and Python 3.9+ on `PATH`:
 
 ```sh
-python3 "<skill-dir>/scripts/update_skills.py"
+python3 -I -S -B -X utf8 "<skill-dir>/scripts/update_skills.py"
 ```
 
-Pass `--tag <tag>` only when the user names a specific released tag. Do not edit the clone or choose a tag yourself. Report the script's output and stop on a nonzero exit.
-
-The script requires Git 2.30+ and Python 3.9+ on `PATH`. It refuses local changes or untracked files, fetches tags, compares `.claude-plugin/plugin.json` versions, and checks out the target tag only when the version differs. It never resets, stashes or deletes files.
+Append `--tag <tag>` when the user names a released tag. Report the script's output and exit status.
