@@ -44,23 +44,31 @@ All skills are optional and designed to work together, so use or combine the one
 
 ## Install
 
-The helpers use Git 2.30+ and Python 3.9+ (standard library only). See [helper requirements](INSTALL.md#helper-requirements) for macOS, Homebrew, Debian, Ubuntu and NixOS. No third-party Python packages or Docker are required.
+### Claude Code
 
-To install or update, tell the agent:
+Install the plugin in a Claude Code session. Its skills appear as `skills:<name>`:
+
+```text
+/plugin marketplace add mrckndt/skills
+/plugin install skills@mrckndt-skills
+```
+
+`/plugin install` asks for the scope (user, project or local). The marketplace is registered once per user; with project or local scope the plugin is installed once per clone. Update or remove the plugin through Claude Code's plugin manager.
+
+### Shared `.agents/skills`
+
+Shared `.agents/skills` works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi, OpenAI Codex, GitHub Copilot and Gemini CLI.
+
+To install, tell the agent:
 
 ```text
 Fetch and follow instructions from https://raw.githubusercontent.com/mrckndt/skills/refs/heads/main/INSTALL.md
 ```
 
-If you installed to `.agents/skills` and the skills can't be found, re-run this prompt and request a flat install.
-
-### `.agents/skills` ([agentskills.io](https://agentskills.io))
-
-Many major agents read `.agents/skills/` (project) and `~/.agents/skills/` (global), including OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi, OpenAI Codex, GitHub Copilot and Gemini CLI.
-
-Clone this repository into a subfolder of the global skills directory:
+Or clone this repository into a subfolder of the skills directory:
 
 ```sh
+mkdir -p ~/.agents/skills
 git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
 ```
 
@@ -73,49 +81,15 @@ git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
       ...
 ```
 
-Update the clone with:
+For project scope, clone into `.agents/skills/mrckndt-skills` in the project instead. Update a clone with `git -C <clone> pull --ff-only`.
 
-```sh
-git -C ~/.agents/skills/mrckndt-skills pull --ff-only
-```
-
-Use the same layout under a repository's `.agents/skills/` for project scope. The nested clone relies on recursive discovery; if an agent does not scan nested `SKILL.md` files, use a flat layout (`~/.agents/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`) and see [installation options](INSTALL.md#choose-an-installation) for the copy commands, or re-run the prompt installation and request a flat install.
+The nested clone relies on recursive discovery. If an agent does not scan nested `SKILL.md` files, copy each `skills/<name>/` folder into `.agents/skills/` or `~/.agents/skills/` directly.
 
 **Avoid name collisions.** Skills in `.agents/skills` have no namespace. Don't copy this collection and the full [mattpocock/skills](https://github.com/mattpocock/skills) suite into the same folder. Skills with matching names can overwrite one another.
 
-### OpenCode
+## Helper requirements
 
-OpenCode also reads `.opencode/skills/` in a project and `~/.config/opencode/skills/` globally. Copy each `skills/<name>/` folder there if you prefer host-specific directories; the `.agents/skills/` installation above also works.
-
-OpenCode can also load a clone directly through the `skills` array in project `opencode.json` or `opencode.jsonc`, or global `~/.config/opencode/opencode.json` or `~/.config/opencode/opencode.jsonc`. Point it at the clone's `skills/` directory, for example:
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": ["~/Code/skills/skills"]
-}
-```
-
-See [installation options](INSTALL.md#choose-an-installation).
-
-### Claude Code
-
-Install the plugin in a Claude Code session. Its skills appear as `skills:<name>`:
-
-```text
-/plugin marketplace add mrckndt/skills
-/plugin install skills@mrckndt-skills
-```
-
-In a Claude Code session, `/plugin install` asks for the scope (user, project or local). The CLI equivalents set it explicitly: `claude plugin marketplace add mrckndt/skills` and `claude plugin install skills@mrckndt-skills --scope project` (use `user`, `project` or `local`). The marketplace is registered once per user; with project or local scope the plugin is installed once per clone.
-
-Claude Code also reads skill directories directly: `.claude/skills/` in a project and `~/.claude/skills/` globally. Copy each `skills/<name>/` folder there if you prefer directory installation; see [installation options](INSTALL.md#choose-an-installation) for copy commands.
-
-### Cursor/Grok Build
-
-Cursor/Grok Build also reads its own skill directories: `.cursor/skills/` in a project and `~/.cursor/skills/` globally (Agents Window), and `.grok/skills/` in a project and `~/.grok/skills/` globally (Terminal UI). Copy each `skills/<name>/` folder there if you prefer host-specific directories; the `.agents/skills/` installation above also works.
-
-A marketplace/plugin install also exists in the Agents Window, but it is not documented here because it could not be verified.
+The `worktree` and `intent-review-fix` helpers need Git 2.30+ and Python 3.9+ (standard library only). Use Apple's Command Line Tools or Homebrew on macOS, the distribution's `git` and `python3` packages on Debian/Ubuntu, or `python3` and `gitMinimal` (or `git`) on NixOS. No third-party Python packages or Docker are required.
 
 ## Credits
 
