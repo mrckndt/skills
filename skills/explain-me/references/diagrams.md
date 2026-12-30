@@ -4,13 +4,13 @@ Use this reference when drawing a containment map, sequence view, flow chart, sw
 
 Every full-width drawing uses `viewBox="0 0 750 H"` with `width="100%"` inside `<figure class="diagram">`, `role="img"` and an `aria-label` that says what it shows. A smaller drawing takes its pixel width. A figure carries its own names and numbers, with the deciding one at display size; add a `<figcaption>` only when it says something the drawing does not, never to repeat labels, and give a part its own `<title>` when hovering it should name what it is.
 
-Keep one `--accent` accent per figure on the focal element; a figure with nothing current or lit carries no accent at all. `--ok` (same cyan as accent), `--warn` (orange) and `--danger` (red) mark real state only; `--manual` (violet) marks a step only a person can do. For custom marks: `--fg-1` is the label that matters, `--fg-2` ordinary marks, `--fg-3` secondary text and quiet arrows; `--bg-3` unfilled bars or tracks; `--line-2` visible borders. Labels are 2-5 words and sit in text elements, never as paths. SVG text does not wrap: shorten a label to its column, cut it with an ellipsis, or split it across two `<text>` lines.
+Keep one `--accent` accent per figure on the focal element; a figure with nothing current or lit carries no accent at all. `--ok` marks a good outcome (green in Zenburn, cyan in Polar), `--warn` (orange) and `--danger` (red) mark real state only; `--manual` (violet) marks a step only a person can do. For custom marks: `--fg-1` is the label that matters, `--fg-2` ordinary marks, `--fg-3` secondary text and quiet arrows; `--bg-3` is the code and hover surface; `--line-2` visible borders. Labels are 2-5 words and sit in text elements, never as paths. SVG text does not wrap: shorten a label to its column, cut it with an ellipsis, or split it across two `<text>` lines.
 
-Use solid strokes for owned, verified paths. Dashed strokes mean something other than a verified path: external systems and boundary frames, lifelines and waits, retry or return edges (`.edge-back`) and inferred edges (`.edge-dashed`, always labeled `inferred`). Add a `.key` whenever a dashed mark could be misread.
+Use solid strokes for owned, verified paths. Dashed strokes mean something other than a verified path: external systems and boundary frames, lifelines (`.edge-dashed`) and waits, retry or return edges (`.edge-back`) and inferred edges (`.edge-dashed`, always labeled `inferred`). Add a `.key` whenever a dashed mark could be misread.
 
 Each figure that draws arrows brings its own `<defs>` with a **document-wide unique** marker id (`arr-1`, `arr-2`, ...; never reuse an id across figures, even inside closed `<details>`). Edge labels sit on an `<rect class="edge-chip">` so they stay legible over lines. Never place a label on a box or another label; leave a gap between columns wide enough for the longest label that crosses it (about 6 units per character plus 20).
 
-`scripts/check_page.py` catches broken or duplicate ids, missing `viewBox` and accessible names, and long or out-of-bounds labels; it warns about sub-11px scaled text. Fix its errors before saving.
+`scripts/check_page.py` errors on broken or duplicate ids and missing `viewBox` or accessible names; it warns about sub-11px scaled text and long or out-of-bounds labels. Fix its errors before saving.
 
 ## 1. Containment and boundary map
 
@@ -68,12 +68,12 @@ Use when multiple actors or services exchange messages in order. One lifeline pe
   <line class="edge" x1="330" y1="132" x2="615" y2="132" marker-end="url(#arr-1)"/>
   <rect class="edge-chip" x="430" y="122" width="84" height="18" rx="3"/>
   <text class="edge-label" x="472" y="132">charge card</text>
-  <line class="edge edge-dashed" x1="330" y1="174" x2="90" y2="174" marker-end="url(#arr-1)"/>
+  <line class="edge edge-back" x1="330" y1="174" x2="90" y2="174" marker-end="url(#arr-1)"/>
   <rect class="edge-chip" x="166" y="164" width="88" height="18" rx="3"/>
   <text class="edge-label" x="210" y="174">202 accepted</text>
   <rect class="group" x="270" y="198" width="430" height="82" rx="6"/>
   <text class="fine" x="282" y="215">alt charge fails</text>
-  <line class="edge edge-dashed" x1="615" y1="246" x2="336" y2="246" marker-end="url(#arr-1)"/>
+  <line class="edge edge-back" x1="615" y1="246" x2="336" y2="246" marker-end="url(#arr-1)"/>
   <rect class="edge-chip" x="430" y="236" width="84" height="18" rx="3"/>
   <text class="edge-label" x="472" y="246">402 declined</text>
 </svg>
@@ -81,7 +81,7 @@ Use when multiple actors or services exchange messages in order. One lifeline pe
 </figure>
 ```
 
-Use `--ok`/`--bad` on the endpoint or message only when the sequence itself is a success or failure path. Do not add a second y-axis meaning "time"; state in the caption that order is shown, not duration.
+Use `--ok`/`--danger` on the endpoint or message only when the sequence itself is a success or failure path. Do not add a second y-axis meaning "time"; state in the caption that order is shown, not duration.
 
 ## 3. Flow chart
 

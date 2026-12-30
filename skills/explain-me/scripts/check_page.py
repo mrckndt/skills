@@ -10,12 +10,9 @@ VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
     "param", "source", "track", "wbr",
 }
-SVG_LEAF_TAGS = {
-    "path", "rect", "line", "circle", "ellipse", "polygon", "polyline", "use",
-    "stop", "image", "animate", "set",
-}
+SVG_LEAF_TAGS = {"use", "stop", "image", "animate", "set"}
 PLACEHOLDER = re.compile(r"\{\{[^{}\n]{1,80}\}\}")
-URL_REF = re.compile(r"""url\(\s*(['"]?)#(?P<target>[^)\s'"]+)\1\s*\)""")
+URL_REF = re.compile(r"""url\(\s*(['"]?)#(?P<target>[^)\s'"]+)\1\s*\)""", re.IGNORECASE)
 URL_ANY = re.compile(r"url\(\s*['\"]?([^)'\"]+)", re.IGNORECASE)
 ESCAPED_ELEMENT = re.compile(
     r"<\s*([a-z][a-z0-9-]*)\b[^>]*>[^<]*<\s*/\s*\1\s*>",
@@ -353,17 +350,22 @@ def find_svg_issues(parser):
         findings.append(("WARNING", 1,
                          "page has no inline SVG figure; that is fine when prose or a table is clearer, otherwise add one diagram that carries a point"))
     for svg in svgs:
+        raw_viewbox = svg.attrs.get("viewbox", "").strip()
         box, scale = viewbox_and_scale(svg)
         if box is None:
+            message = ('svg has no viewBox; add viewBox="0 0 750 H"' if not raw_viewbox
+                       else 'svg viewBox is invalid; use four numbers viewBox="0 0 750 H"')
+            findings.append(("ERROR", svg.line, message))
+        elif box[2] <= 0 or box[3] <= 0:
             findings.append(("ERROR", svg.line,
-                             'svg has no viewBox; add viewBox="0 0 750 H"'))
+                             "svg viewBox width and height must be positive"))
         role = svg.attrs.get("role", "").strip()
         if role != "img":
             findings.append(("WARNING", svg.line,
                              'svg has no role="img"; add role="img" with an aria-label'))
         has_name = bool(svg.attrs.get("aria-label", "").strip()) or any(
-            node.tag == "title" and node.full_text().strip()
-            for node in svg.iter() if node is not svg
+            child.tag == "title" and child.full_text().strip()
+            for child in svg.children
         )
         if not has_name:
             findings.append(("ERROR", svg.line,

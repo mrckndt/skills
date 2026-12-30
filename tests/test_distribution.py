@@ -375,7 +375,7 @@ class DistributionTests(unittest.TestCase):
             "checker": (skills / "explain-me/scripts/check_page.py").read_text(encoding="utf-8"),
         }
         for leaked in ("captain", "first mate", "crew", "infinitary", "deep-space",
-                       "answerShape", "closed fact"):
+                       "answerShape", "closed fact", "state-end-in", "box-idle"):
             for name, body in texts.items():
                 with self.subTest(leaked=leaked, source=name):
                     self.assertNotIn(leaked.lower(), body.lower())

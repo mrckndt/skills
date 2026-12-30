@@ -229,6 +229,30 @@ class ExplainMeCheckTests(unittest.TestCase):
         result = self.run_check(self.write(text))
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_part_title_does_not_name_svg(self):
+        text = VALID_PAGE.replace('role="img" aria-label="A retry loops back"', 'role="img"')
+        text = text.replace(
+            '<rect class="box" x="20" y="40" width="160" height="40" rx="8"/>',
+            '<rect class="box" x="20" y="40" width="160" height="40" rx="8"><title>Request box</title></rect>',
+        )
+        result = self.run_check(self.write(text))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("accessible name", result.stdout)
+
+    def test_non_positive_viewbox_fails(self):
+        for viewbox in ("0 0 0 120", "0 0 750 -1"):
+            with self.subTest(viewbox=viewbox):
+                page = self.write(VALID_PAGE.replace('viewBox="0 0 750 120"', f'viewBox="{viewbox}"'))
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("positive", result.stdout)
+
+    def test_uppercase_url_fragment_must_resolve(self):
+        page = self.write(VALID_PAGE.replace('marker-end="url(#arr-1)"', 'marker-end="URL(#missing)"'))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("missing", result.stdout)
+
     def test_small_scaled_text_warns(self):
         page = self.write(VALID_PAGE.replace(
             '<svg viewBox="0 0 750 120" role="img" aria-label="A retry loops back">',
