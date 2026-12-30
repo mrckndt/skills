@@ -128,11 +128,11 @@ class DistributionTests(unittest.TestCase):
             "brainstorming-with-docs": {"brainstorming", "domain-modeling"},
             "diagnosing-bugs": {"worktree"},
             "domain-modeling": {"worktree"},
-            "field-test-fix": {"diagnosing-bugs", "field-test", "simplify-code", "worktree"},
+            "field-test-fix": {"diagnosing-bugs", "field-test", "worktree"},
             "implement": {"simplify-code", "tdd", "worktree"},
             "implement-fix": {"implement", "intent-review-fix"},
             "improve-codebase-architecture": {"brainstorming", "codebase-design", "domain-modeling"},
-            "intent-review-fix": {"diagnosing-bugs", "intent-review", "simplify-code", "worktree"},
+            "intent-review-fix": {"diagnosing-bugs", "intent-review", "worktree"},
             "simplify-code": {"worktree"},
             "tdd": {"codebase-design"},
             "to-plan": {"codebase-design", "worktree"},
@@ -237,7 +237,6 @@ class DistributionTests(unittest.TestCase):
                 self.assertNotIn(forbidden, text)
 
         self.assertIn("checked out in the main checkout", field_test_fix)
-        self.assertIn("`<round-start HEAD>..<post-repair HEAD>`", field_test_fix)
         self.assertIn("default branch", field_test_fix)
         self.assertIn("revision or `--checkout`", field_test_fix)
 
@@ -259,12 +258,13 @@ class DistributionTests(unittest.TestCase):
         text = (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8")
         repair_loop = (ROOT / "skills/field-test-fix/references/repair-loop.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
-        for flag in ("--checkout <path>", "--verify-findings", "--max-rounds", "--no-simplify"):
+        for flag in ("--checkout <path>", "--verify-findings", "--max-rounds"):
             self.assertIn(flag, metadata)
+        self.assertNotIn("--no-simplify", text)
         self.assertIn("Resolve the tested revision in `<source>` to a full commit `<tested commit>`", body)
         self.assertIn('Skill tool with "field-test"', body)
         self.assertIn('Skill tool with "diagnosing-bugs"', body)
-        self.assertIn('Skill tool with "simplify-code"', body)
+        self.assertNotIn('Skill tool with "simplify-code"', body)
         self.assertIn("scratch/field-test-fix/", body)
         self.assertIn("scratch/field-test-fix/", repair_loop)
         self.assertIn("omit `patch_dir`", repair_loop)
@@ -308,20 +308,45 @@ class DistributionTests(unittest.TestCase):
                 with self.subTest(path=path.relative_to(ROOT)):
                     self.assertNotIn("intent-review", path.read_text(encoding="utf-8"))
 
-    def test_independent_cleanup_entry_points(self):
+    def test_simplify_code_only_called_by_implement(self):
         skills = ROOT / "skills"
-        entry_points = ("implement", "intent-review-fix", "field-test-fix")
-        for caller in entry_points:
-            with self.subTest(caller=caller):
-                text = (skills / caller / "SKILL.md").read_text(encoding="utf-8")
-                metadata, body = text.split("\n---\n", 1)
-                self.assertIn("[--no-simplify]", metadata)
-                self.assertIn("--no-simplify", body)
+        implement = (skills / "implement/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = implement.split("\n---\n", 1)
+        self.assertIn("[--no-simplify]", metadata)
+        self.assertIn("--no-simplify", body)
+        self.assertNotIn("--simplify", implement)
+        self.assertIn('Skill tool with "simplify-code"', body)
+        for other in ("implement-fix", "intent-review-fix", "field-test-fix"):
+            self.assertNotIn(f'Skill tool with "{other}"', body)
+
+        for path in sorted(skills.glob("*/SKILL.md")):
+            name = path.parent.name
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(global_skill=name):
                 self.assertNotIn("--simplify", text)
-                self.assertIn('Skill tool with "simplify-code"', body)
-                for other in entry_points:
+                if name != "implement":
+                    self.assertNotIn('Skill tool with "simplify-code"', text)
+                if name not in ("implement", "implement-fix"):
+                    self.assertNotIn("--no-simplify", text)
+
+        implement_fix = (skills / "implement-fix/SKILL.md").read_text(encoding="utf-8")
+        metadata, body = implement_fix.split("\n---\n", 1)
+        self.assertIn("[--no-simplify]", metadata)
+        self.assertIn("keep `--no-simplify` for that call", body)
+        self.assertNotIn('Skill tool with "simplify-code"', body)
+        intent_call = [line for line in body.splitlines() if 'Skill tool with "intent-review-fix"' in line]
+        self.assertTrue(intent_call)
+        self.assertNotIn("--no-simplify", intent_call[0])
+
+        for caller in ("intent-review-fix", "field-test-fix"):
+            text = (skills / caller / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(caller=caller):
+                self.assertNotIn("--no-simplify", text)
+                self.assertNotIn("--simplify", text)
+                self.assertNotIn('Skill tool with "simplify-code"', text)
+                for other in ("implement", "implement-fix", "intent-review-fix", "field-test-fix"):
                     if other != caller:
-                        self.assertNotIn(f'Skill tool with "{other}"', body)
+                        self.assertNotIn(f'Skill tool with "{other}"', text)
 
     def test_explain_me_entry_point(self):
         skills = ROOT / "skills"

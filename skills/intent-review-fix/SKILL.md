@@ -1,7 +1,7 @@
 ---
 name: intent-review-fix
 description: "Bounded review-and-repair loop on an existing feature branch or from a review handoff. Use when the user asks to fix review findings or run review-and-repair on a branch."
-argument-hint: "[--yolo] [--no-simplify] [--max-rounds <1|2>] [branch | handoff.json | plan or spec] [scope or instructions]"
+argument-hint: "[--yolo] [--max-rounds <1|2>] [branch | handoff.json | plan or spec] [scope or instructions]"
 ---
 
 # Intent review fix
@@ -40,7 +40,7 @@ Use `--previous` after each changed round, comparing the final revision with the
 - **Normal:** present all `ask` items, harmful extras and unresolved judgments before dispatch. Wait for explicit instructions, acceptance or skip. Record exact exceptions, never treat permission to fix as acceptance. Skip ignored issues. Never let a related repair undo a human decision. A repair needing approval cannot proceed without it, even via another finding.
 - **`--yolo`:** decide ordinary in-scope trade-offs without waiting. Hold protected remedies, feature/component removals, pre-existing issues and any work depending on them. Record choices and holds; continue unrelated fixes. Reclassify a new policy trigger even if the reviewer missed it.
 - **Source of Truth:** Hold edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: Normal presents them as `ask` items and repairs after explicit human direction for that exact remedy; `--yolo` records and reports them as holds while continuing safe unrelated work. Apply these holds through selection and briefs, keeping `round-*.json` `action` and `policy` unchanged.
-- If no repairs qualify, skip both the fixer and cleanup. Finish with the latest review and outstanding decisions.
+- If no repairs qualify, skip the fixer. Finish with the latest review and outstanding decisions.
 
 ## 4. Repair and verify
 
@@ -57,11 +57,10 @@ Use `--previous` after each changed round, comparing the final revision with the
    - On `not reproduced` or `blocked`, confirm clean expected HEAD, record unverified, blocked or hold, and continue safe unrelated items. Stop on unexpected branch, HEAD, scope or policy change, or dirty state.
    - Keep finding IDs, returned fields, pre-fix evidence and proof in `<run-dir>`, away from cold review.
 
-   **Simplify once per run.** On the first round with repair commits, unless `--no-simplify` was passed, call the Skill tool with "simplify-code" once on `<reviewed-head>..<repair-head>` from immediately before to after this round's repair commits. Confirm `<checkout>` is clean and the range contains only this round's repair changes. Pass `<checkout>` plus the same mode, holds and human decisions. Commit verified cleanup separately; later rounds skip cleanup.
-3. Recheck **all** repairs against final head, including earlier rounds. Per round and ID record revision, trigger, expected outcome and evidence combining fixer pre-fix with main-session post-fix and post-cleanup checks: red then green (proof for forced-mutation red uses a pristine copy and cleaned mutation), before/after reproduction, or independently checked source trace showing the failure unreachable. Rerun affected checks after cleanup. Missing evidence stays unverified; keep these records away from the cold reviewer.
+3. Recheck **all** repairs against final head, including earlier rounds. Per round and ID record revision, trigger, expected outcome and evidence combining fixer pre-fix with main-session post-fix checks: red then green (proof for forced-mutation red uses a pristine copy and cleaned mutation), before/after reproduction, or independently checked source trace showing the failure unreachable. Missing evidence stays unverified; keep these records away from the cold reviewer.
 4. For every changed head run a **fresh read-only reviewer** as in section 2 (Independent baseline). Pass frozen intent and exact accepted exceptions, not prior reports, selected findings or proof records. Supply both branch and previous-head diffs, including deletes, renames and full reverts. Require inspection of each edited entry and sibling sites. If earlier repairs overbuilt the solution, recommend a minimal reversal for human judgment. Never read scratch, prior handoffs or saved reports in this role.
 5. Validate the new handoff. Reconcile it with the separate proof records. An item clears only with positive evidence, actual fix-path coverage and no remaining defect. A silent review is insufficient. Stop on no changes, repeated findings without progress, unavailable independent review, exhausted budget or no eligible work. Otherwise start the next round at section 3 (Select work) using the latest validated handoff.
 
 ## 5. Human summary
 
-Report branch and final revision, rounds, verified fixes with evidence, cleanup applied or skipped, tests, unverified items, skipped decisions, isolation limits and artifact path. Separate **Human review required** and the exact outstanding decisions from the defect verdict. In unattended mode list every judgment and hold. Never call a blocked, unverified or pending run clean.
+Report branch and final revision, rounds, verified fixes with evidence, tests, unverified items, skipped decisions, isolation limits and artifact path. Separate **Human review required** and the exact outstanding decisions from the defect verdict. In unattended mode list every judgment and hold. Never call a blocked, unverified or pending run clean.

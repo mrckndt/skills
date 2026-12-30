@@ -17,7 +17,7 @@ Workers never commit and return the `Embedded repair` fields. The main session p
 
 ## Affected cases and verification
 
-After a round with at least one repair or cleanup commit, derive the verification set from the repair and cleanup diffs:
+After a round with at least one repair commit, derive the verification set from the repair diffs:
 
 1. the failed cases assigned to every repaired defect;
 2. every plan case whose Product Surface, Condition, shared lifecycle state or Boundary touches changed files, symbols or behavior;

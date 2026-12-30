@@ -1,7 +1,7 @@
 ---
 name: field-test-fix
 description: "Field-test a product, then repair and re-verify confirmed defects. Use only when the user asks to field-test, dogfood or end-to-end test a product and fix the defects found."
-argument-hint: "[--checkout <path>] [--verify-findings] [--max-rounds <1|2>] [--no-simplify] [--artifact <path>] [revision] [scope or instructions]"
+argument-hint: "[--checkout <path>] [--verify-findings] [--max-rounds <1|2>] [--artifact <path>] [revision] [scope or instructions]"
 ---
 
 # Field test fix
@@ -11,7 +11,6 @@ Read and apply the [technical decision principles](../codebase-design/references
 Input: `$ARGUMENTS`
 
 - `--max-rounds <1|2>`: maximum repair rounds; default 1. Reject any other value.
-- `--no-simplify`: skip the single `simplify-code` pass. Wrapper only.
 - `--checkout <path>`: optional checkout to test; resolve it to an absolute path in session cwd before selection. Revision, branch and dirty-state checks use this checkout.
 - `--verify-findings`: forward to `field-test` for optional pre-repair verification.
 - Resolve `--artifact` to an absolute path in session cwd before selection. Forward `--artifact` (when supplied), scope and additional instructions to `field-test`, with the resolved `<tested commit>` as its revision in place of any named revision; strip the wrapper-only flags.
@@ -41,12 +40,11 @@ The main session owns this repair loop, change checks and commits. Field testing
    - Hold a proposed remedy as `Needs approval` with evidence and proposed action, and continue safe unrelated work, when it changes access or permission semantics, irreversibly changes data, breaks public contracts, removes features or components, or needs product/design judgment beyond a clear defect. Hold edits to Source of Truth documents (specs, glossary, plans, design files), behavior-versus-document conflicts and standalone doc mismatches for human direction: mark them `Needs approval` with evidence and proposed action and continue safe unrelated work. Record structural or out-of-scope work as `Skipped`.
    - Use `Asked` only when a question was actually put to the user; otherwise use `Needs approval`. Statuses are `Fixed`, `Still failing`, `Repair blocked`, `Repair unverified`, `Needs approval`, `Skipped`, `Asked` and `Unconfirmed`. `Fixed` requires fresh-verifier evidence for every failed and affected case with no regression.
 
-4. **Repair, simplify once and re-verify each round.**
+4. **Repair and re-verify each round.**
    - Run dependent diagnosis in the main session by calling the Skill tool with "diagnosing-bugs" using its `Embedded repair` section. For an independent cluster, dispatch a fresh-context subagent with the brief from [repair rules](references/repair-loop.md) and tell it to call the Skill tool with "diagnosing-bugs" using `Embedded repair`. Keep proof runtime-only; workers leave commits and pushes to the main session.
    - Reproduction gate: a Confirmed Defect from a fresh verifier stays confirmed; if diagnosis returns `not reproduced` or `blocked`, record `Repair blocked` (or `Needs approval` when `proposed_remedy` hits a protection or Source of Truth hold). An unverified failure that diagnosis reproduces becomes a Confirmed Defect; `not reproduced` becomes `Unconfirmed`; `blocked` promotes the failure to a Confirmed Defect with `Needs approval` when positive reproduction `evidence` accompanies a protected `proposed_remedy`, records `Needs approval` on a pre-reproduction policy block, or otherwise keeps its Failed Case or Unconfirmed status with `blocked_reason`. Use `Unconfirmed` only after an actual `not reproduced` result, never for a blocked attempt. Recheck the proposed remedy against the protection rules before editing. Minimize the failure, state the hypothesis, add a regression test where a correct seam exists (otherwise record the missing seam and use the field case as repeatable evidence), apply the smallest coherent fix and run focused checks.
    - Start each cluster from clean expected HEAD; after each main-session commit, pass the updated expected HEAD to the next cluster. After each return, check branch, HEAD, authorized paths, probe/mutation cleanup and tests, then commit each verified cluster with its regression test when one exists using a Conventional Commit naming the confirmed cause. On `not reproduced` or `blocked`, confirm clean expected HEAD and continue safe unrelated clusters. Stop and report unexpected branch, HEAD, scope or dirty-state changes.
-   - On the first round with repair commits, unless `--no-simplify` was passed, call the Skill tool with "simplify-code" once on `<round-start HEAD>..<post-repair HEAD>`, passing `<checkout>`, restrictions and human decisions. Confirm `<checkout>` is clean and the range contains only repair changes, rerun focused checks and commit verified cleanup separately. Later rounds skip cleanup.
-   - After any repair or cleanup commit, rebuild from the repaired revision and verify the affected set with fresh-context verifier subagents per [repair rules](references/repair-loop.md). Record `Fixed` only on their passing verdicts; otherwise record `Still failing`, `Repair blocked` or `Repair unverified`. Report anything not rerun as residual risk.
+   - After any repair commit, rebuild from the repaired revision and verify the affected set with fresh-context verifier subagents per [repair rules](references/repair-loop.md). Record `Fixed` only on their passing verdicts; otherwise record `Still failing`, `Repair blocked` or `Repair unverified`. Report anything not rerun as residual risk.
 
 5. **Repeat within the round budget and report.**
    - Repeat steps 3-4 only while verified failures remain and rounds remain. Leave unresolved failures and residual risk in the report after the final round.
