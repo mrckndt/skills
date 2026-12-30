@@ -75,6 +75,13 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("placeholder", result.stdout)
 
+    def test_comment_placeholder_fails(self):
+        page = self.write(VALID_PAGE.replace("</main>", "<!-- {{REPOSITORY}} --></main>"))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("{{REPOSITORY}}", result.stdout)
+        self.assertIn("placeholder", result.stdout)
+
     def test_attribute_placeholder_fails(self):
         page = self.write(VALID_PAGE.replace(
             'aria-label="A retry loops back"',

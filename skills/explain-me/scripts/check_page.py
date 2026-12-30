@@ -154,6 +154,9 @@ def find_placeholders(parser):
                 findings.append(("ERROR", node.line,
                                  f"unfilled placeholder {match.group(0)} in {name}; replace it before saving"))
     for line, data in parser.comments:
+        for match in PLACEHOLDER.finditer(data):
+            findings.append(("ERROR", line,
+                             f"unfilled placeholder {match.group(0)} in comment; replace it before saving"))
         compact = " ".join(data.split())
         if any(marker in compact for marker in TEMPLATE_COMMENT_MARKERS):
             findings.append(("ERROR", line,

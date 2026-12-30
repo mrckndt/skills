@@ -73,7 +73,7 @@ Use when multiple actors or services exchange messages in order. One lifeline pe
   <rect class="edge-chip" x="430" y="236" width="84" height="18" rx="3"/>
   <text class="edge-label" x="472" y="246">402 declined</text>
 </svg>
-<figcaption>API charges the card before it returns 202; a declined charge returns 402 to the browser.</figcaption>
+<figcaption>API charges the card before it returns 202; Payments returns 402 to API when the charge is declined.</figcaption>
 </figure>
 ```
 
@@ -164,7 +164,7 @@ Use for the lifecycle of one thing a person would talk about (order, task, sessi
 
 ```html
 <figure class="diagram">
-<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="An order moves from placed to paid; a charge clears it to shipped, or the shopper cancels it to refunded">
+<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="An order moves from placed to paid when the charge clears, then to shipped when the label is printed, or the shopper cancels it to refunded">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="box state-start" x="30" y="80" width="120" height="42" rx="21"/>
   <text class="label" x="90" y="101">Placed</text>
