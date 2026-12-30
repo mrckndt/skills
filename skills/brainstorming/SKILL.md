@@ -16,8 +16,8 @@ Format a round like so:
 
 <question body, might be multiple paragraphs>
 
-a) <recommended choice> (Recommended)
-b) <choice>
+**a)** <recommended choice> (Recommended)
+**b)** <choice>
 
 ---
 
@@ -25,7 +25,7 @@ b) <choice>
 
 <question body, might be multiple paragraphs>
 
--> <your recommended answer>
+**->** <your recommended answer>
 ```
 
 Use the lettered form only when a question has multiple choices. Numbers for questions and letters for choices let the user answer a round compactly ("1b, 2 yes").

@@ -13,8 +13,8 @@ Adapted from Matt Pocock's `grilling`.
 - Rename the skill, update `name` and `description`, and keep both brainstorm and grill trigger phrases.
 - Reference the shared technical decision principles.
 - Replace the question format `❓ **Q1** - **<title>**: <body>` with `**N. <title>**`, a blank line, and the body.
-- Replace the recommendation arrow `➡️` with `->`.
-- List multiple choices as `a)`, `b)`, `c)` with the recommended choice first and marked `(Recommended)`, and state that the lettered form is used only when a question has multiple choices.
+- Replace the recommendation arrow `➡️` with bold `**->**`.
+- List multiple choices as `**a)**`, `**b)**`, `**c)**` with the recommended choice first and marked `(Recommended)`, and state that the lettered form is used only when a question has multiple choices.
 
 ## Unmodified files
 
