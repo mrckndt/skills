@@ -81,7 +81,7 @@ git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
       ...
 ```
 
-For project scope, clone into `.agents/skills/mrckndt-skills` in the project instead. Update a clone with `git -C <clone> pull --ff-only`.
+For project scope, clone into `.agents/skills/mrckndt-skills` in the project instead. To update a clone, ask the agent to update skills (`update-skills`); it checks out the latest release tag only when the version in `.claude-plugin/plugin.json` changes. Manual update while on `main`: `git -C <clone> pull --ff-only`.
 
 The nested clone relies on recursive discovery. If an agent does not scan nested `SKILL.md` files, copy each `skills/<name>/` folder into `.agents/skills/` or `~/.agents/skills/` directly.
 

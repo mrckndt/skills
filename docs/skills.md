@@ -253,6 +253,16 @@ Behavior-preserving cleanup and standards pass against documented repository sta
 
 **Full instructions:** [SKILL.md](../skills/simplify-code/SKILL.md)
 
+## update-skills
+
+`[--tag <tag>]`
+
+Updates the shared `.agents/skills` clone to the latest released tag, or to a named tag with `--tag`. Refuses local changes and untracked files. Compares `.claude-plugin/plugin.json` versions and checks out the target tag only when the version differs; refuses an implicit downgrade.
+
+The updater script requires Git 2.30+ and Python 3.9+ (standard library only).
+
+**Full instructions:** [SKILL.md](../skills/update-skills/SKILL.md)
+
 ## token-saver
 
 `[status | on | off]`

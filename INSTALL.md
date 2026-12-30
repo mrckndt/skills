@@ -18,7 +18,7 @@ mkdir -p ~/.agents/skills
 git clone https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
 ```
 
-Update an existing clone with:
+Update an existing clone with the installed `update-skills` skill, or manually:
 
 ```sh
 git -C <clone> pull --ff-only
