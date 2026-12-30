@@ -1,24 +1,57 @@
 # Install mrckndt/skills
 
-Follow these instructions yourself or give them to an agent. Prefer the shared `.agents/skills` installation: it works across coding agents such as OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and others. Claude Code, OpenCode and Cursor/Grok Build also have their own skill directories, and Claude Code can be installed as a plugin.
+Follow these instructions yourself or give them to an agent. The agent must present the installation menu below and wait for the user's explicit selection before writing anything. Shared `.agents/skills` works across coding agents such as OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and others. OpenCode, Claude Code and Cursor/Grok Build also have their own skill directories, and Claude Code can be installed as a plugin.
 
 Before installing or updating, inspect the destination directly, including files Git ignores. The copy commands overwrite matching files. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not overwrite them. For project-scope copies, confirm with the user whether to commit the destination or add it to the local Git exclude so clean-checkout checks are not blocked.
 
 ## Choose an installation
 
-**For agents:** When the user gives no destination or scope, print the supported destinations below, propose project-scoped `.agents/skills` as the default, and ask whether that is acceptable or they want another option. Wait for confirmation before running commands. Never write to the user's home directory or another location outside the project unless the user explicitly asks for global scope and confirms the path. If the user names a host but not whether to use the shared `.agents/skills` directory or that host's own directory, ask which one they want. If the user reports that skills installed to `.agents/skills` cannot be found, switch to a flat install using the matching Project copy or Global copy command below.
+Never install automatically or choose an option for the user. Print this menu, then stop and wait for the user's reply. Do not run any install command or write any file until the user selects an option.
+
+```text
+Choose an installation. Reply with the agent number and option letter, for example `2a`.
+
+**1. Shared `.agents/skills`**
+Works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible agents.
+
+a) Project `.agents/skills/` (Recommended)
+b) Global `~/.agents/skills/` (global clone or flat copy)
+
+---
+
+**2. OpenCode**
+
+Use 1 for the shared `.agents/skills` layout.
+
+a) Project `.opencode/skills/` (Recommended)
+b) Global `~/.config/opencode/skills/`
+c) Clone and point `opencode.json` or `opencode.jsonc` at it
+
+---
+
+**3. Claude Code**
+
+a) Plugin, project scope (Recommended)
+b) Plugin, user scope
+c) Plugin, local scope
+d) Project `.claude/skills/`
+e) Global `~/.claude/skills/`
+
+Note: the plugin options also add this GitHub repository as a local marketplace in Claude Code, registered once per user.
+
+---
+
+**4. Cursor/Grok Build**
+
+Use 1 for the shared `.agents/skills` layout.
+
+a) Project `.cursor/skills/` (Agents Window) or `.grok/skills/` (Terminal UI) (Recommended)
+b) Global `~/.cursor/skills/` (Agents Window) or `~/.grok/skills/` (Terminal UI)
+```
+
+After the user selects an option, follow the matching section below for that agent and destination. Never write to the user's home directory or another location outside the project unless the user selects a global option and confirms the path. If the user reports that skills installed to `.agents/skills` cannot be found, use a flat install with the matching Project copy or Global copy command below instead of the nested layout.
 
 If the user asks to update, update the existing installation in place instead of creating a new one. Ask which installation to update if it is unclear. For a clone, run its update command. For a flat copy, repeat the checks and copy command for the same destination.
-
-Supported destinations:
-
-- **`.agents/skills` (recommended):** project `.agents/skills/` or global `~/.agents/skills/`. Works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible agents.
-- **OpenCode:** project `.opencode/skills/` or global `~/.config/opencode/skills/`; or a clone's `skills/` directory referenced from project `opencode.json` or `opencode.jsonc`, or global `~/.config/opencode/opencode.json` or `~/.config/opencode/opencode.jsonc`.
-- **Claude Code:** project `.claude/skills/` or global `~/.claude/skills/`; or the Claude Code plugin.
-- **Cursor/Grok Build:** project `.cursor/skills/` or `.grok/skills/`; global `~/.cursor/skills/` or `~/.grok/skills/`.
-
-1. **Scope:** Project or global? Default to project unless the user asks for a global installation.
-2. **Destination:** Use `.agents/skills` unless the user asks for a host-specific directory, an OpenCode `opencode.json`/`opencode.jsonc` pointer, or the Claude Code plugin. Use the project path for the chosen destination unless the user asks for global scope.
 
 ## Upgrading to 0.9.0
 
@@ -82,7 +115,7 @@ Without Python, `worktree` stops before creating a checkout. `intent-review-fix`
 
 ## `.agents/skills`
 
-This is the recommended installation. It works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible coding agents. Use project scope by default, or global scope when the skills should be available in all projects.
+This shared installation works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible coding agents. The project copy (option 1a) is recommended; the global variants are available when the user selects 1b and the skills should be available in all projects.
 
 The nested clone layout relies on recursive discovery. For global scope, use the clone by default; use the flat global copy only when an agent needs a flat layout or the clone was not detected. If an agent does not scan nested `SKILL.md` files, use a flat layout instead with the Project copy or Global copy command below, or re-run the prompt installation and request a flat install.
 
@@ -173,14 +206,18 @@ For global scope, only with the user's explicit permission to write to the home 
 
 ### Plugin
 
-Install the plugin in a Claude Code session. Its skills appear as `skills:<name>`:
+Installing the plugin also adds this GitHub repository as a local marketplace in Claude Code, registered once per user. Its skills appear as `skills:<name>`.
 
-```text
-/plugin marketplace add mrckndt/skills
-/plugin install skills@mrckndt-skills
+For option 3a, 3b or 3c, run from the project root with the scope matching the selection:
+
+```bash
+claude plugin marketplace add mrckndt/skills
+claude plugin install skills@mrckndt-skills --scope project
 ```
 
-In a Claude Code session, `/plugin install` asks for the scope (user, project or local). The CLI equivalents set it explicitly: `claude plugin marketplace add mrckndt/skills` and `claude plugin install skills@mrckndt-skills --scope project` (use `user`, `project` or `local`). The marketplace is registered once per user; with project or local scope the plugin is installed once per clone.
+Use `--scope user` for 3b or `--scope local` for 3c. With project or local scope the plugin is installed once per clone.
+
+In a Claude Code session, the equivalent slash commands are `/plugin marketplace add mrckndt/skills` and `/plugin install skills@mrckndt-skills`; `/plugin install` prompts for the scope (user, project or local).
 
 ## Cursor/Grok Build
 
