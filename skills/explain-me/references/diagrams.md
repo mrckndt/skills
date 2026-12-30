@@ -14,7 +14,7 @@ Use for structure, ownership and trust boundaries: internal parts inside a dashe
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 220" role="img" aria-label="Orders sits inside the service boundary and calls Payments outside it">
+<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="Orders sits inside the service boundary and calls Payments outside it">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="group" x="12" y="24" width="468" height="168" rx="10"/>
   <text class="group-label" x="26" y="44">Checkout service</text>
@@ -47,7 +47,7 @@ Use when multiple actors or services exchange messages in order. One lifeline pe
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 300" role="img" aria-label="Browser posts a refund to API, which charges Payments and returns 202 unless the charge fails">
+<svg width="100%" viewBox="0 0 750 300" role="img" aria-label="Browser posts a refund to API, which charges Payments and returns 202 unless the charge fails">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="box" x="30" y="14" width="120" height="32" rx="6"/>
   <text class="label" x="90" y="31">Browser</text>
@@ -85,7 +85,7 @@ Use for branching decision logic inside one process. One flow direction, every b
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 240" role="img" aria-label="A request checks the cache; a hit serves the cache, a miss loads the record, and both return 200">
+<svg width="100%" viewBox="0 0 750 240" role="img" aria-label="A request checks the cache; a hit serves the cache, a miss loads the record, and both return 200">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="box" x="310" y="14" width="130" height="36" rx="18"/>
   <text class="label" x="375" y="32">Request</text>
@@ -127,7 +127,7 @@ Use when work crosses owners or runs in parallel. Lanes show who acts; vertical 
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 250" role="img" aria-label="You approve a plan; the first mate builds part A while the crew builds part B; both join before shipping">
+<svg width="100%" viewBox="0 0 750 250" role="img" aria-label="You approve a plan; the first mate builds part A while the crew builds part B; both join before shipping">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="lane" x="10" y="10" width="730" height="68" rx="6"/>
   <rect class="lane" x="10" y="88" width="730" height="68" rx="6"/>
@@ -164,7 +164,7 @@ Use for the lifecycle of one thing a person would talk about (order, task, sessi
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 220" role="img" aria-label="An order moves from placed to paid; a charge clears it to shipped, or the shopper cancels it to refunded">
+<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="An order moves from placed to paid; a charge clears it to shipped, or the shopper cancels it to refunded">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <rect class="box state-start" x="30" y="80" width="120" height="42" rx="21"/>
   <text class="label" x="90" y="101">Placed</text>
@@ -198,20 +198,20 @@ Use when the order and waits of parts matter: one row per part, its start condit
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 220" role="img" aria-label="Part 1 starts on approval; part 2 starts after part 1 merges; the captain step 3 follows part 2">
+<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="Part 1 starts on approval; part 2 starts after part 1 merges; the captain step 3 follows part 2">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <text class="label-start" x="16" y="44">1  Draft the schema</text>
   <text class="fine" x="16" y="62">Starts when you approve</text>
-  <rect class="plan-bar" x="340" y="36" width="110" height="16" rx="8"/>
+  <rect class="plan-bar" x="270" y="36" width="110" height="16" rx="8"/>
   <text class="label-start" x="16" y="104">2  Build the reader</text>
   <text class="fine" x="16" y="122">Starts after part 1 merges</text>
-  <rect class="plan-bar" x="570" y="96" width="130" height="16" rx="8"/>
+  <rect class="plan-bar" x="450" y="96" width="110" height="16" rx="8"/>
   <text class="label-start" x="16" y="160">3  Share the result</text>
   <text class="fine" x="16" y="178">You, after part 2 merges</text>
-  <rect class="plan-bar plan-bar-captain" x="570" y="152" width="130" height="16" rx="8"/>
-  <path class="edge-back" d="M450 44 H520 V104 H570" marker-end="url(#arr-1)"/>
-  <path class="edge-back" d="M520 104 V160 H570" marker-end="url(#arr-1)"/>
-  <text class="fine" x="340" y="206">Bars show start order, not duration.</text>
+  <rect class="plan-bar plan-bar-captain" x="630" y="152" width="110" height="16" rx="8"/>
+  <path class="edge-back" d="M380 44 H415 V104 H450" marker-end="url(#arr-1)"/>
+  <path class="edge-back" d="M560 104 H595 V160 H630" marker-end="url(#arr-1)"/>
+  <text class="fine" x="270" y="206">Bars show start order, not duration.</text>
 </svg>
 <figcaption>Part 2 waits for part 1 to merge; the captain's step 3 waits for part 2.</figcaption>
 </figure>
@@ -239,11 +239,11 @@ For two qualities that can share a 3x3 plane, place the options in a `table.plan
 
 ```html
 <table class="plane">
-  <thead><tr><th>Low save cost</th><th>Slow to ship</th><th>Days</th><th>Same day</th></tr></thead>
+  <thead><tr><th>Low save cost / slow to ship</th><th>Slow to ship</th><th>Days</th><th>Same day</th></tr></thead>
   <tbody>
-    <tr><th>High save cost</th><td></td><td></td><td><b>New queue</b></td></tr>
+    <tr><th>Low save cost</th><td><b>New queue</b></td><td></td><td></td></tr>
     <tr><th>Medium</th><td></td><td><b>Synchronous fix</b></td><td></td></tr>
-    <tr><th>Low save cost</th><td><b>Do nothing</b></td><td></td><td></td></tr>
+    <tr><th>High save cost</th><td></td><td></td><td><b>Do nothing</b></td></tr>
   </tbody>
 </table>
 ```
@@ -256,7 +256,7 @@ Use bars or dots on a common zero-based baseline for comparisons and scaling cos
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 220" role="img" aria-label="Requests per second: before 120, after 420, at the limit 600">
+<svg width="100%" viewBox="0 0 750 220" role="img" aria-label="Requests per second: before 120, after 420, at the limit 600">
   <line class="axis" x1="60" y1="180" x2="720" y2="180"/>
   <rect class="bar" x="110" y="154" width="64" height="26" rx="4"/>
   <text class="num" x="142" y="144" text-anchor="middle">120</text>
@@ -280,7 +280,7 @@ For a change, keep the same `viewBox`, node positions and edge routes before and
 
 ```html
 <figure class="diagram">
-<svg viewBox="0 0 750 180" role="img" aria-label="The change adds an Orders box between API and Payments and moves the charge call to it">
+<svg width="100%" viewBox="0 0 750 180" role="img" aria-label="The change adds an Orders box between API and Payments and moves the charge call to it">
   <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
   <g class="dim">
     <rect class="box" x="24" y="76" width="130" height="44" rx="8"/>

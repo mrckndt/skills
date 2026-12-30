@@ -15,11 +15,18 @@ SVG_LEAF_TAGS = {
     "stop", "image", "animate", "set",
 }
 PLACEHOLDER = re.compile(r"\{\{[^{}\n]{1,80}\}\}")
-URL_REF = re.compile(r"url\(\s*#([^)\s]+)\s*\)")
+URL_REF = re.compile(r"""url\(\s*(['"]?)#(?P<target>[^)\s'"]+)\1\s*\)""")
 URL_ANY = re.compile(r"url\(\s*['\"]?([^)'\"]+)")
 ESCAPED_ELEMENT = re.compile(
     r"<\s*([a-z][a-z0-9-]*)\b[^>]*>[^<]*<\s*/\s*\1\s*>",
     re.IGNORECASE,
+)
+TEMPLATE_COMMENT_MARKERS = (
+    "explain-me page shell",
+    "{{PLACEHOLDER}}",
+    "Omit Repository when the topic is not in a repo",
+    "Basis: what the explanation rests on",
+    "Orient first: 1-2 sentences naming what this is and why it matters",
 )
 
 
@@ -101,9 +108,10 @@ def find_references(parser):
     for node in parser.root.iter():
         for name, value in node.attrs.items():
             for match in URL_REF.finditer(value):
-                if match.group(1) not in all_ids:
+                target = match.group("target")
+                if target not in all_ids:
                     findings.append(("ERROR", node.line,
-                                     f'reference url(#{match.group(1)}) in {name} names no id'))
+                                     f'reference url(#{target}) in {name} names no id'))
             if name in ("href", "xlink:href"):
                 value = value.strip()
                 if value.startswith("#") and len(value) > 1 and value[1:] not in all_ids:
@@ -113,9 +121,10 @@ def find_references(parser):
                     findings.append(("ERROR", node.line, f"use href external resource {value}"))
         if node.tag == "style":
             for match in URL_REF.finditer(node.own_text()):
-                if match.group(1) not in all_ids:
+                target = match.group("target")
+                if target not in all_ids:
                     findings.append(("ERROR", node.line,
-                                     f'reference url(#{match.group(1)}) in style names no id'))
+                                     f'reference url(#{target}) in style names no id'))
     return findings
 
 
@@ -140,8 +149,13 @@ def find_placeholders(parser):
         for match in PLACEHOLDER.finditer(node.own_text()):
             findings.append(("ERROR", node.line,
                              f"unfilled placeholder {match.group(0)}; replace it before saving"))
+        for name, value in node.attrs.items():
+            for match in PLACEHOLDER.finditer(value):
+                findings.append(("ERROR", node.line,
+                                 f"unfilled placeholder {match.group(0)} in {name}; replace it before saving"))
     for line, data in parser.comments:
-        if "{{PLACEHOLDER}}" in data or "explain-me page shell" in data:
+        compact = " ".join(data.split())
+        if any(marker in compact for marker in TEMPLATE_COMMENT_MARKERS):
             findings.append(("ERROR", line,
                              "template comment remains; remove all template comments"))
     return findings
@@ -202,6 +216,8 @@ def find_forbidden_resources(parser):
 def find_escaped_markup(parser):
     findings = []
     for node in parser.root.iter():
+        if node.tag in ("code", "pre") or any(a.tag in ("code", "pre") for a in ancestors(node)):
+            continue
         for chunk in node.text:
             match = ESCAPED_ELEMENT.search(chunk)
             if match:

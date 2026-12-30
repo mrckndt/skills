@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 import tempfile
@@ -74,6 +75,41 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("placeholder", result.stdout)
 
+    def test_attribute_placeholder_fails(self):
+        page = self.write(VALID_PAGE.replace(
+            'aria-label="A retry loops back"',
+            'aria-label="{{TOPIC}}"',
+        ))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("placeholder", result.stdout)
+
+    def test_shell_body_template_comments_fail(self):
+        shell = (ROOT / "skills/explain-me/references/explain.html").read_text(encoding="utf-8")
+        html = re.sub(r"<!--.*?-->", "", shell, count=1, flags=re.S)
+        html = re.sub(r"\{\{[^{}\n]+\}\}", "Example", html)
+        result = self.run_check(self.write(html))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(result.stdout.count("ERROR: template comment remains"), shell.count("<!--") - 1, result.stdout)
+
+    def test_benign_comment_passes(self):
+        page = self.write(VALID_PAGE.replace("</main>", "<!-- reader note --></main>"))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_shell_without_template_comments_passes(self):
+        shell = (ROOT / "skills/explain-me/references/explain.html").read_text(encoding="utf-8")
+        html = re.sub(r"<!--.*?-->", "", shell, flags=re.S)
+        figure = re.search(r'<figure class="diagram">.*?</figure>', VALID_PAGE, re.S).group(0)
+        html = re.sub(
+            r"\{\{([^{}\n]+)\}\}",
+            lambda match: figure if match.group(1) == "CONTENT" else "Example",
+            html,
+        )
+        result = self.run_check(self.write(html))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 errors", result.stdout)
+
     def test_duplicate_id_fails(self):
         page = self.write(VALID_PAGE.replace("</defs>", '<rect id="dup" width="1" height="1"/><rect id="dup" width="1" height="1"/></defs>'))
         result = self.run_check(page)
@@ -85,6 +121,45 @@ class ExplainMeCheckTests(unittest.TestCase):
         result = self.run_check(page)
         self.assertEqual(result.returncode, 1)
         self.assertIn("arr-9", result.stdout)
+
+    def test_quoted_url_fragment_must_resolve(self):
+        cases = {
+            "attribute": (
+                VALID_PAGE.replace(
+                    'marker-end="url(#arr-1)"',
+                    "marker-end=\"url('#missing-marker')\"",
+                ),
+                "missing-marker",
+            ),
+            "style attribute": (
+                VALID_PAGE.replace(
+                    "</main>",
+                    "<div style=\"fill:url('#missing-style')\"></div></main>",
+                ),
+                "missing-style",
+            ),
+            "style element": (
+                VALID_PAGE.replace(
+                    "<head>",
+                    '<head><style>.missing { fill: url("#missing-sheet"); }</style>',
+                ),
+                "missing-sheet",
+            ),
+        }
+        for name, (html, fragment) in cases.items():
+            with self.subTest(case=name):
+                page = self.write(html)
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(fragment, result.stdout)
+
+    def test_quoted_url_fragment_resolves(self):
+        page = self.write(VALID_PAGE.replace(
+            'marker-end="url(#arr-1)"',
+            "marker-end=\"url('#arr-1')\"",
+        ))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_internal_anchor_must_resolve(self):
         page = self.write(VALID_PAGE.replace("</main>", '<a href="#missing">jump</a></main>'))
@@ -162,6 +237,17 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("escaped", result.stdout)
 
+    def test_escaped_markup_in_code_and_pre_passes(self):
+        additions = {
+            "code": "<p><code>&lt;details&gt;opens a fold&lt;/details&gt;</code></p>",
+            "pre": "<pre>&lt;details&gt;opens a fold&lt;/details&gt;</pre>",
+        }
+        for name, addition in additions.items():
+            with self.subTest(tag=name):
+                page = self.write(VALID_PAGE.replace("</main>", addition + "</main>"))
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_prose_tag_mention_and_data_image_pass(self):
         page = self.write(VALID_PAGE.replace(
             "<p>One extra attempt.</p>",
@@ -204,8 +290,6 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertIn("figure", result.stdout)
 
     def test_diagram_skeletons_are_clean(self):
-        import re
-
         reference = ROOT / "skills/explain-me/references/diagrams.md"
         skeletons = re.findall(r"<svg\b.*?</svg>", reference.read_text(encoding="utf-8"), re.S)
         self.assertGreaterEqual(len(skeletons), 8)
