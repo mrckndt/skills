@@ -36,7 +36,6 @@ flowchart LR
 | Architecture | [`improve-codebase-architecture`](docs/skills.md#improve-codebase-architecture) | Survey architecture, propose deepening |
 | Repair | [`intent-review-fix`](docs/skills.md#intent-review-fix) | Repair review findings on branch |
 | Cleanup | [`simplify-code`](docs/skills.md#simplify-code) | Behavior-preserving cleanup |
-| Any | [`token-saver`](docs/skills.md#token-saver) | Toggle telegraphic chat replies |
 
 All skills are optional and designed to work together, so use or combine the ones that fit your current task. OpenSpec skills can replace the planning and build stages, except that the `to-plan` format is not compatible with `openspec-apply-change`. See the [skill reference](docs/skills.md) for arguments and options and [workflows](docs/workflows.md) for the full stage map, automatic skill calls and OpenSpec alternatives.
 
