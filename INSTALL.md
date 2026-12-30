@@ -20,6 +20,10 @@ Supported destinations:
 1. **Scope:** Project or global? Default to project unless the user asks for a global installation.
 2. **Destination:** Use `.agents/skills` unless the user asks for a host-specific directory, an OpenCode `opencode.json`/`opencode.jsonc` pointer, or the Claude Code plugin. Use the project path for the chosen destination unless the user asks for global scope.
 
+## Upgrading to 0.9.0
+
+`intent-review-fix` and `field-test-fix` no longer call `simplify-code` automatically and no longer accept `--no-simplify`. `implement` remains the only automatic caller, and `implement-fix` forwards `--no-simplify` only to it; run `simplify-code` standalone for an optional final cleanup. The README now leads with the preferred workflow and links to the new skill reference and workflow docs. Refresh copied installs so the updated skill files are present.
+
 ## Upgrading to 0.8.0
 
 Skills now share one Checkout scope for commands, paths, local Git excludes and branch or plan lookup, and repository commands run through `worktree`'s `run_in_checkout.py` while session cwd stays unchanged. Skill names and flags are unchanged; `implement` keeps its OpenSpec apply steps in `references/openspec-inputs.md`. Refresh copied installs so the new reference files and helper scripts are present.
