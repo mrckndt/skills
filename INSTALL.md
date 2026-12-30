@@ -1,13 +1,24 @@
 # Install mrckndt/skills
 
-Follow these instructions yourself or give them to an agent in OpenCode or Cursor/Grok Build. Route A copies the skill folders without requiring a host configuration file. Route B lets OpenCode load them from a clone.
+Follow these instructions yourself or give them to an agent. Prefer the shared `.agents/skills` installation: it works across coding agents such as OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and others. Claude Code, OpenCode and Cursor/Grok Build also have their own skill directories, and Claude Code can be installed as a plugin.
+
+Before installing or updating, inspect the destination directly, including files Git ignores. The copy commands overwrite matching files. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not overwrite them. For project-scope copies, confirm with the user whether to commit the destination or add it to the local Git exclude so clean-checkout checks are not blocked.
 
 ## Choose an installation
 
-**For agents:** If the user hasn't specified both choices, recommend project scope and route A for any undecided options. Wait for confirmation before running commands. Get explicit permission before writing to the user's home directory.
+**For agents:** When the user gives no destination or scope, print the supported destinations below, propose project-scoped `.agents/skills` as the default, and ask whether that is acceptable or they want another option. Wait for confirmation before running commands. Never write to the user's home directory or another location outside the project unless the user explicitly asks for global scope and confirms the path. If the user names a host but not whether to use the shared `.agents/skills` directory or that host's own directory, ask which one they want. If the user reports that skills installed to `.agents/skills` cannot be found, switch to a flat install using the matching Project copy or Global copy command below.
 
-1. **Scope:** Should the skills be available in this project only (project) or across all projects (global)?
-2. **Method:** In Cursor/Grok Build, use route A. In OpenCode, choose route A (copy) or route B (clone and configure). Route B stores the clone in the home directory even for project scope.
+If the user asks to update, update the existing installation in place instead of creating a new one. Ask which installation to update if it is unclear. For a clone, run its update command. For a flat copy, repeat the checks and copy command for the same destination.
+
+Supported destinations:
+
+- **`.agents/skills` (recommended):** project `.agents/skills/` or global `~/.agents/skills/`. Works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible agents.
+- **OpenCode:** project `.opencode/skills/` or global `~/.config/opencode/skills/`; or a clone's `skills/` directory referenced from project `opencode.json` or `opencode.jsonc`, or global `~/.config/opencode/opencode.json` or `~/.config/opencode/opencode.jsonc`.
+- **Claude Code:** project `.claude/skills/` or global `~/.claude/skills/`; or the Claude Code plugin.
+- **Cursor/Grok Build:** project `.cursor/skills/` or `.grok/skills/`; global `~/.cursor/skills/` or `~/.grok/skills/`.
+
+1. **Scope:** Project or global? Default to project unless the user asks for a global installation.
+2. **Destination:** Use `.agents/skills` unless the user asks for a host-specific directory, an OpenCode `opencode.json`/`opencode.jsonc` pointer, or the Claude Code plugin. Use the project path for the chosen destination unless the user asks for global scope.
 
 ## Upgrading to 0.8.0
 
@@ -43,7 +54,7 @@ All skills except `token-saver` are model-invoked; `token-saver` sets `disable-m
 
 ## Upgrading to 0.4
 
-`explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `explain.html` are stale; ask before removing them.
+`explain-me` replaces `intent-review explain` and also covers docs, plans and general concepts. The old command only points to the new skill. For copy installs, `intent-review/references/explain.md` and `intent-review/references/explain.html` are stale; ask before removing them.
 
 `worktree` adds `/.worktrees/` to the shared local Git exclude automatically when it creates the default checkout directory; custom `--directory` paths still need `--allow-exclude`. `domain-modeling` selects or creates a task checkout before its first glossary or ADR write; `intent-review-fix` resumes the task checkout or creates it on an existing feature branch. Both select or resume the checkout while session cwd stays unchanged.
 
@@ -65,17 +76,20 @@ Task-writing skills select or resume `.worktrees/<slug>` through `worktree` and 
 
 Without Python, `worktree` stops before creating a checkout. `intent-review-fix` stops before editing if it cannot validate the handoff or run the reviewer and fixer in separate, fresh contexts. Read-only reviews can proceed with reduced isolation if they disclose that limitation.
 
-## Route A: copy (OpenCode and Cursor/Grok Build)
+## `.agents/skills`
 
-Before installing or updating, inspect the destination directly, including files Git ignores. The copy commands overwrite matching files. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not overwrite them.
+This is the recommended installation. It works with OpenCode, Antigravity, Cursor/Grok Build, oh-my-pi and other compatible coding agents. Use project scope by default, or global scope when the skills should be available in all projects.
 
-### Project scope
+The nested clone layout relies on recursive discovery. For global scope, use the clone by default; use the flat global copy only when an agent needs a flat layout or the clone was not detected. If an agent does not scan nested `SKILL.md` files, use a flat layout instead with the Project copy or Global copy command below, or re-run the prompt installation and request a flat install.
+
+### Project copy
 
 Run the following from the project root. In a Git checkout, first make sure the installation won't leave untracked files that block `intent-review-fix`:
 
-1. Run `git ls-files -- .agents/skills` and `git status --short --untracked-files=all -- .agents/skills`. Stop if any files are tracked or unrelated to this installation.
-2. Run `git check-ignore -q .agents/skills/` to check whether Git ignores the entire destination directory.
-3. If the directory isn't ignored, ask permission to append only `/.agents/skills/` to the file returned by `git rev-parse --git-path info/exclude`. This file is shared by linked worktrees. Never exclude all of `.agents/`. Rerun the ignore check. If you can't confirm the exclusion, stop and ask for another installation method.
+1. Inspect the destination directly, for example with `ls -la .agents/skills` or `find .agents/skills -maxdepth 2 -name SKILL.md`. Stop if you find unrelated skills, local edits or files whose origin is unclear. Do not rely on `git status` for this check because the directory may already be Git-excluded.
+2. Run `git ls-files -- .agents/skills` and `git status --short --untracked-files=all -- .agents/skills`. Stop if any files are tracked or unrelated to this installation.
+3. Run `git check-ignore -q .agents/skills/` to check whether Git ignores the entire destination directory.
+4. If the directory isn't ignored, ask permission to append only `/.agents/skills/` to the file returned by `git rev-parse --git-path info/exclude`. This file is shared by linked worktrees. Never exclude all of `.agents/`. Rerun the ignore check. If you can't confirm the exclusion, stop and ask for another installation method.
 
 Copy the skills:
 
@@ -85,31 +99,107 @@ mkdir -p .agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/
 
 In a Git checkout, confirm `git status --short --untracked-files=all -- .agents/skills` produces no output. Never bypass `intent-review-fix`'s clean-checkout requirement.
 
-### Global scope
+### Global clone
+
+Only with the user's explicit permission to write to the home directory:
+
+```bash
+mkdir -p ~/.agents/skills
+git clone --depth 1 https://github.com/mrckndt/skills.git ~/.agents/skills/mrckndt-skills
+```
+
+The clone keeps `skills/` inside the repository. Update with:
+
+```bash
+git -C ~/.agents/skills/mrckndt-skills pull --ff-only
+```
+
+### Global copy
+
+Only with the user's explicit permission to write to the home directory:
 
 ```bash
 mkdir -p ~/.agents/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C ~/.agents/skills skills-main/skills
 ```
 
-### Updating a copy
+## OpenCode
 
-Repeat the checks and copy command for the chosen scope. Skills removed upstream remain on disk. List any stale copies and ask before deleting them.
+### Skill directories
 
-## Route B: pointer (OpenCode only)
+Copy the skill folders into `.opencode/skills/` for a project or `~/.config/opencode/skills/` globally:
 
-Scope determines which configuration file points to the clone, not where the clone lives. With permission to write to the home directory, clone once outside OpenCode's automatically scanned `plugins/` and `skills/` folders:
+```bash
+mkdir -p .opencode/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .opencode/skills skills-main/skills
+```
+
+For global scope, only with the user's explicit permission to write to the home directory, use `~/.config/opencode/skills` in place of `.opencode/skills`.
+
+### Clone and configure
+
+Scope determines which configuration file points to the clone, not where the clone lives. The clone can live anywhere: use an existing checkout such as `~/Code/skills`, or for project scope clone inside the project. Do not write outside the project unless the user permits it.
+
+Add the clone's `skills/` directory to the `skills` array in the project's `opencode.json` or `opencode.jsonc` by default, or in `~/.config/opencode/opencode.json` or `~/.config/opencode/opencode.jsonc` for global scope. Preserve existing keys and array entries. For example, if the clone is at `~/Code/skills`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["~/Code/skills/skills"]
+}
+```
+
+If you need a dedicated clone and the user permits writing to the home directory, clone once outside OpenCode's automatically scanned `plugins/` and `skills/` folders:
 
 ```bash
 git clone --depth 1 https://github.com/mrckndt/skills.git ~/.config/opencode/skills-user/mrckndt-skills
 ```
 
-Add the path to the `skills` array in the project's `opencode.json` for project scope or `~/.config/opencode/opencode.json` for global scope. Preserve existing keys and array entries. For a new file:
+Then point the config at `~/.config/opencode/skills-user/mrckndt-skills/skills`. Update that clone with `git -C ~/.config/opencode/skills-user/mrckndt-skills pull --ff-only`.
 
-```json
-{ "$schema": "https://opencode.ai/config.json", "skills": ["~/.config/opencode/skills-user/mrckndt-skills/skills"] }
+## Claude Code
+
+### Skill directory
+
+Copy the skill folders into `.claude/skills/` in a project or `~/.claude/skills/` for all projects:
+
+```bash
+mkdir -p .claude/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .claude/skills skills-main/skills
 ```
 
-Update: `git -C ~/.config/opencode/skills-user/mrckndt-skills pull`.
+For global scope, only with the user's explicit permission to write to the home directory, use `~/.claude/skills` in place of `.claude/skills`. Claude Code loads each skill from its own folder containing `SKILL.md`.
+
+### Plugin
+
+Install the plugin in a Claude Code session. Its skills appear as `skills:<name>`:
+
+```text
+/plugin marketplace add mrckndt/skills
+/plugin install skills@mrckndt-skills
+```
+
+In a Claude Code session, `/plugin install` asks for the scope (user, project or local). The CLI equivalents set it explicitly: `claude plugin marketplace add mrckndt/skills` and `claude plugin install skills@mrckndt-skills --scope project` (use `user`, `project` or `local`). The marketplace is registered once per user; with project or local scope the plugin is installed once per clone.
+
+## Cursor/Grok Build
+
+Copy the skill folders into one of Cursor/Grok Build's own skill directories:
+
+- **Agents Window:** `.cursor/skills/` in a project or `~/.cursor/skills/` for all projects.
+- **Terminal UI:** `.grok/skills/` in a project or `~/.grok/skills/` for all projects.
+
+For example, for the Agents Window project directory:
+
+```bash
+mkdir -p .cursor/skills && curl -fsSL https://github.com/mrckndt/skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=2 -C .cursor/skills skills-main/skills
+```
+
+For global scope, only with the user's explicit permission to write to the home directory, use `~/.cursor/skills` for global Agents Window skills, or the matching `~/.grok/skills` path for the Terminal UI. Skills in `~/.cursor/skills/` can be synced to Cloud Agents; `~/.agents/skills/` and other local skills are not synced.
+
+## Updating an installation
+
+For a cloned `.agents/skills/mrckndt-skills` installation, run `git -C ~/.agents/skills/mrckndt-skills pull --ff-only` (or `git -C <clone> pull --ff-only` for another clone).
+
+For copied installations, repeat the checks and copy command for the chosen destination to replace matching files with the current version. Skills removed upstream remain on disk. List any stale copies and ask before deleting them.
+
+For the Claude Code plugin, update through Claude Code's plugin marketplace at the same scope; the clone and copy commands above do not update plugin installs.
 
 ## Check
 

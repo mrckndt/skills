@@ -12,22 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DistributionTests(unittest.TestCase):
-    def test_catalogs(self):
-        versions = set()
-        descriptions = set()
-        for host in ("claude", "cursor"):
-            folder = ROOT / f".{host}-plugin"
-            plugin = json.loads((folder / "plugin.json").read_bytes())
-            listing = json.loads((folder / "marketplace.json").read_bytes())["plugins"][0]
-            self.assertEqual(plugin["name"], listing["name"])
-            versions.add(plugin["version"])
-            for item in (listing, plugin):
-                descriptions.add(item["description"])
-                self.assertNotIn("to-spec", item["description"])
-                self.assertIn("worktree", item["description"])
-                self.assertIn("architecture", item["description"])
-        self.assertEqual(len(versions), 1)
-        self.assertEqual(len(descriptions), 1)
+    def test_catalog(self):
+        folder = ROOT / ".claude-plugin"
+        plugin = json.loads((folder / "plugin.json").read_bytes())
+        listing = json.loads((folder / "marketplace.json").read_bytes())["plugins"][0]
+        self.assertEqual(plugin["name"], listing["name"])
+        self.assertEqual(plugin["description"], listing["description"])
+        for item in (listing, plugin):
+            self.assertNotIn("to-spec", item["description"])
+            self.assertIn("worktree", item["description"])
+            self.assertIn("architecture", item["description"])
 
     def test_shared_technical_decisions(self):
         skills = ROOT / "skills"

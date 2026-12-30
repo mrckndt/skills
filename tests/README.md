@@ -11,7 +11,7 @@ Optional Linux checks from the repo root with Docker. Only the distribution and 
 ```sh
 check_linux() {
   docker run --rm -v ./skills:/work/skills:ro -v ./tests:/work/tests:ro \
-    -v ./.claude-plugin:/work/.claude-plugin:ro -v ./.cursor-plugin:/work/.cursor-plugin:ro \
+    -v ./.claude-plugin:/work/.claude-plugin:ro \
     --tmpfs /work/tmp -w /work "$@"
 }
 suite='python3 --version && git --version && LC_ALL=C python3 -I -S -B -X utf8 -m unittest discover -s tests'
