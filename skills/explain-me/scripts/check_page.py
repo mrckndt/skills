@@ -16,7 +16,7 @@ SVG_LEAF_TAGS = {
 }
 PLACEHOLDER = re.compile(r"\{\{[^{}\n]{1,80}\}\}")
 URL_REF = re.compile(r"""url\(\s*(['"]?)#(?P<target>[^)\s'"]+)\1\s*\)""")
-URL_ANY = re.compile(r"url\(\s*['\"]?([^)'\"]+)")
+URL_ANY = re.compile(r"url\(\s*['\"]?([^)'\"]+)", re.IGNORECASE)
 ESCAPED_ELEMENT = re.compile(
     r"<\s*([a-z][a-z0-9-]*)\b[^>]*>[^<]*<\s*/\s*\1\s*>",
     re.IGNORECASE,
@@ -143,9 +143,15 @@ def find_nested_details(parser):
     return findings
 
 
+def inside_code_or_pre(node):
+    return node.tag in ("code", "pre") or any(a.tag in ("code", "pre") for a in ancestors(node))
+
+
 def find_placeholders(parser):
     findings = []
     for node in parser.root.iter():
+        if inside_code_or_pre(node):
+            continue
         for match in PLACEHOLDER.finditer(node.own_text()):
             findings.append(("ERROR", node.line,
                              f"unfilled placeholder {match.group(0)}; replace it before saving"))
@@ -166,7 +172,7 @@ def find_placeholders(parser):
 
 def css_external_problems(css, where):
     problems = []
-    if "@import" in css:
+    if "@import" in css.lower():
         problems.append(f"external @import in {where} is not allowed")
     for match in URL_ANY.finditer(css):
         target = match.group(1).strip()
@@ -207,6 +213,14 @@ def find_forbidden_resources(parser):
         if node.attrs.get("srcset", "").strip():
             findings.append(("ERROR", node.line, "external resource in srcset is not allowed"))
         for name, value in node.attrs.items():
+            if re.fullmatch(r"on[a-z]+", name):
+                findings.append(("ERROR", node.line,
+                                 f"inline event handler {name} is not allowed; the page is static with no scripts"))
+            if name in ("href", "xlink:href", "src", "action", "formaction"):
+                compact = re.sub(r"[\s\x00-\x1f]+", "", value).lower()
+                if compact.startswith("javascript:"):
+                    findings.append(("ERROR", node.line,
+                                     f"javascript: URL in {name} is not allowed"))
             if name == "style":
                 findings.extend(("ERROR", node.line, problem)
                                 for problem in css_external_problems(value, "style"))
@@ -219,7 +233,7 @@ def find_forbidden_resources(parser):
 def find_escaped_markup(parser):
     findings = []
     for node in parser.root.iter():
-        if node.tag in ("code", "pre") or any(a.tag in ("code", "pre") for a in ancestors(node)):
+        if inside_code_or_pre(node):
             continue
         for chunk in node.text:
             match = ESCAPED_ELEMENT.search(chunk)
@@ -235,7 +249,7 @@ USUAL_FIGURE_WIDTH = 750.0
 MIN_RENDERED_TYPE = 11.0
 CLASS_FONTS = {
     "label": 13.0, "label-start": 13.0, "sublabel": 11.0, "edge-label": 11.0,
-    "group-label": 11.0, "tag": 11.0, "fine": 11.0, "num": 12.0, "value": 12.0,
+    "group-label": 11.0, "tag": 11.0, "fine": 11.0, "num": 12.0, "value": 11.0,
 }
 CENTERED_CLASSES = {"label", "sublabel", "edge-label", "tag"}
 CLASS_RULE = re.compile(r"\.([A-Za-z_][A-Za-z0-9_-]*)\s*\{([^}]*)\}")
@@ -304,7 +318,7 @@ def vertically_centered(node):
 
 
 def viewbox_and_scale(svg):
-    values = svg.attrs.get("viewbox", "").strip().split()
+    values = re.split(r"[\s,]+", svg.attrs.get("viewbox", "").strip())
     if len(values) != 4:
         return None, None
     try:
@@ -337,12 +351,12 @@ def find_svg_issues(parser):
     svgs = [node for node in parser.root.iter() if node.tag == "svg"]
     if not svgs:
         findings.append(("WARNING", 1,
-                         "page has no inline SVG figure; add one meaningful diagram or explain why none fits"))
+                         "page has no inline SVG figure; that is fine when prose or a table is clearer, otherwise add one diagram that carries a point"))
     for svg in svgs:
         box, scale = viewbox_and_scale(svg)
         if box is None:
             findings.append(("ERROR", svg.line,
-                             'svg has no viewBox; add viewBox="0 0 750 H" and a width'))
+                             'svg has no viewBox; add viewBox="0 0 750 H"'))
         role = svg.attrs.get("role", "").strip()
         if role != "img":
             findings.append(("WARNING", svg.line,
@@ -369,9 +383,9 @@ def find_svg_issues(parser):
             size = effective_font_size(node, svg, class_fonts)
             rendered = size * scale
             if rendered < MIN_RENDERED_TYPE - 0.001:
-                findings.append(("ERROR", node.line,
+                findings.append(("WARNING", node.line,
                                  f"figure text would draw at {rendered:.1f} px in the usual 750px column "
-                                 f"(declared {size:g} px), under 11 px; use a drawing of at most 750 units or larger type"))
+                                 f"(declared {size:g} px), under 11 px; consider a drawing of at most 750 units or larger type"))
             if len(words) > 42:
                 findings.append(("WARNING", node.line,
                                  f"long SVG label ({len(words)} characters); SVG text does not wrap, shorten it or split it"))

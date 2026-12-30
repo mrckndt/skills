@@ -359,10 +359,26 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("scripts/check_page.py", body)
         self.assertTrue((skills / "explain-me/scripts/check_page.py").is_file())
         shell = (skills / "explain-me/references/explain.html").read_text(encoding="utf-8")
-        for hook in (".box-ext", ".group-label", ".lane", ".state-start", ".edge-back",
-                     ".edge-chip", ".delta-add", ".plan-bar", "table.plane", ".key"):
+        diagrams = (skills / "explain-me/references/diagrams.md").read_text(encoding="utf-8")
+        for hook in (".box-ext", ".group-label", ".lane", ".state-start", ".state-end",
+                     ".edge-back", ".edge-chip", ".delta-add", ".plan-bar", ".plan-bar-manual",
+                     ".dot", "table.plane", ".key"):
             self.assertIn(hook, shell)
-        self.assertNotIn("Trigger", shell)
+        self.assertIn("img-src data:", shell)
+        self.assertIn(':root[data-theme="polar"]', shell)
+        self.assertIn("--polar", body)
+        self.assertIn("--zenburn", body)
+        texts = {
+            "SKILL.md": text,
+            "shell": shell,
+            "diagrams": diagrams,
+            "checker": (skills / "explain-me/scripts/check_page.py").read_text(encoding="utf-8"),
+        }
+        for leaked in ("captain", "first mate", "crew", "infinitary", "deep-space",
+                       "answerShape", "closed fact"):
+            for name, body in texts.items():
+                with self.subTest(leaked=leaked, source=name):
+                    self.assertNotIn(leaked.lower(), body.lower())
         self.assertFalse((skills / "intent-review/references/explain.md").exists())
 
     def test_copy_install(self):

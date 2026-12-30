@@ -19,7 +19,7 @@ VALID_PAGE = """<!DOCTYPE html>
 <h1>How a retry works</h1>
 <figure class="diagram">
 <svg viewBox="0 0 750 120" role="img" aria-label="A retry loops back">
-  <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--muted)"/></marker></defs>
+  <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--fg-3)"/></marker></defs>
   <rect class="box" x="20" y="40" width="160" height="40" rx="8"/>
   <text class="label" x="100" y="60">Request</text>
   <path class="edge" d="M180 60 L260 60" marker-end="url(#arr-1)"/>
@@ -196,6 +196,20 @@ class ExplainMeCheckTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn(word, result.stdout.lower())
 
+    def test_inline_handlers_and_javascript_urls_fail(self):
+        cases = {
+            '<div onclick="alert(1)">x</div>': "event handler",
+            '<svg viewBox="0 0 10 10" onload="alert(1)"></svg>': "event handler",
+            '<a href="javascript:alert(1)">x</a>': "javascript:",
+            '<form action="javascript:alert(1)"></form>': "javascript:",
+        }
+        for addition, word in cases.items():
+            with self.subTest(addition=addition):
+                page = self.write(VALID_PAGE.replace("</main>", addition + "</main>"))
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(word, result.stdout.lower())
+
     def test_svg_needs_viewbox_and_accessible_name(self):
         cases = (
             ('<svg viewBox="0 0 750 120" role="img" aria-label="A retry loops back">', "<svg>", "viewbox"),
@@ -215,7 +229,7 @@ class ExplainMeCheckTests(unittest.TestCase):
         result = self.run_check(self.write(text))
         self.assertEqual(result.returncode, 0, result.stdout)
 
-    def test_small_scaled_text_fails(self):
+    def test_small_scaled_text_warns(self):
         page = self.write(VALID_PAGE.replace(
             '<svg viewBox="0 0 750 120" role="img" aria-label="A retry loops back">',
             '<svg viewBox="0 0 1000 160" role="img" aria-label="A retry loops back">',
@@ -223,7 +237,8 @@ class ExplainMeCheckTests(unittest.TestCase):
                   '<rect class="box" x="20" y="40" width="160" height="40" rx="8"/>'
                   '<text x="20" y="20" font-size="12">tiny</text>'))
         result = self.run_check(page)
-        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("WARNING", result.stdout)
         self.assertIn("under 11", result.stdout)
 
     def test_class_and_style_font_sizes_are_read(self):
@@ -234,9 +249,39 @@ class ExplainMeCheckTests(unittest.TestCase):
             '<text class="fine" x="100" y="20">ok</text><text class="micro" x="100" y="100">bad</text>',
         ).replace('viewBox="0 0 750 120"', 'viewBox="0 0 750 160"')
         result = self.run_check(self.write(sized))
-        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("WARNING", result.stdout)
         self.assertIn("under 11", result.stdout)
         self.assertIn("9.0 px", result.stdout)
+
+    def test_placeholder_in_code_and_pre_passes(self):
+        additions = {
+            "code": "<p><code>{{ variable }}</code></p>",
+            "pre": "<pre>{{ row.value }}</pre>",
+        }
+        for name, addition in additions.items():
+            with self.subTest(tag=name):
+                page = self.write(VALID_PAGE.replace("</main>", addition + "</main>"))
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_comma_separated_viewbox_passes(self):
+        page = self.write(VALID_PAGE.replace('viewBox="0 0 750 120"', 'viewBox="0,0,750,120"'))
+        result = self.run_check(page)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_uppercase_css_import_and_url_fail(self):
+        for css in ("@IMPORT url(https://example.com/x.css);",
+                    "div { background: URL(https://example.com/a.png); }"):
+            with self.subTest(css=css):
+                page = self.write(VALID_PAGE.replace("<head>", f"<head><style>{css}</style>"))
+                result = self.run_check(page)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("external", result.stdout.lower())
+
+    def test_missing_file_exits_2(self):
+        result = self.run_check(self.base / "missing.html")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
     def test_escaped_markup_fails(self):
         page = self.write(VALID_PAGE.replace("<p>One extra attempt.</p>", "<p>&lt;div&gt;One extra attempt.&lt;/div&gt;</p>"))
@@ -284,11 +329,12 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertIn("WARNING", result.stdout)
         self.assertIn("0 errors", result.stdout)
 
-    def test_page_without_svg_warns(self):
+    def test_page_without_svg_warns_gently(self):
         html = "<!DOCTYPE html><html><head><title>x</title></head><body><main><p>text</p></main></body></html>"
         result = self.run_check(self.write(html))
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("no inline SVG", result.stdout)
+        self.assertIn("fine when prose or a table is clearer", result.stdout)
 
     def test_svg_outside_figure_warns(self):
         text = VALID_PAGE.replace('<figure class="diagram">\n', "").replace("</figure>\n", "")
