@@ -10,6 +10,8 @@ Human reference for every skill in this repository: what it does, which argument
 
 Creates or resumes an isolated Git worktree checkout before the first write. New checkouts live in `.worktrees/<slug>` at the main checkout root; the session cwd and client branch badge stay unchanged. A checkout is a location, not permission to edit or publish.
 
+On creation, gitignored files matching `.worktreeinclude` in the main checkout root are copied into the new checkout. A session already started in a host-created or manually created worktree uses that checkout as its session checkout; keep one lifecycle owner per task.
+
 - `--branch <branch>`: use this branch instead of the project convention or `feat/<slug>`.
 - `--base <ref>`: base for a new branch when the session is on a non-default branch.
 - `--existing`: require the local branch to already exist.

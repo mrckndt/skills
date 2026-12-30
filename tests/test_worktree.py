@@ -256,6 +256,58 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(self.select("two", allow_exclude=False), self.repo / ".worktrees/two")
         self.assertEqual(exclude.read_text(encoding="utf-8").count("/.worktrees/"), 1)
 
+    def test_worktreeinclude_copies_only_matching_gitignored_files(self):
+        (self.repo / ".gitignore").write_text(".env\nlocal/\n*.secret\nsecret-dir/\n")
+        (self.repo / ".worktreeinclude").write_text(
+            ".env\nlocal/\n*.secret\n!nested/deep.secret\nunignored.txt\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        local = self.repo / "local"
+        local.mkdir()
+        (local / "file.conf").write_text("conf\n")
+        (local / "space name.conf").write_text("space\n")
+        nested = self.repo / "nested"
+        nested.mkdir()
+        (nested / "keep.secret").write_text("keep\n")
+        (nested / "deep.secret").write_text("deep\n")
+        (nested / "link.secret").symlink_to("../.env")
+        (self.repo / "secret-dir").mkdir()
+        (self.repo / "secret-dir/a.txt").write_text("other\n")
+        (self.repo / "unignored.txt").write_text("unignored\n")
+        (self.repo / "tracked.secret").write_text("committed\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("add", "-f", "tracked.secret")
+        self.git("commit", "-qm", "worktree include fixtures")
+        (self.repo / "tracked.secret").write_text("dirty in main\n")
+
+        checkout = self.select("export")
+        self.assertEqual((checkout / ".env").read_text(), "TOKEN=1\n")
+        self.assertEqual((checkout / "local/file.conf").read_text(), "conf\n")
+        self.assertEqual((checkout / "local/space name.conf").read_text(), "space\n")
+        self.assertEqual((checkout / "nested/keep.secret").read_text(), "keep\n")
+        self.assertEqual(os.readlink(checkout / "nested/link.secret"), "../.env")
+        self.assertEqual((checkout / "tracked.secret").read_text(), "committed\n")
+        self.assertFalse((checkout / "nested/deep.secret").exists())
+        self.assertFalse((checkout / "secret-dir/a.txt").exists())
+        self.assertFalse((checkout / "unignored.txt").exists())
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+        (checkout / ".env").unlink()
+        self.assertEqual(self.select("export"), checkout)
+        self.assertFalse((checkout / ".env").exists())
+
+    def test_worktreeinclude_requires_a_regular_file_before_creation(self):
+        include = self.repo / ".worktreeinclude"
+        (self.repo / "real-include").write_text(".env\n")
+        include.symlink_to("real-include")
+        error = self.select("export", fails=True)
+        self.assertIn("regular file", error)
+        include.unlink()
+        include.mkdir()
+        error = self.select("export", fails=True)
+        self.assertIn("regular file", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
     def test_custom_directory_exclusion_needs_permission(self):
         exclude = self.repo / ".git/info/exclude"
         before = exclude.read_bytes()

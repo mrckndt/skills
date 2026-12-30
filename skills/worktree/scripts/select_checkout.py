@@ -2,6 +2,7 @@
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -120,6 +121,50 @@ def ensure_ignored(main_root, checkout, directory, trees, allow_exclude):
         else:
             exclude.write_bytes(before)
         sys.exit(f"/{directory}/ must be ignored first. Check .gitignore for a rule that overrides the local exclude.")
+
+
+def worktree_includes(main_root):
+    include = main_root / ".worktreeinclude"
+    if not include.exists() and not include.is_symlink():
+        return []
+    if include.is_symlink() or not include.is_file():
+        sys.exit(f"{include} must be a regular file.")
+    ignored = set(git("ls-files", "--others", "--ignored", "--exclude-standard", "-z",
+                      cwd=main_root).split("\0"))
+    matched = set(git("ls-files", "--others", "--ignored", "--exclude-from=.worktreeinclude", "-z",
+                      cwd=main_root).split("\0"))
+    return sorted((ignored & matched) - {""})
+
+
+def copy_worktree_includes(main_root, checkout, names):
+    for name in names:
+        relative = Path(name)
+        if (not relative.parts or relative.is_absolute() or ".." in relative.parts
+                or ".git" in relative.parts):
+            sys.exit(f"Unsafe path in .worktreeinclude result: {name}")
+        source = main_root / relative
+        destination = checkout / relative
+        parent = checkout
+        for part in relative.parts[:-1]:
+            parent /= part
+            if parent.is_symlink():
+                sys.exit(f"Cannot copy .worktreeinclude path across a symlink: {parent}")
+            if parent.exists():
+                if not parent.is_dir():
+                    sys.exit(f"Cannot copy .worktreeinclude path over a file: {parent}")
+            else:
+                parent.mkdir()
+        if destination.exists() or destination.is_symlink():
+            continue
+        try:
+            if source.is_symlink():
+                destination.symlink_to(os.readlink(source))
+            elif source.is_file():
+                shutil.copy2(source, destination)
+            else:
+                sys.exit(f"Could not copy .worktreeinclude path: {name}")
+        except OSError as exc:
+            sys.exit(f"Could not copy .worktreeinclude file {name}: {exc}")
 
 
 def input_path(tree, name):
@@ -326,6 +371,7 @@ def select(args):
                  "Confirm its identity with --branch.")
     for name, owner in inputs:
         check_start(owner, name, start, args.accept_task_input)
+    include_files = worktree_includes(main_root)
     ensure_ignored(main_root, main_root, args.directory, trees,
                    args.allow_exclude or args.directory == DEFAULT_DIRECTORY)
     options = [target, branch] if existing else ["-b", branch, target, start]
@@ -336,6 +382,7 @@ def select(args):
     except subprocess.CalledProcessError as exc:
         sys.exit(f"git worktree add failed with exit {exc.returncode}. Branch {branch} or checkout {target} "
                  "may already exist. Fix the cause, such as a post-checkout hook, then rerun to resume.")
+    copy_worktree_includes(main_root, target, include_files)
     return target
 
 

@@ -180,6 +180,9 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("`--linked`", worktree)
         self.assertIn("--accept-task-input", worktree)
         self.assertIn("](references/checkout-scope.md)", worktree)
+        self.assertIn(".worktreeinclude", worktree)
+        self.assertIn("host-created", worktree)
+        self.assertIn("Choose one owner per task", worktree)
         for skill in ("intent-review-fix", "simplify-code"):
             self.assertIn("--existing", (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8"))
         field_test = (ROOT / "skills/field-test/SKILL.md").read_text(encoding="utf-8")
@@ -206,6 +209,7 @@ class DistributionTests(unittest.TestCase):
         for marker in ("--find", "--exclude <dir>", "--allow-exclude", "`run_in_checkout:`", "`$PWD`"):
             self.assertIn(marker, checkout_scope)
         self.assertIn("the active checkout when it has that branch or plan", checkout_scope)
+        self.assertIn("host-created", checkout_scope)
         for skill in ("intent-review", "bug-review", "explain-me", "field-test"):
             with self.subTest(lookup_skill=skill):
                 self.assertIn("lookup when the user names a branch",

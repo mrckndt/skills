@@ -12,6 +12,8 @@ Run before the first write. A checkout is a location, not permission to edit, co
 
 New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the folder only when the user passes `--directory`. Select and create task checkouts only through `select_checkout.py`.
 
+A session may start inside a host-created or manually created linked worktree. That checkout is the session checkout and is reused as-is. Linked worktrees under the main checkout root can also be resumed by branch or plan; one outside that root must be the session checkout. Choose one owner per task: let the host manage the worktree it created, or let this helper create `.worktrees/<slug>` and leave its removal to the user. This helper never locks, sweeps or removes checkouts.
+
 `<skill-dir>` is the installed directory of this `SKILL.md`. [Checkout scope](references/checkout-scope.md) defines the terms below and the fallback outside Git.
 
 1. If the user asked to work in place, set `<checkout>` to the session checkout and go to step 4.
@@ -23,6 +25,8 @@ New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the fo
    - `--directory` only if the user gave one.
 
    The helper adds `/.worktrees/` to the shared local Git exclude on first creation. A custom directory without `--allow-exclude` exits with a permission request.
+
+   On creation, the helper copies gitignored files from the main checkout that match `.worktreeinclude` in the main checkout root. The file uses `.gitignore` syntax; only untracked ignored files are copied and existing paths in the new checkout are left untouched.
 
    It prints the checkout path on success. It checks everything before creating anything, so a failed check leaves branches and checkouts unchanged. When it exits with an error:
    - Branch exists, locally or on a remote, or conflicts with `--base`: confirm with the user that it is the task's branch, then rerun with `--branch` and without `--base`.
