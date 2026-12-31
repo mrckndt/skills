@@ -6,11 +6,11 @@ Human reference for every skill in this repository: what it does, which argument
 
 ## worktree
 
-`<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude]`
+`<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--remove <branch>] [--keep-branch]`
 
-Creates or resumes an isolated Git worktree checkout before the first write. New checkouts live in `.worktrees/<slug>` at the main checkout root; the session cwd and client branch badge stay unchanged. A checkout is a location, not permission to edit or publish.
+Creates, resumes or removes an isolated Git worktree checkout. New checkouts live in `.worktrees/<slug>` at the main checkout root; the session cwd and client branch badge stay unchanged. A checkout is a location, not permission to edit or publish.
 
-On creation, gitignored files matching `.worktreeinclude` in the main checkout root are copied into the new checkout when they are also ignored there; a copy failure rolls back the new checkout and any branch it created. A session already started in a host-created or manually created worktree uses that checkout as its session checkout; keep one lifecycle owner per task.
+On creation, gitignored files matching `.worktreeinclude` in the main checkout root are copied into the new checkout when they are also ignored there; a copy failure rolls back the new checkout and any branch it created. A session already started in a host-created or manually created worktree uses that checkout as its session checkout; keep one lifecycle owner per task. Explicit `--remove` cleans up one named checkout and its merged branch.
 
 - `--branch <branch>`: use this branch instead of the project convention or `feat/<slug>`.
 - `--base <ref>`: base for a new branch when the session is on a non-default branch.
@@ -21,6 +21,8 @@ On creation, gitignored files matching `.worktreeinclude` in the main checkout r
 - `--plan <path>`: plan file or OpenSpec change directory used to locate and verify the task checkout.
 - `--input <path>`: required input file to verify against the task checkout; repeatable.
 - `--allow-exclude`: grant the local Git exclude entry for `/.worktrees/` when using a custom directory.
+- `--remove <branch>`: remove a clean linked checkout for the branch and delete its local branch when merged into the default branch.
+- `--keep-branch`: keep the local branch when using `--remove`.
 
 **Called by:** writer skills such as `to-plan`, `implement`, `intent-review-fix`, `simplify-code`, `diagnosing-bugs` and `domain-modeling`.
 

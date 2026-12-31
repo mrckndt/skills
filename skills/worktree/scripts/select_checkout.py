@@ -1,4 +1,4 @@
-"""Select a task checkout, find a registered one, or exclude a local folder. Session cwd and branches stay put."""
+"""Select, find, exclude or remove a task checkout. Session cwd and branches stay put."""
 import argparse
 import os
 import re
@@ -293,6 +293,36 @@ def check_current(owner, name, ref):
                  "or rerun with --accept-task-input to use the task checkout's version.")
 
 
+def default_branch(source, refs):
+    default = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD", cwd=source)
+    if default:
+        return default.removeprefix("refs/remotes/origin/")
+    names = {name for name in ("main", "master") if "refs/heads/" + name in refs}
+    return names.pop() if len(names) == 1 else None
+
+
+def default_ref(source, refs):
+    name = default_branch(source, refs)
+    if not name:
+        return None
+    for ref in ("refs/heads/" + name, "refs/remotes/origin/" + name):
+        if ref in refs:
+            return ref
+    return None
+
+
+def short_ref(ref):
+    for prefix in ("refs/heads/", "refs/remotes/"):
+        if ref.startswith(prefix):
+            return ref[len(prefix):]
+    return ref
+
+
+def branch_merged(source, ref, target):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", ref, target], cwd=source,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def start_point(source, branch, requested_base):
     local = "refs/heads/" + branch
     refs = list_refs(source, "refs/heads", "refs/remotes")
@@ -309,10 +339,8 @@ def start_point(source, branch, requested_base):
             sys.exit("Remote branch and explicit base conflict.")
         return remotes[0], True
     if not requested_base:
-        default = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD", cwd=source)
-        defaults = {default.removeprefix("refs/remotes/origin/")} if default else {
-            name for name in ("main", "master") if "refs/heads/" + name in refs}
-        if len(defaults) != 1 or git("branch", "--show-current", cwd=source) not in defaults:
+        default = default_branch(source, refs)
+        if not default or git("branch", "--show-current", cwd=source) != default:
             sys.exit("Specify --base before creating from a non-default or unclear branch.")
     return git("rev-parse", "--verify", "--end-of-options",
                (requested_base or "HEAD") + "^{commit}", cwd=source), False
@@ -341,6 +369,59 @@ def find(args):
     path = matches[0]
     verify_registered(path, dict(trees).get(path), source, main_root)
     return path
+
+
+def remove(args):
+    source, trees, main_root, _, _ = workspace()
+    branch = args.remove
+    if not branch or branch.startswith("-") or branch == "HEAD":
+        sys.exit("Use a branch name with --remove.")
+    ref = "refs/heads/" + branch
+    if subprocess.run(["git", "check-ref-format", ref], cwd=source,
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+        sys.exit(f"Invalid branch name: {branch}")
+    refs = list_refs(source, "refs/heads", "refs/remotes")
+    if ref not in refs:
+        sys.exit(f"No local branch named {branch}.")
+    default = default_ref(source, refs)
+    if default and ref == default:
+        sys.exit(f"Refusing to remove the default branch: {branch}.")
+    matches = [path for path, name in trees if name == ref]
+    if len(matches) > 1:
+        sys.exit("Multiple matching checkouts.")
+    removed = None
+    if matches:
+        path = matches[0]
+        if path == main_root or path.resolve() == main_root:
+            sys.exit(f"Refusing to remove the main checkout: {main_root}.")
+        if path == source or path.resolve() == source:
+            sys.exit(f"Refusing to remove the current session checkout: {path}.")
+        verify_registered(path, ref, source, main_root)
+        if git("status", "--porcelain", "--untracked-files=all", cwd=path):
+            sys.exit(f"Checkout is not clean: {path}. Commit, stash or move changes before cleanup.")
+        result = subprocess.run(["git", "worktree", "remove", str(path)], cwd=main_root,
+                                capture_output=True)
+        if result.returncode:
+            detail = os.fsdecode(result.stderr or result.stdout).strip()
+            sys.exit(f"Could not remove checkout {path}: {detail or 'git worktree remove failed'}")
+        removed = path
+    lines = [f"Removed checkout {removed}."] if removed else []
+    if args.keep_branch:
+        lines.append(f"Kept branch {branch} (--keep-branch).")
+        return "\n".join(lines)
+    if default is None:
+        lines.append(f"Kept branch {branch}: default branch could not be resolved.")
+        return "\n".join(lines)
+    if not branch_merged(source, ref, default):
+        lines.append(f"Kept branch {branch}: not merged into {short_ref(default)}.")
+        return "\n".join(lines)
+    result = subprocess.run(["git", "branch", "-D", branch], cwd=source, capture_output=True)
+    if result.returncode:
+        detail = os.fsdecode(result.stderr or result.stdout).strip()
+        lead = f"Removed checkout {removed}, but could" if removed else "Could"
+        sys.exit(f"{lead} not delete branch {branch}: {detail}")
+    lines.append(f"Deleted merged branch {branch}.")
+    return "\n".join(lines)
 
 
 def exclude(args):
@@ -457,6 +538,10 @@ if __name__ == "__main__":
                         help="print the registered checkout for --branch or --plan and change nothing")
     parser.add_argument("--exclude", metavar="DIRECTORY",
                         help="ensure this directory is git-ignored in the current checkout")
+    parser.add_argument("--remove", metavar="BRANCH",
+                        help="remove a clean task checkout and delete its local branch if merged")
+    parser.add_argument("--keep-branch", action="store_true",
+                        help="keep the local branch when using --remove")
     parser.add_argument("--branch")
     parser.add_argument("--base")
     parser.add_argument("--existing", action="store_true",
@@ -473,11 +558,17 @@ if __name__ == "__main__":
     parser.add_argument("--allow-exclude", action="store_true",
                         help="permit adding a directory to the shared local Git exclude file")
     args = parser.parse_args()
-    if (args.task is not None) + args.find + (args.exclude is not None) != 1:
-        parser.error("pass exactly one of a task slug, --find or --exclude")
+    if args.keep_branch and args.remove is None:
+        parser.error("--keep-branch requires --remove")
+    if ((args.task is not None) + args.find + (args.exclude is not None)
+            + (args.remove is not None) != 1):
+        parser.error("pass exactly one of a task slug, --find, --exclude or --remove")
     for variable in GIT_LOCATION_VARS:
         os.environ.pop(variable, None)
     try:
-        print(find(args) if args.find else exclude(args) if args.exclude is not None else select(args))
+        print(remove(args) if args.remove is not None
+              else find(args) if args.find
+              else exclude(args) if args.exclude is not None
+              else select(args))
     except (OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

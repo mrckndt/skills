@@ -37,7 +37,7 @@ Run every shell, Git, test, script and CLI command for the repository or task th
 - The command's cwd and `$PWD` are `<checkout>`; session cwd stays unchanged.
 - Apply host permission rules to the wrapped command. Allowlisting the runner broadly allows every command it wraps.
 
-Three commands run directly in session cwd: `git rev-parse --show-toplevel`, `git rev-parse` of a target ref, and `select_checkout.py` for selection or lookup. Verify selected or supplied checkouts with the runner.
+Three commands run directly in session cwd: `git rev-parse --show-toplevel`, `git rev-parse` of a target ref, and `select_checkout.py` for selection, lookup or explicit removal. Verify selected or supplied checkouts with the runner.
 
 ## Paths
 

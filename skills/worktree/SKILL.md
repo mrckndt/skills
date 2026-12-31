@@ -1,18 +1,18 @@
 ---
 name: worktree
-description: "Create or resume an isolated Git worktree checkout for a task. Use only when the user explicitly asks to create or switch a task worktree, or when another skill invokes it."
-argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude]"
+description: "Create, resume or remove an isolated Git worktree checkout for a task. Use only when the user explicitly asks to create, switch or clean up a task worktree, or when another skill invokes it."
+argument-hint: "<task> [--branch <branch>] [--base <ref>] [--existing] [--linked] [--accept-task-input] [--directory <folder>] [--plan <path>] [--input <path>] [--allow-exclude] [--remove <branch>] [--keep-branch]"
 ---
 
 # Task checkout
 
 Input: `$ARGUMENTS`
 
-Run before the first write. A checkout is a location, not permission to edit, commit or publish.
+Run before the first write, or when the user asks to clean up a task checkout. A checkout is a location, not permission to edit, commit or publish.
 
-New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the folder only when the user passes `--directory`. Select and create task checkouts only through `select_checkout.py`.
+New checkouts go in `.worktrees/<slug>` at the main checkout root. Change the folder only when the user passes `--directory`. Select, create and remove task checkouts only through `select_checkout.py`.
 
-A session may start inside a host-created or manually created linked worktree. That checkout is the session checkout and is reused as-is. Linked worktrees under the main checkout root can also be resumed by branch or plan; one outside that root must be the session checkout. Choose one owner per task: let the host manage the worktree it created, or let this helper create `.worktrees/<slug>` and leave its removal to the user. This helper never locks, sweeps or removes checkouts.
+A session may start inside a host-created or manually created linked worktree. That checkout is the session checkout and is reused as-is. Linked worktrees under the main checkout root can also be resumed by branch or plan; one outside that root must be the session checkout. Choose one owner per task: let the host manage the worktree it created, or let this helper create `.worktrees/<slug>` and remove it only when the user asks with `--remove`. This helper never locks or sweeps checkouts.
 
 `<skill-dir>` is the installed directory of this `SKILL.md`. [Checkout scope](references/checkout-scope.md) defines the terms below and the fallback outside Git.
 
@@ -38,4 +38,8 @@ A session may start inside a host-created or manually created linked worktree. T
    - Anything else: report the message and stop.
 
    Without Python 3.9+, stop and say so.
-4. Set `<checkout>` to the selected path and apply Checkout scope. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session checkout. Leave existing work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.
+4. Set `<checkout>` to the selected path and apply Checkout scope. Report `<checkout>` and branch, noting that session cwd and client branch views stay on the session checkout. Leave unrelated work and branches untouched. Ask first if `<checkout>` is outside allowed boundaries.
+
+## Remove a checkout
+
+When the user asks to clean up a task checkout, run `python3 -I -S -B -X utf8 "<skill-dir>/scripts/select_checkout.py" --remove <branch>` in session cwd, adding `--keep-branch` to keep the local branch. It removes the branch's clean linked checkout when present and refuses the main checkout, the session checkout, dirty checkouts and invalid branches. It deletes the local branch only when merged into the default branch; an unmerged branch is kept and reported. Remote branches are untouched. Report the helper's output; on any error, report the message and stop.

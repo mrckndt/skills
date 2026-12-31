@@ -47,6 +47,16 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return Path(result.stdout.strip())
 
+    def remove(self, branch, *args, cwd=None, fails=False):
+        result = subprocess.run([*PYTHON, TOOL, "--remove", branch, *args], cwd=cwd or self.repo,
+                                capture_output=True, encoding="utf-8")
+        if fails:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+            return result.stderr
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
     def test_two_tasks_resume_without_moving_dirty_work(self):
         first = self.select("one")
         (first / "plan.md").write_text("not committed")
@@ -375,6 +385,117 @@ class CheckoutTests(unittest.TestCase):
         self.assertIn(".env", error)
         self.assertFalse((self.repo / ".worktrees/export").exists())
         self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_remove_deletes_clean_merged_checkout_and_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Deleted merged branch feat/export.", output)
+        self.assertFalse(task.exists())
+        self.assertEqual(self.git("branch", "--list", "feat/export"), "")
+        self.assertNotIn(str(task), self.git("worktree", "list"))
+        self.assertTrue((self.repo / "export.txt").is_file())
+
+    def test_remove_keeps_unmerged_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Kept branch feat/export: not merged into main.", output)
+        self.assertFalse(task.exists())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_keep_branch_leaves_merged_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+
+        output = self.remove("feat/export", "--keep-branch")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Kept branch feat/export (--keep-branch).", output)
+        self.assertFalse(task.exists())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_refuses_dirty_checkout(self):
+        task = self.select("export")
+        (task / "draft.txt").write_text("pending\n")
+
+        error = self.remove("feat/export", fails=True)
+        self.assertIn("not clean", error)
+        self.assertTrue((task / "draft.txt").is_file())
+        self.assertIn(str(task), self.git("worktree", "list"))
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_refuses_default_main_and_session_checkouts(self):
+        error = self.remove("main", fails=True)
+        self.assertIn("default branch", error)
+        self.git("switch", "-qc", "feat/mainline")
+        error = self.remove("feat/mainline", fails=True)
+        self.assertIn("main checkout", error)
+        self.assertEqual(self.git("branch", "--show-current"), "feat/mainline")
+        self.git("switch", "-q", "main")
+        task = self.select("export")
+        subdir = task / "docs"
+        subdir.mkdir()
+        error = self.remove("feat/export", cwd=subdir, fails=True)
+        self.assertIn("session checkout", error)
+        self.assertTrue(task.is_dir())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_from_linked_checkout_leaves_it_and_other_worktrees_untouched(self):
+        export = self.select("export")
+        other = self.select("other")
+        (other / "draft.txt").write_text("keep\n")
+        self.commit_file("export.txt", "rows\n", checkout=export)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+        other_head = self.git("-C", other, "rev-parse", "HEAD")
+
+        output = self.remove("feat/export", cwd=other)
+        self.assertIn(f"Removed checkout {export}.", output)
+        self.assertIn("Deleted merged branch feat/export.", output)
+        self.assertFalse(export.exists())
+        self.assertEqual(self.git("branch", "--list", "feat/export"), "")
+        self.assertTrue(other.is_dir())
+        self.assertEqual((other / "draft.txt").read_text(), "keep\n")
+        self.assertEqual(self.git("-C", other, "rev-parse", "HEAD"), other_head)
+        self.assertEqual(self.git("-C", other, "branch", "--show-current"), "feat/other")
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+    def test_remove_refuses_locked_checkout(self):
+        task = self.select("export")
+        self.git("worktree", "lock", "--reason", "agent active", str(task))
+
+        error = self.remove("feat/export", fails=True)
+        self.assertIn("Could not remove checkout", error)
+        self.assertTrue(task.is_dir())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+        self.git("worktree", "unlock", str(task))
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertFalse(task.exists())
+
+    def test_remove_handles_branch_without_checkout(self):
+        self.git("branch", "merged-branch")
+        output = self.remove("merged-branch")
+        self.assertIn("Deleted merged branch merged-branch.", output)
+        self.assertEqual(self.git("branch", "--list", "merged-branch"), "")
+
+        self.git("switch", "-qc", "unmerged-branch")
+        self.commit_file("unmerged.txt", "pending\n")
+        self.git("switch", "-q", "main")
+        output = self.remove("unmerged-branch")
+        self.assertIn("Kept branch unmerged-branch: not merged into main.", output)
+        self.assertIn("unmerged-branch", self.git("branch", "--list", "unmerged-branch"))
+
+        error = self.remove("missing-branch", fails=True)
+        self.assertIn("No local branch named missing-branch.", error)
+        error = self.remove("bad branch", fails=True)
+        self.assertIn("Invalid branch name", error)
 
     def test_custom_directory_exclusion_needs_permission(self):
         exclude = self.repo / ".git/info/exclude"
@@ -882,9 +1003,11 @@ class CheckoutTests(unittest.TestCase):
 
     def test_modes_are_mutually_exclusive(self):
         for args in ((), ("task", "--find", "--branch", "main"), ("task", "--exclude", "tmp"),
-                     ("--find", "--branch", "main", "--exclude", "tmp")):
+                     ("task", "--remove", "feat/export"), ("--find", "--branch", "main", "--exclude", "tmp"),
+                     ("--remove", "feat/export", "--exclude", "tmp")):
             with self.subTest(args=args):
                 self.assertIn("exactly one", self.select(*args, fails=True))
+        self.assertIn("requires --remove", self.select("--keep-branch", fails=True))
 
     def test_remote_only_branch_needs_confirmation(self):
         self.git("remote", "add", "origin", ".")
