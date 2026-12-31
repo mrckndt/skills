@@ -8,7 +8,7 @@
     <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--fg-3)"/></marker></defs>
   Shared shell: Draw the figure the content calls for; no figure is required. Read `references/diagrams.md` in the `explain-me` skill when you need a skeleton for a containment map, sequence view, flowchart, swimlane, state machine, dependency chart, tradeoff plane, quantity chart or change figure.
   Shared shell: SVG classes: boxes box, box-ext, box-info, box-ok, box-warn, box-bad; boundary and lanes group, group-label, lane; states state-start, state-end; edges edge, edge-info/ok/warn/bad, edge-back, edge-dashed, edge-chip, edge-label; labels label, label-start, sublabel, fine, num, value; change marks dim, delta-add, delta-rem, delta-chg, tag, tag-add, tag-rem, tag-chg; charts axis, bar, bar-focus, dot, dot-focus, fork-join, plan-bar, plan-bar-manual.
-  Shared shell: HTML pieces: .answer for the one-sentence answer or decision, dl.terms for pre-taught terms, .facts for compact decision facts, .goals for intent goals and unrequested changes, .checks for checks, .finding cards for Spotlight findings, table.footprint for system footprint, pre.prompt and .hint for agent prompts, .key for a small figure legend, .split for aligned before/after or normal-vs-failure columns (with .card panels when useful), .callout for gotchas or claim-vs-source discrepancies, table.tradeoff or table.plane for tradeoffs, and one level of <details> for folded evidence (never nest <details>). Use visuals only where they make relationships or values clearer.
+  Shared shell: HTML pieces: .answer for the one-sentence answer or decision, dl.terms for pre-taught terms, .facts for compact decision facts, .goals for intent goals and unrequested changes, .checks for checks, .finding cards for Spotlight findings, table.footprint for system footprint, pre.prompt and .hint for agent prompts, .key for a small figure legend, .split for aligned before/after or normal-vs-failure columns (with .card panels when useful), .callout for gotchas or claim-vs-source discrepancies, table.tradeoff or table.plane for tradeoffs, and one level of <details> for folded evidence (never nest <details>). Use visuals only where they make relationships or values clearer. No colored left-border accents. Use full borders, background tints, badges or spacing instead.
   Shared shell: Use trailing locations as <span class="loc"><code>path</code> (<code>symbol</code>)</span>.
   Shared shell: After saving, run `scripts/check_page.py` from the `explain-me` skill against the page and fix every error; review warnings. The checker is read-only and checks structural facts only.
 -->
@@ -211,10 +211,7 @@
   .notmet .mark { color: var(--danger); } .uc .mark { color: var(--accent); }
   .checks { list-style: none; padding: 0; margin: var(--space-3) 0; }
   .checks li { margin: .45rem 0; }
-  .finding { background: var(--bg-2); border: 1px solid var(--line-1); border-left: 5px solid var(--line-2); border-radius: var(--radius-m); margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); scroll-margin-top: 1.5rem; }
-  .finding.critical, .finding.high { border-left-color: var(--danger); }
-  .finding.medium { border-left-color: var(--warn); }
-  .finding.low { border-left-color: var(--accent); }
+  .finding { background: var(--bg-2); border: 1px solid var(--line-1); border-radius: var(--radius-l); box-shadow: var(--shadow-card); margin: var(--space-4) 0; padding: var(--space-4) var(--space-5); scroll-margin-top: 1.5rem; }
   .finding > :first-child { margin-top: 0; }
   .finding > :last-child { margin-bottom: 0; }
   .finding dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: var(--space-3) 0 0; font-size: var(--text-sm); }

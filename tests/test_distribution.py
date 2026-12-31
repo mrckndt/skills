@@ -394,6 +394,8 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(placeholder, shell)
         for marker in ("Shared HTML page shell", "Shared shell:"):
             self.assertIn(marker, shell)
+        self.assertIn("No colored left-border accents.", shell)
+        self.assertNotIn("border-left:", shell)
         for hook in (".answer", "dl.terms", ".split", ".callout", ".badge", ".loc", ".key",
                      ".meta", ".card", ".goals", ".checks", ".finding", ".facts",
                      "table.footprint", ".prompt", ".hint", ".ref"):
