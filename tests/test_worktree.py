@@ -47,6 +47,16 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return Path(result.stdout.strip())
 
+    def remove(self, branch, *args, cwd=None, fails=False):
+        result = subprocess.run([*PYTHON, TOOL, "--remove", branch, *args], cwd=cwd or self.repo,
+                                capture_output=True, encoding="utf-8")
+        if fails:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+            return result.stderr
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
     def test_two_tasks_resume_without_moving_dirty_work(self):
         first = self.select("one")
         (first / "plan.md").write_text("not committed")
@@ -255,6 +265,380 @@ class CheckoutTests(unittest.TestCase):
                                         cwd=self.repo).returncode, 0)
         self.assertEqual(self.select("two", allow_exclude=False), self.repo / ".worktrees/two")
         self.assertEqual(exclude.read_text(encoding="utf-8").count("/.worktrees/"), 1)
+
+    def test_worktreeinclude_copies_only_matching_gitignored_files(self):
+        (self.repo / ".gitignore").write_text(".env\nlocal/\n*.secret\nsecret-dir/\n")
+        (self.repo / ".worktreeinclude").write_text(
+            ".env\nlocal/\n*.secret\n!nested/deep.secret\nunignored.txt\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        local = self.repo / "local"
+        local.mkdir()
+        (local / "file.conf").write_text("conf\n")
+        (local / "space name.conf").write_text("space\n")
+        nested = self.repo / "nested"
+        nested.mkdir()
+        (nested / "keep.secret").write_text("keep\n")
+        (nested / "deep.secret").write_text("deep\n")
+        (nested / "link.secret").symlink_to("../.env")
+        (self.repo / "secret-dir").mkdir()
+        (self.repo / "secret-dir/a.txt").write_text("other\n")
+        (self.repo / "unignored.txt").write_text("unignored\n")
+        (self.repo / "tracked.secret").write_text("committed\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("add", "-f", "tracked.secret")
+        self.git("commit", "-qm", "worktree include fixtures")
+        (self.repo / "tracked.secret").write_text("dirty in main\n")
+
+        checkout = self.select("export")
+        self.assertEqual((checkout / ".env").read_text(), "TOKEN=1\n")
+        self.assertEqual((checkout / "local/file.conf").read_text(), "conf\n")
+        self.assertEqual((checkout / "local/space name.conf").read_text(), "space\n")
+        self.assertEqual((checkout / "nested/keep.secret").read_text(), "keep\n")
+        self.assertEqual(os.readlink(checkout / "nested/link.secret"), "../.env")
+        self.assertEqual((checkout / "tracked.secret").read_text(), "committed\n")
+        self.assertFalse((checkout / "nested/deep.secret").exists())
+        self.assertFalse((checkout / "secret-dir/a.txt").exists())
+        self.assertFalse((checkout / "unignored.txt").exists())
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+        (checkout / ".env").unlink()
+        self.assertEqual(self.select("export"), checkout)
+        self.assertFalse((checkout / ".env").exists())
+
+    def test_worktreeinclude_requires_a_regular_file_before_creation(self):
+        include = self.repo / ".worktreeinclude"
+        (self.repo / "real-include").write_text(".env\n")
+        include.symlink_to("real-include")
+        error = self.select("export", fails=True)
+        self.assertIn("regular file", error)
+        include.unlink()
+        include.mkdir()
+        error = self.select("export", fails=True)
+        self.assertIn("regular file", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_broad_pattern_skips_nested_checkout_directories(self):
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text("*\n**\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "broad include")
+        first = self.select("first")
+        second = self.select("second")
+        for checkout in (first, second):
+            with self.subTest(checkout=checkout):
+                self.assertEqual((checkout / ".env").read_text(), "TOKEN=1\n")
+                self.assertFalse((checkout / ".worktrees").exists())
+                self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_requires_copied_paths_ignored_in_new_checkout(self):
+        self.git("branch", "older")
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore env")
+        error = self.select("export", "--base", "older", fails=True)
+        self.assertIn("not ignored in the new checkout", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_failure_removes_partial_checkout_and_new_branch(self):
+        self.git("switch", "-qc", "older")
+        (self.repo / "config").write_text("file at older base\n")
+        self.git("add", "config")
+        self.git("commit", "-qm", "older config file")
+        self.git("switch", "-q", "main")
+        (self.repo / ".gitignore").write_text("config/\n")
+        (self.repo / ".worktreeinclude").write_text("config/secret\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include config")
+        (self.repo / "config").mkdir()
+        (self.repo / "config/secret").write_text("secret\n")
+
+        error = self.select("export", "--base", "older", fails=True)
+        self.assertIn("over a file", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+        self.assertNotIn(".worktrees/export", self.git("worktree", "list"))
+
+        error = self.select("existing", "--branch", "older", fails=True)
+        self.assertIn("over a file", error)
+        self.assertFalse((self.repo / ".worktrees/existing").exists())
+        self.assertIn("older", self.git("branch", "--list", "older"))
+        self.assertNotIn(".worktrees/existing", self.git("worktree", "list"))
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read unreadable files")
+    def test_worktreeinclude_unreadable_source_fails_before_creation(self):
+        (self.repo / ".gitignore").write_text(".env\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include env")
+        (self.repo / ".env").chmod(0)
+        self.addCleanup((self.repo / ".env").chmod, 0o600)
+        error = self.select("export", fails=True)
+        self.assertIn("Could not read .worktreeinclude file", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_uses_main_root_when_creating_from_linked_checkout(self):
+        (self.repo / ".gitignore").write_text(".env\n*.secret\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("main token\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include main env")
+        first = self.select("first")
+        (first / ".env").write_text("first token\n")
+        (first / "only.secret").write_text("only first\n")
+        (first / ".worktreeinclude").write_text(".env\nonly.secret\n")
+
+        second = self.select("second", "--base", "main", cwd=first)
+        self.assertEqual((second / ".env").read_text(), "main token\n")
+        self.assertFalse((second / "only.secret").exists())
+        self.assertEqual((first / ".env").read_text(), "first token\n")
+        self.assertEqual((first / "only.secret").read_text(), "only first\n")
+        self.assertEqual(self.git("-C", str(second), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_uncommitted_main_ignore_rule_rolls_back_target(self):
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".worktreeinclude")
+        self.git("commit", "-qm", "include env")
+        (self.repo / ".gitignore").write_text(".env\n")
+
+        error = self.select("export", fails=True)
+        self.assertIn("not ignored in the new checkout", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_keeps_existing_target_path_from_start_revision(self):
+        (self.repo / "local").mkdir()
+        (self.repo / "local/config").write_text("older committed\n")
+        self.git("add", "local/config")
+        self.git("commit", "-qm", "tracked config")
+        self.git("branch", "older")
+        self.git("rm", "-q", "local/config")
+        self.git("commit", "-qm", "drop config")
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore local")
+        (self.repo / "local").mkdir()
+        (self.repo / "local/config").write_text("main local\n")
+
+        checkout = self.select("export", "--base", "older")
+        self.assertEqual((checkout / "local/config").read_text(), "older committed\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_parent_symlink_failure_leaves_other_worktrees_intact(self):
+        self.git("switch", "-qc", "older")
+        (self.repo / "target").write_text("base\n")
+        (self.repo / "config").symlink_to("target")
+        self.git("add", "target", "config")
+        self.git("commit", "-qm", "older config symlink")
+        self.git("switch", "-q", "main")
+        (self.repo / ".gitignore").write_text("config/\n")
+        (self.repo / ".worktreeinclude").write_text("config/secret\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include config")
+        (self.repo / "config").mkdir()
+        (self.repo / "config/secret").write_text("secret\n")
+
+        first = self.select("first")
+        self.assertEqual((first / "config/secret").read_text(), "secret\n")
+        error = self.select("broken", "--base", "older", fails=True)
+        self.assertIn("across a symlink", error)
+        self.assertFalse((self.repo / ".worktrees/broken").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/broken"))
+        self.assertEqual((first / "config/secret").read_text(), "secret\n")
+        self.assertEqual(self.git("-C", str(first), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_handles_option_like_path(self):
+        (self.repo / ".gitignore").write_text("/-local\n")
+        (self.repo / ".worktreeinclude").write_text("/-local\n")
+        (self.repo / "-local").write_text("dash\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include dash file")
+
+        checkout = self.select("export")
+        self.assertEqual((checkout / "-local").read_text(), "dash\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_handles_newline_and_quote_paths(self):
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        local = self.repo / "local"
+        local.mkdir()
+        names = ("line\nbreak", 'quote"name')
+        for name in names:
+            (local / name).write_text(f"{name}\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include local directory")
+
+        checkout = self.select("export")
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual((checkout / "local" / name).read_text(), f"{name}\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_keeps_existing_target_directory_and_symlink(self):
+        (self.repo / "local/dir").mkdir(parents=True)
+        (self.repo / "local/dir/committed.txt").write_text("older\n")
+        (self.repo / "target.txt").write_text("target\n")
+        (self.repo / "local/link").symlink_to("../target.txt")
+        self.git("add", "local", "target.txt")
+        self.git("commit", "-qm", "older local layout")
+        self.git("branch", "older")
+        self.git("rm", "-q", "-r", "local", "target.txt")
+        self.git("commit", "-qm", "drop local layout")
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore local")
+        (self.repo / "local").mkdir()
+        (self.repo / "local/dir").write_text("main file where target has dir\n")
+        (self.repo / "local/link").write_text("main file where target has symlink\n")
+
+        checkout = self.select("export", "--base", "older")
+        self.assertEqual((checkout / "local/dir/committed.txt").read_text(), "older\n")
+        self.assertEqual(os.readlink(checkout / "local/link"), "../target.txt")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_hook_failure_mid_copy_rolls_back_copied_files(self):
+        (self.repo / ".gitignore").write_text("*.secret\n")
+        (self.repo / ".worktreeinclude").write_text("*.secret\n")
+        (self.repo / "a.secret").write_text("a\n")
+        (self.repo / "b.secret").write_text("b\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include secrets")
+        hook = self.repo / ".git/hooks/post-checkout"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text('#!/bin/sh\nrm -f "../../b.secret"\n')
+        hook.chmod(0o755)
+
+        error = self.select("export", fails=True)
+        self.assertIn("Could not copy .worktreeinclude path: b.secret", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+        self.assertNotIn(".worktrees/export", self.git("worktree", "list"))
+        self.assertTrue((self.repo / "a.secret").is_file())
+
+    def test_remove_deletes_clean_merged_checkout_and_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Deleted merged branch feat/export.", output)
+        self.assertFalse(task.exists())
+        self.assertEqual(self.git("branch", "--list", "feat/export"), "")
+        self.assertNotIn(str(task), self.git("worktree", "list"))
+        self.assertTrue((self.repo / "export.txt").is_file())
+
+    def test_remove_keeps_unmerged_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Kept branch feat/export: not merged into main.", output)
+        self.assertFalse(task.exists())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_keep_branch_leaves_merged_branch(self):
+        task = self.select("export")
+        self.commit_file("export.txt", "rows\n", checkout=task)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+
+        output = self.remove("feat/export", "--keep-branch")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertIn("Kept branch feat/export (--keep-branch).", output)
+        self.assertFalse(task.exists())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_refuses_dirty_checkout(self):
+        task = self.select("export")
+        (task / "draft.txt").write_text("pending\n")
+
+        error = self.remove("feat/export", fails=True)
+        self.assertIn("not clean", error)
+        self.assertTrue((task / "draft.txt").is_file())
+        self.assertIn(str(task), self.git("worktree", "list"))
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_refuses_default_main_and_session_checkouts(self):
+        error = self.remove("main", fails=True)
+        self.assertIn("default branch", error)
+        self.git("switch", "-qc", "feat/mainline")
+        error = self.remove("feat/mainline", fails=True)
+        self.assertIn("main checkout", error)
+        self.assertEqual(self.git("branch", "--show-current"), "feat/mainline")
+        self.git("switch", "-q", "main")
+        task = self.select("export")
+        subdir = task / "docs"
+        subdir.mkdir()
+        error = self.remove("feat/export", cwd=subdir, fails=True)
+        self.assertIn("session checkout", error)
+        self.assertTrue(task.is_dir())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+    def test_remove_from_linked_checkout_leaves_it_and_other_worktrees_untouched(self):
+        export = self.select("export")
+        other = self.select("other")
+        (other / "draft.txt").write_text("keep\n")
+        self.commit_file("export.txt", "rows\n", checkout=export)
+        self.git("merge", "--no-ff", "-m", "merge export", "feat/export")
+        other_head = self.git("-C", other, "rev-parse", "HEAD")
+
+        output = self.remove("feat/export", cwd=other)
+        self.assertIn(f"Removed checkout {export}.", output)
+        self.assertIn("Deleted merged branch feat/export.", output)
+        self.assertFalse(export.exists())
+        self.assertEqual(self.git("branch", "--list", "feat/export"), "")
+        self.assertTrue(other.is_dir())
+        self.assertEqual((other / "draft.txt").read_text(), "keep\n")
+        self.assertEqual(self.git("-C", other, "rev-parse", "HEAD"), other_head)
+        self.assertEqual(self.git("-C", other, "branch", "--show-current"), "feat/other")
+        self.assertEqual(self.git("branch", "--show-current"), "main")
+
+    def test_remove_refuses_locked_checkout(self):
+        task = self.select("export")
+        self.git("worktree", "lock", "--reason", "agent active", str(task))
+
+        error = self.remove("feat/export", fails=True)
+        self.assertIn("Could not remove checkout", error)
+        self.assertTrue(task.is_dir())
+        self.assertIn("feat/export", self.git("branch", "--list", "feat/export"))
+
+        self.git("worktree", "unlock", str(task))
+        output = self.remove("feat/export")
+        self.assertIn(f"Removed checkout {task}.", output)
+        self.assertFalse(task.exists())
+
+    def test_remove_handles_branch_without_checkout(self):
+        self.git("branch", "merged-branch")
+        output = self.remove("merged-branch")
+        self.assertIn("Deleted merged branch merged-branch.", output)
+        self.assertEqual(self.git("branch", "--list", "merged-branch"), "")
+
+        self.git("switch", "-qc", "unmerged-branch")
+        self.commit_file("unmerged.txt", "pending\n")
+        self.git("switch", "-q", "main")
+        output = self.remove("unmerged-branch")
+        self.assertIn("Kept branch unmerged-branch: not merged into main.", output)
+        self.assertIn("unmerged-branch", self.git("branch", "--list", "unmerged-branch"))
+
+        error = self.remove("missing-branch", fails=True)
+        self.assertIn("No local branch named missing-branch.", error)
+        error = self.remove("bad branch", fails=True)
+        self.assertIn("Invalid branch name", error)
 
     def test_custom_directory_exclusion_needs_permission(self):
         exclude = self.repo / ".git/info/exclude"
@@ -762,9 +1146,11 @@ class CheckoutTests(unittest.TestCase):
 
     def test_modes_are_mutually_exclusive(self):
         for args in ((), ("task", "--find", "--branch", "main"), ("task", "--exclude", "tmp"),
-                     ("--find", "--branch", "main", "--exclude", "tmp")):
+                     ("task", "--remove", "feat/export"), ("--find", "--branch", "main", "--exclude", "tmp"),
+                     ("--remove", "feat/export", "--exclude", "tmp")):
             with self.subTest(args=args):
                 self.assertIn("exactly one", self.select(*args, fails=True))
+        self.assertIn("requires --remove", self.select("--keep-branch", fails=True))
 
     def test_remote_only_branch_needs_confirmation(self):
         self.git("remote", "add", "origin", ".")

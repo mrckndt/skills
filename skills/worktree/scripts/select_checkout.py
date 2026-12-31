@@ -1,7 +1,8 @@
-"""Select a task checkout, find a registered one, or exclude a local folder. Session cwd and branches stay put."""
+"""Select, find, exclude or remove a task checkout. Session cwd and branches stay put."""
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -122,6 +123,108 @@ def ensure_ignored(main_root, checkout, directory, trees, allow_exclude):
         sys.exit(f"/{directory}/ must be ignored first. Check .gitignore for a rule that overrides the local exclude.")
 
 
+class IncludeError(Exception):
+    pass
+
+
+def worktree_includes(main_root):
+    include = main_root / ".worktreeinclude"
+    if not include.exists() and not include.is_symlink():
+        return []
+    if include.is_symlink() or not include.is_file():
+        sys.exit(f"{include} must be a regular file.")
+    ignored = set(git("ls-files", "--others", "--ignored", "--exclude-standard", "-z",
+                      cwd=main_root).split("\0"))
+    matched = set(git("ls-files", "--others", "--ignored", "--exclude-from=.worktreeinclude", "-z",
+                      cwd=main_root).split("\0"))
+    selected = []
+    for name in sorted((ignored & matched) - {""}):
+        relative = Path(name)
+        if (not relative.parts or relative.is_absolute() or ".." in relative.parts
+                or ".git" in relative.parts):
+            sys.exit(f"Unsafe path in .worktreeinclude result: {name}")
+        source = main_root / relative
+        try:
+            if source.is_symlink():
+                os.readlink(source)
+            elif source.is_file():
+                with source.open("rb"):
+                    pass
+            elif source.is_dir():
+                # Git reports nested repositories, including linked checkouts, as directory entries.
+                continue
+            else:
+                sys.exit(f"Could not copy .worktreeinclude path: {name}")
+        except OSError as exc:
+            sys.exit(f"Could not read .worktreeinclude file {name}: {exc}")
+        selected.append(name)
+    return selected
+
+
+def copy_worktree_includes(main_root, checkout, names):
+    copies = []
+    for name in names:
+        relative = Path(name)
+        if (not relative.parts or relative.is_absolute() or ".." in relative.parts
+                or ".git" in relative.parts):
+            raise IncludeError(f"Unsafe path in .worktreeinclude result: {name}")
+        source = main_root / relative
+        destination = checkout / relative
+        parent = checkout
+        for part in relative.parts[:-1]:
+            parent /= part
+            if parent.is_symlink():
+                raise IncludeError(f"Cannot copy .worktreeinclude path across a symlink: {parent}")
+            if parent.exists() and not parent.is_dir():
+                raise IncludeError(f"Cannot copy .worktreeinclude path over a file: {parent}")
+        if destination.exists() or destination.is_symlink():
+            continue
+        try:
+            ignored = subprocess.run(["git", "check-ignore", "-q", "--", name], cwd=checkout,
+                                     stderr=subprocess.DEVNULL).returncode == 0
+        except OSError as exc:
+            raise IncludeError(f"Could not check .worktreeinclude path {name}: {exc}")
+        if not ignored:
+            raise IncludeError(f".worktreeinclude path is not ignored in the new checkout: {name}. "
+                               "Commit its ignore rule or remove it from .worktreeinclude.")
+        copies.append((name, relative, source, destination))
+    for name, relative, source, destination in copies:
+        parent = checkout
+        for part in relative.parts[:-1]:
+            parent /= part
+            if parent.is_symlink():
+                raise IncludeError(f"Cannot copy .worktreeinclude path across a symlink: {parent}")
+            if parent.exists():
+                if not parent.is_dir():
+                    raise IncludeError(f"Cannot copy .worktreeinclude path over a file: {parent}")
+            else:
+                try:
+                    parent.mkdir()
+                except OSError as exc:
+                    raise IncludeError(f"Could not create .worktreeinclude directory {parent}: {exc}")
+        try:
+            if source.is_symlink():
+                destination.symlink_to(os.readlink(source))
+            elif source.is_file():
+                shutil.copy2(source, destination)
+            else:
+                raise IncludeError(f"Could not copy .worktreeinclude path: {name}")
+        except OSError as exc:
+            raise IncludeError(f"Could not copy .worktreeinclude file {name}: {exc}")
+
+
+def discard_partial_checkout(main_root, target, branch):
+    commands = [["worktree", "remove", "--force", str(target)]]
+    if branch:
+        commands.append(["branch", "-D", branch])
+    for command in commands:
+        result = subprocess.run(["git", *command], cwd=main_root,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if result.returncode:
+            return False
+    return True
+
+
 def input_path(tree, name):
     relative = Path(name)
     if not relative.parts or relative.is_absolute() or ".." in relative.parts:
@@ -202,6 +305,36 @@ def check_current(owner, name, ref):
                  "or rerun with --accept-task-input to use the task checkout's version.")
 
 
+def default_branch(source, refs):
+    default = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD", cwd=source)
+    if default:
+        return default.removeprefix("refs/remotes/origin/")
+    names = {name for name in ("main", "master") if "refs/heads/" + name in refs}
+    return names.pop() if len(names) == 1 else None
+
+
+def default_ref(source, refs):
+    name = default_branch(source, refs)
+    if not name:
+        return None
+    for ref in ("refs/heads/" + name, "refs/remotes/origin/" + name):
+        if ref in refs:
+            return ref
+    return None
+
+
+def short_ref(ref):
+    for prefix in ("refs/heads/", "refs/remotes/"):
+        if ref.startswith(prefix):
+            return ref[len(prefix):]
+    return ref
+
+
+def branch_merged(source, ref, target):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", ref, target], cwd=source,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def start_point(source, branch, requested_base):
     local = "refs/heads/" + branch
     refs = list_refs(source, "refs/heads", "refs/remotes")
@@ -218,10 +351,8 @@ def start_point(source, branch, requested_base):
             sys.exit("Remote branch and explicit base conflict.")
         return remotes[0], True
     if not requested_base:
-        default = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD", cwd=source)
-        defaults = {default.removeprefix("refs/remotes/origin/")} if default else {
-            name for name in ("main", "master") if "refs/heads/" + name in refs}
-        if len(defaults) != 1 or git("branch", "--show-current", cwd=source) not in defaults:
+        default = default_branch(source, refs)
+        if not default or git("branch", "--show-current", cwd=source) != default:
             sys.exit("Specify --base before creating from a non-default or unclear branch.")
     return git("rev-parse", "--verify", "--end-of-options",
                (requested_base or "HEAD") + "^{commit}", cwd=source), False
@@ -250,6 +381,59 @@ def find(args):
     path = matches[0]
     verify_registered(path, dict(trees).get(path), source, main_root)
     return path
+
+
+def remove(args):
+    source, trees, main_root, _, _ = workspace()
+    branch = args.remove
+    if not branch or branch.startswith("-") or branch == "HEAD":
+        sys.exit("Use a branch name with --remove.")
+    ref = "refs/heads/" + branch
+    if subprocess.run(["git", "check-ref-format", ref], cwd=source,
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+        sys.exit(f"Invalid branch name: {branch}")
+    refs = list_refs(source, "refs/heads", "refs/remotes")
+    if ref not in refs:
+        sys.exit(f"No local branch named {branch}.")
+    default = default_ref(source, refs)
+    if default and ref == default:
+        sys.exit(f"Refusing to remove the default branch: {branch}.")
+    matches = [path for path, name in trees if name == ref]
+    if len(matches) > 1:
+        sys.exit("Multiple matching checkouts.")
+    removed = None
+    if matches:
+        path = matches[0]
+        if path == main_root or path.resolve() == main_root:
+            sys.exit(f"Refusing to remove the main checkout: {main_root}.")
+        if path == source or path.resolve() == source:
+            sys.exit(f"Refusing to remove the current session checkout: {path}.")
+        verify_registered(path, ref, source, main_root)
+        if git("status", "--porcelain", "--untracked-files=all", cwd=path):
+            sys.exit(f"Checkout is not clean: {path}. Commit, stash or move changes before cleanup.")
+        result = subprocess.run(["git", "worktree", "remove", str(path)], cwd=main_root,
+                                capture_output=True)
+        if result.returncode:
+            detail = os.fsdecode(result.stderr or result.stdout).strip()
+            sys.exit(f"Could not remove checkout {path}: {detail or 'git worktree remove failed'}")
+        removed = path
+    lines = [f"Removed checkout {removed}."] if removed else []
+    if args.keep_branch:
+        lines.append(f"Kept branch {branch} (--keep-branch).")
+        return "\n".join(lines)
+    if default is None:
+        lines.append(f"Kept branch {branch}: default branch could not be resolved.")
+        return "\n".join(lines)
+    if not branch_merged(source, ref, default):
+        lines.append(f"Kept branch {branch}: not merged into {short_ref(default)}.")
+        return "\n".join(lines)
+    result = subprocess.run(["git", "branch", "-D", branch], cwd=source, capture_output=True)
+    if result.returncode:
+        detail = os.fsdecode(result.stderr or result.stdout).strip()
+        lead = f"Removed checkout {removed}, but could" if removed else "Could"
+        sys.exit(f"{lead} not delete branch {branch}: {detail}")
+    lines.append(f"Deleted merged branch {branch}.")
+    return "\n".join(lines)
 
 
 def exclude(args):
@@ -338,6 +522,7 @@ def select(args):
                  "Confirm its identity with --branch.")
     for name, owner in inputs:
         check_start(owner, name, start, args.accept_task_input)
+    include_files = worktree_includes(main_root)
     ensure_ignored(main_root, main_root, args.directory, trees,
                    args.allow_exclude or args.directory == DEFAULT_DIRECTORY)
     options = [target, branch] if existing else ["-b", branch, target, start]
@@ -348,6 +533,13 @@ def select(args):
     except subprocess.CalledProcessError as exc:
         sys.exit(f"git worktree add failed with exit {exc.returncode}. Branch {branch} or checkout {target} "
                  "may already exist. Fix the cause, such as a post-checkout hook, then rerun to resume.")
+    try:
+        copy_worktree_includes(main_root, target, include_files)
+    except IncludeError as exc:
+        if not discard_partial_checkout(main_root, target, None if existing else branch):
+            leftover = f"checkout {target}" + ("" if existing else f" and branch {branch}")
+            sys.exit(f"{exc} Cleanup failed; remove {leftover} manually.")
+        sys.exit(str(exc))
     return target
 
 
@@ -358,6 +550,10 @@ if __name__ == "__main__":
                         help="print the registered checkout for --branch or --plan and change nothing")
     parser.add_argument("--exclude", metavar="DIRECTORY",
                         help="ensure this directory is git-ignored in the current checkout")
+    parser.add_argument("--remove", metavar="BRANCH",
+                        help="remove a clean task checkout and delete its local branch if merged")
+    parser.add_argument("--keep-branch", action="store_true",
+                        help="keep the local branch when using --remove")
     parser.add_argument("--branch")
     parser.add_argument("--base")
     parser.add_argument("--existing", action="store_true",
@@ -374,11 +570,17 @@ if __name__ == "__main__":
     parser.add_argument("--allow-exclude", action="store_true",
                         help="permit adding a directory to the shared local Git exclude file")
     args = parser.parse_args()
-    if (args.task is not None) + args.find + (args.exclude is not None) != 1:
-        parser.error("pass exactly one of a task slug, --find or --exclude")
+    if args.keep_branch and args.remove is None:
+        parser.error("--keep-branch requires --remove")
+    if ((args.task is not None) + args.find + (args.exclude is not None)
+            + (args.remove is not None) != 1):
+        parser.error("pass exactly one of a task slug, --find, --exclude or --remove")
     for variable in GIT_LOCATION_VARS:
         os.environ.pop(variable, None)
     try:
-        print(find(args) if args.find else exclude(args) if args.exclude is not None else select(args))
+        print(remove(args) if args.remove is not None
+              else find(args) if args.find
+              else exclude(args) if args.exclude is not None
+              else select(args))
     except (OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
