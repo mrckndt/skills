@@ -470,6 +470,65 @@ class CheckoutTests(unittest.TestCase):
         self.assertEqual((checkout / "-local").read_text(), "dash\n")
         self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
 
+    def test_worktreeinclude_handles_newline_and_quote_paths(self):
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        local = self.repo / "local"
+        local.mkdir()
+        names = ("line\nbreak", 'quote"name')
+        for name in names:
+            (local / name).write_text(f"{name}\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include local directory")
+
+        checkout = self.select("export")
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual((checkout / "local" / name).read_text(), f"{name}\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_keeps_existing_target_directory_and_symlink(self):
+        (self.repo / "local/dir").mkdir(parents=True)
+        (self.repo / "local/dir/committed.txt").write_text("older\n")
+        (self.repo / "target.txt").write_text("target\n")
+        (self.repo / "local/link").symlink_to("../target.txt")
+        self.git("add", "local", "target.txt")
+        self.git("commit", "-qm", "older local layout")
+        self.git("branch", "older")
+        self.git("rm", "-q", "-r", "local", "target.txt")
+        self.git("commit", "-qm", "drop local layout")
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore local")
+        (self.repo / "local").mkdir()
+        (self.repo / "local/dir").write_text("main file where target has dir\n")
+        (self.repo / "local/link").write_text("main file where target has symlink\n")
+
+        checkout = self.select("export", "--base", "older")
+        self.assertEqual((checkout / "local/dir/committed.txt").read_text(), "older\n")
+        self.assertEqual(os.readlink(checkout / "local/link"), "../target.txt")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_hook_failure_mid_copy_rolls_back_copied_files(self):
+        (self.repo / ".gitignore").write_text("*.secret\n")
+        (self.repo / ".worktreeinclude").write_text("*.secret\n")
+        (self.repo / "a.secret").write_text("a\n")
+        (self.repo / "b.secret").write_text("b\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include secrets")
+        hook = self.repo / ".git/hooks/post-checkout"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text('#!/bin/sh\nrm -f "../../b.secret"\n')
+        hook.chmod(0o755)
+
+        error = self.select("export", fails=True)
+        self.assertIn("Could not copy .worktreeinclude path: b.secret", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+        self.assertNotIn(".worktrees/export", self.git("worktree", "list"))
+        self.assertTrue((self.repo / "a.secret").is_file())
+
     def test_remove_deletes_clean_merged_checkout_and_branch(self):
         task = self.select("export")
         self.commit_file("export.txt", "rows\n", checkout=task)
