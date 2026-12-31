@@ -396,6 +396,10 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(marker, shell)
         self.assertIn("No colored left-border accents.", shell)
         self.assertNotIn("border-left:", shell)
+        self.assertNotIn("border-inline-start:", shell)
+        for token in ("--line-accent:", "--line-ok:", "--line-warn:", "--line-danger:"):
+            self.assertIn(token, shell)
+        self.assertIn(".finding.critical, .finding.high { border-color: var(--line-danger); }", shell)
         for hook in (".answer", "dl.terms", ".split", ".callout", ".badge", ".loc", ".key",
                      ".meta", ".card", ".goals", ".checks", ".finding", ".facts",
                      "table.footprint", ".prompt", ".hint", ".ref"):
@@ -406,6 +410,8 @@ class DistributionTests(unittest.TestCase):
         self.assertIn(':root[data-theme="polar"] body, :root[data-theme="paper"] body', shell)
         self.assertIn("background: radial-gradient", shell)
         paper_css = "\n".join(re.findall(r':root\[data-theme="paper"\]\s*\{([^}]*)\}', shell))
+        for token in ("--line-accent:", "--line-ok:", "--line-warn:", "--line-danger:"):
+            self.assertIn(token, paper_css)
         for color in ("#fbfbfa", "#1f2328", "#59636e", "#d8dee4", "#ffffff", "#f3f4f6",
                       "#1a7f37", "#dafbe1", "#9a6700", "#fff8c5", "#cf222e", "#ffebe9",
                       "#0969da", "#ddf4ff", "#0d1117", "#e6edf3", "#9198a1", "#30363d",
@@ -413,6 +419,15 @@ class DistributionTests(unittest.TestCase):
                       "#f85149", "#2d1416", "#4493f8", "#121d2f"):
             with self.subTest(color=color):
                 self.assertIn(color, paper_css)
+
+    def test_html_generation_has_no_vertical_accent_bars(self):
+        for path in sorted((ROOT / "skills").rglob("*")):
+            if path.suffix not in (".md", ".html"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            for forbidden in ("border-left:", "border-inline-start:"):
+                with self.subTest(path=path.relative_to(ROOT), forbidden=forbidden):
+                    self.assertNotIn(forbidden, text)
 
     def test_intent_review_plan_output(self):
         skills = ROOT / "skills"
