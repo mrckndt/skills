@@ -791,3 +791,33 @@ class CheckoutTests(unittest.TestCase):
             subprocess.check_call(["git", "clone", "-q", str(self.repo), folder])
             self.git("-c", "protocol.file.allow=always", "submodule", "--quiet", "add", folder, "module")
             self.assertIn("submodule", self.select("export", cwd=self.repo / "module", fails=True))
+
+    def test_nested_repository_inputs_stop_with_a_clear_message(self):
+        nested = self.repo / "nested"
+        nested.mkdir()
+        self.git("-C", str(nested), "init", "-q", "-b", "main")
+        self.git("-C", str(nested), "config", "user.name", "Test")
+        self.git("-C", str(nested), "config", "user.email", "test@example.org")
+        (nested / "docs/plans").mkdir(parents=True)
+        (nested / "docs/plans/export.md").write_text("# Export plan\n")
+        self.git("-C", str(nested), "add", "docs/plans/export.md")
+        self.git("-C", str(nested), "commit", "-qm", "plan")
+        (self.repo / ".gitignore").write_text("/nested/\n")
+        self.git("add", ".gitignore")
+        self.git("commit", "-qm", "ignore nested repository")
+
+        for args in (
+            ("export", "--plan", "nested/docs/plans/export.md", "--branch", "main"),
+            ("export", "--plan", "nested/docs/plans/export.md"),
+            ("export", "--input", "nested/docs/plans/export.md"),
+        ):
+            with self.subTest(args=args):
+                error = self.select(*args, fails=True)
+                self.assertIn("nested Git repository", error)
+                self.assertIn(str(nested), error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+        checkout = self.select("export", "--plan", "docs/plans/export.md", cwd=nested)
+        self.assertEqual(checkout, nested / ".worktrees/export")
+        self.assertEqual(self.git("-C", str(checkout), "branch", "--show-current"), "feat/export")
