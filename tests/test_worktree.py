@@ -386,6 +386,90 @@ class CheckoutTests(unittest.TestCase):
         self.assertFalse((self.repo / ".worktrees/export").exists())
         self.assertFalse(self.git("branch", "--list", "feat/export"))
 
+    def test_worktreeinclude_uses_main_root_when_creating_from_linked_checkout(self):
+        (self.repo / ".gitignore").write_text(".env\n*.secret\n")
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("main token\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include main env")
+        first = self.select("first")
+        (first / ".env").write_text("first token\n")
+        (first / "only.secret").write_text("only first\n")
+        (first / ".worktreeinclude").write_text(".env\nonly.secret\n")
+
+        second = self.select("second", "--base", "main", cwd=first)
+        self.assertEqual((second / ".env").read_text(), "main token\n")
+        self.assertFalse((second / "only.secret").exists())
+        self.assertEqual((first / ".env").read_text(), "first token\n")
+        self.assertEqual((first / "only.secret").read_text(), "only first\n")
+        self.assertEqual(self.git("-C", str(second), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_uncommitted_main_ignore_rule_rolls_back_target(self):
+        (self.repo / ".worktreeinclude").write_text(".env\n")
+        (self.repo / ".env").write_text("TOKEN=1\n")
+        self.git("add", ".worktreeinclude")
+        self.git("commit", "-qm", "include env")
+        (self.repo / ".gitignore").write_text(".env\n")
+
+        error = self.select("export", fails=True)
+        self.assertIn("not ignored in the new checkout", error)
+        self.assertIn(".env", error)
+        self.assertFalse((self.repo / ".worktrees/export").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/export"))
+
+    def test_worktreeinclude_keeps_existing_target_path_from_start_revision(self):
+        (self.repo / "local").mkdir()
+        (self.repo / "local/config").write_text("older committed\n")
+        self.git("add", "local/config")
+        self.git("commit", "-qm", "tracked config")
+        self.git("branch", "older")
+        self.git("rm", "-q", "local/config")
+        self.git("commit", "-qm", "drop config")
+        (self.repo / ".gitignore").write_text("local/\n")
+        (self.repo / ".worktreeinclude").write_text("local/\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "ignore local")
+        (self.repo / "local").mkdir()
+        (self.repo / "local/config").write_text("main local\n")
+
+        checkout = self.select("export", "--base", "older")
+        self.assertEqual((checkout / "local/config").read_text(), "older committed\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_parent_symlink_failure_leaves_other_worktrees_intact(self):
+        self.git("switch", "-qc", "older")
+        (self.repo / "target").write_text("base\n")
+        (self.repo / "config").symlink_to("target")
+        self.git("add", "target", "config")
+        self.git("commit", "-qm", "older config symlink")
+        self.git("switch", "-q", "main")
+        (self.repo / ".gitignore").write_text("config/\n")
+        (self.repo / ".worktreeinclude").write_text("config/secret\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include config")
+        (self.repo / "config").mkdir()
+        (self.repo / "config/secret").write_text("secret\n")
+
+        first = self.select("first")
+        self.assertEqual((first / "config/secret").read_text(), "secret\n")
+        error = self.select("broken", "--base", "older", fails=True)
+        self.assertIn("across a symlink", error)
+        self.assertFalse((self.repo / ".worktrees/broken").exists())
+        self.assertFalse(self.git("branch", "--list", "feat/broken"))
+        self.assertEqual((first / "config/secret").read_text(), "secret\n")
+        self.assertEqual(self.git("-C", str(first), "status", "--porcelain"), "")
+
+    def test_worktreeinclude_handles_option_like_path(self):
+        (self.repo / ".gitignore").write_text("/-local\n")
+        (self.repo / ".worktreeinclude").write_text("/-local\n")
+        (self.repo / "-local").write_text("dash\n")
+        self.git("add", ".gitignore", ".worktreeinclude")
+        self.git("commit", "-qm", "include dash file")
+
+        checkout = self.select("export")
+        self.assertEqual((checkout / "-local").read_text(), "dash\n")
+        self.assertEqual(self.git("-C", str(checkout), "status", "--porcelain"), "")
+
     def test_remove_deletes_clean_merged_checkout_and_branch(self):
         task = self.select("export")
         self.commit_file("export.txt", "rows\n", checkout=task)
