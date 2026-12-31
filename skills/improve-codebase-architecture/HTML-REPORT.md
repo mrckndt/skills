@@ -1,6 +1,6 @@
 # HTML report format
 
-Write one self-contained HTML page: inline CSS and inline SVG only. Keep this CSP meta tag and add no scripts, CDN links, external fonts or images. Use subtle colored full borders; no colored left-border accents.
+Write one self-contained HTML page: inline CSS and inline SVG only. Keep this CSP meta tag and add no scripts, CDN links, external fonts or images:
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -17,8 +17,8 @@ Write one self-contained HTML page: inline CSS and inline SVG only. Keep this CS
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Architecture review: {{repo name}}</title>
 <style>
-  :root { --bg: #fbfbfa; --fg: #1f2328; --muted: #59636e; --line: #d8dee4; --card: #fff; --code: #f3f4f6; --ok: #1a7f37; --warn: #9a6700; --warn-line: rgba(154, 103, 0, 0.45); --bad: #cf222e; --info: #0969da; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630; --ok: #3fb950; --warn: #d29922; --warn-line: rgba(210, 153, 34, 0.45); --bad: #f85149; --info: #4493f8; } }
+  :root { --bg: #fbfbfa; --fg: #1f2328; --muted: #59636e; --line: #d8dee4; --card: #fff; --code: #f3f4f6; --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e; --info: #0969da; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #30363d; --card: #151b23; --code: #1f2630; --ok: #3fb950; --warn: #d29922; --bad: #f85149; --info: #4493f8; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 58rem; margin: 0 auto; padding: 2.25rem 1.5rem 4rem; }
@@ -28,7 +28,7 @@ Write one self-contained HTML page: inline CSS and inline SVG only. Keep this CS
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } @media (max-width: 44rem) { .split { grid-template-columns: 1fr; } }
   .badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; margin-right: .35rem; }
   .strong { color: var(--ok); } .explore { color: var(--warn); } .speculative { color: var(--muted); }
-  .callout { border: 1px solid var(--warn-line); border-radius: 8px; padding: .5rem .75rem; margin: .75rem 0; background: var(--card); }
+  .callout { border-left: 4px solid var(--warn); padding: .5rem .75rem; margin: .75rem 0; background: var(--card); }
   .diagram { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .6rem; }
   .diagram svg { display: block; width: 100%; height: auto; }
   svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }

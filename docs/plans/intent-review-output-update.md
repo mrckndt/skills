@@ -16,7 +16,7 @@
 
 | State / Case | Trigger / Condition | Expected Behavior |
 |---|---|---|
-| Default HTML theme | No theme flag on `explain-me`, `intent-review` HTML or `to-plan --html` | Zenburn palette from the shared shell, no theme attribute; light/dark follows system; Zenburn keeps its flat background |
+| Default HTML theme | No theme flag on `explain-me`, `intent-review` HTML or `to-plan --html` | Zenburn palette from the shared shell, no theme attribute; light/dark follows system; Zenburn uses a subtle background-shade screen gradient at the top of the page |
 | Polar HTML theme | `--polar` | Add `data-theme="polar"` to the page; shared shell applies Polar tokens, system light/dark and the shared screen gradient |
 | Paper HTML theme | `--paper` | Add `data-theme="paper"` to the page; shared shell applies the old intent-review palette mapped into shell tokens, system light/dark and the shared screen gradient |
 | Explicit Zenburn | `--zenburn` | Same as default theme; accepted as an explicit alias |
@@ -39,7 +39,7 @@
 | Template placeholders | Shell exposes `{{TITLE}}`, optional `{{META}}` and `{{CONTENT}}`; comments document theme attributes, escaping, CSP, classes and checking | Fits skills with different metadata rows without forcing unrelated fields; explain-me's Date/Repository/Target/Basis rows become authored `.meta` content. |
 | Shared CSS/components | Merge explain-me's tokens, typography, layout, `.answer`, `.meta`, `.card`, `.split`, `.callout`, tables, details, `.loc`, `.note`, `.key`, badges and all diagram classes, plus restyled review/plan components: goal lists/check marks, checks, finding cards, decision facts, footprint table, prompt blocks | One source of truth; all pages get consistent readable styling. Remove duplicated CSS in per-skill templates. |
 | Retired templates | Delete `skills/intent-review/references/plan-report.html`, `skills/intent-review/references/report.html`, `skills/to-plan/references/plan.html`; update all skill references/links | Eliminates drift and stale fixed structure. `improve-codebase-architecture` is untouched and keeps its own embedded template. |
-| Shared themes | Zenburn default (flat background), Polar (`data-theme="polar"`, gradient) and Paper (`data-theme="paper"`, gradient). All three define dark, light and print tokens. Paper uses only the old intent-review palette colors mapped into shell token slots (`bg`, `card`, `code`, `fg`, `muted`, `line`, `ok`, `warn`, `bad`, `info`) with dim fills derived from them; no new hues. | All migrated skills share the same palettes and automatic light/dark behavior. Keeps the old intent-review identity as Paper without carrying its layout/CSS. |
+| Shared themes | Zenburn default (subtle background-shade screen gradient), Polar (`data-theme="polar"`, accent-tinted gradient) and Paper (`data-theme="paper"`, accent-tinted gradient). All three define dark, light and print tokens. Paper uses only the old intent-review palette colors mapped into shell token slots (`bg`, `card`, `code`, `fg`, `muted`, `line`, `ok`, `warn`, `bad`, `info`) with dim fills derived from them; no new hues. | All migrated skills share the same palettes and automatic light/dark behavior. Keeps the old intent-review identity as Paper without carrying its layout/CSS. |
 | Theme flags | `--zenburn` (default alias), `--polar`, `--paper` accepted by all three skills; HTML-only, no effect on Markdown or handoff JSON | Consistent interface across skills; no runtime theme toggle needed. |
 
 ### Shared checker
@@ -53,6 +53,7 @@
 - Shared shell comments carry concise visual guidance and the class inventory.
 - `explain-me/references/diagrams.md` remains the full skeleton reference under `explain-me`; `intent-review` and `to-plan` references carry short content-first rules and may link to it only when a complex figure is needed. No duplicated skeleton file.
 - All visual forms remain optional: tables, splits, callouts, cards and figures are used where they make relationships or values clearer; no page requires a diagram.
+- Severity and status accents use subtle colored full borders on cards and callouts; no colored left-border accents.
 
 ### `intent-review` plan mode
 
@@ -112,14 +113,14 @@
 - Shared shell is the only source of shared theme/component/diagram CSS; no CSS duplication in skill templates; `improve-codebase-architecture` stays untouched.
 - `to-plan` Markdown plan template, authoring rules, slug/output path rules and `references/openspec.md` remain unchanged; plan review Markdown may change as agreed; review `--handoff` JSON and validator remain unchanged.
 - All Markdown links in skill docs must resolve inside `skills/`; no new top-level non-skill folder under `skills/`; `test_copy_install` and read-only installation checks must pass.
-- Theme flags are HTML-only; both light and dark modes and print output must remain readable for all three themes; Zenburn remains flat, Polar and Paper use the shared radial background wash.
+- Theme flags are HTML-only; both light and dark modes and print output must remain readable for all three themes; Zenburn uses a subtle background-shade gradient, while Polar and Paper use the accent-tinted radial background wash.
 - Checker stays read-only, standard-library-only and linear in HTML size; it never enforces content structure or meaning.
 - Changes are docs/templates/skill/script/tests only, no runtime data or external contract, so rollback is a normal revert.
 
 ## Checks
 
 - [x] C1 (G1) Must work: `skills/explain-me/references/shell.html` exists and is referenced from `explain-me`, `intent-review` plan/review and `to-plan` HTML instructions; `explain.html`, `plan-report.html`, `report.html` and `to-plan/references/plan.html` are removed with no stale Markdown links.
-- [x] C2 (G1) Must work: shared shell defines Zenburn default, `data-theme="polar"` and `data-theme="paper"` token sets for dark, light and print; Paper uses the old intent-review palette colors; Zenburn background is flat and Polar/Paper use the shared gradient; all three skills accept `--zenburn`, `--polar` and `--paper`.
+- [x] C2 (G1) Must work: shared shell defines Zenburn default, `data-theme="polar"` and `data-theme="paper"` token sets for dark, light and print; Paper uses the old intent-review palette colors; Zenburn uses a subtle background-shade gradient and Polar/Paper use the accent-tinted shared gradient; all three skills accept `--zenburn`, `--polar` and `--paper`.
 - [x] C3 (G1) Must reject or preserve: `intent-review review --handoff` writes no HTML and emits only unchanged v3 JSON; `to-plan` without HTML writes no HTML and its Markdown is unchanged; `explain-me` without a theme flag stays Zenburn.
 - [x] C4 (G2) Must work: `explain-me`, `intent-review` plan/review and `to-plan` HTML instructions invoke the shared read-only checker; it reports errors for unfilled placeholders/template comments, scripts/external assets, duplicate/unresolved ids, missing/non-positive `viewBox` and missing accessible names, and warnings without blocking.
 - [x] C5 (G2) Must work: a page filled from the shared shell for each theme passes the checker with 0 errors and 0 warnings, while seeded structural faults still fail; checker tests and copy-install tests pass.
