@@ -11,9 +11,9 @@ With `--handoff`, Step 6 routes to the machine contract in [handoff.md](handoff.
 
 **Caller-supplied context (`--handoff`):** when a caller (such as `intent-review-fix`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, or `Accepted exceptions` (settled decisions to keep/skip), honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
 
-**Subagent fallback (both human and `--handoff`):** always freeze Step 1 Intent before reading diff hunks. If the host cannot spawn nested subagents, run an inline non-blind backtranslation pass and a cold-evidence verification pass (re-reading cited code from disk/git) and record `"isolation degraded"` in Verdict `Notes` (or `notes` under `--handoff`).
+**Subagent fallback (both human and `--handoff`):** always freeze Step 1 Intent before reading diff hunks. If the host cannot spawn nested subagents, run an inline non-blind backtranslation pass and a cold-evidence verification pass (re-reading cited code from disk/git) and record `"isolation degraded"` in the hero's `Notes` bullet (or `notes` under `--handoff`).
 
-Work best in a fresh session. If this session wrote the code, say so under Verdict `Notes`, because authoring context leaks into Intent.
+Work best in a fresh session. If this session wrote the code, say so in the hero's `Notes` bullet, because authoring context leaks into Intent.
 
 ## Step 1: Intent
 
@@ -114,9 +114,9 @@ For each candidate:
 Return per id: verdict (VERIFIED | REFUTED), evidence (path/file.ext (symbolName, lines start-end when applicable) + mechanism), and when VERIFIED: severity, confidence, category, new_or_preexisting, title, what_can_go_wrong (plain systems terms), how_to_check (observable behavior, no code reading), fix (one sentence).
 ```
 
-**Reconcile** (main agent, before finalizing - run even when there are zero candidates): make sure every candidate id came back with a verdict, and check any missing one yourself. For each REFUTED candidate, read the evidence the verifier cites; keep the finding (with confidence at most Medium, adding `"verifier refutation did not hold for <title>"` under Verdict `Notes`, or `notes` under `--handoff`) only if the verifier's stated refutation reason actually fails against the code, rules, or goals (wrong location, a guard on a different path, a helper it didn't read) **and** all five Step 5 criteria hold.
+**Reconcile** (main agent, before finalizing - run even when there are zero candidates): make sure every candidate id came back with a verdict, and check any missing one yourself. For each REFUTED candidate, read the evidence the verifier cites; keep the finding (with confidence at most Medium, adding `"verifier refutation did not hold for <title>"` in the hero's `Notes` bullet, or `notes` under `--handoff`) only if the verifier's stated refutation reason actually fails against the code, rules, or goals (wrong location, a guard on a different path, a helper it didn't read) **and** all five Step 5 criteria hold.
 
-Apply caller-confirmed exceptions only to the exact agreed issue, never to human-review policy or new regressions: suppress the matching finding from `findings` and record the exception in `Notes` (or `notes` under `--handoff`) without falsifying goal/check status. Deduplicate by cause and remedy. Reassess checks against test results. Keep only verified defect claims; drop footprint entries for unchanged behavior (anchor real cross-file deltas to their changed location) and describe non-defect footprint changes neutrally. Correct the plain-language summary against evidence.
+Apply caller-confirmed exceptions only to the exact agreed issue, never to human-review policy or new regressions: suppress the matching finding from `findings` and record the exception in the hero's `Notes` bullet (or `notes` under `--handoff`) without falsifying goal/check status. Deduplicate by cause and remedy. Reassess checks against test results. Keep only verified defect claims; drop footprint entries for unchanged behavior (anchor real cross-file deltas to their changed location) and describe non-defect footprint changes neutrally. Correct the orientation paragraph and hero decision facts against evidence.
 
 ## Step 6: Decide and route
 

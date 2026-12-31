@@ -487,6 +487,12 @@ class DistributionTests(unittest.TestCase):
         for phrase in ("What can go wrong", "How to check", "Fix", "Goals from:", "Plan checks"):
             self.assertIn(phrase, report)
         self.assertNotIn("Open questions", report.split("## What to do next", 1)[1])
+        for path in (skills / "intent-review/references/review.md",
+                     skills / "intent-review/references/target.md"):
+            with self.subTest(path=path.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("Verdict `Notes`", text)
+                self.assertNotIn("plain-language summary", text)
 
     def test_to_plan_html_output(self):
         skills = ROOT / "skills"
