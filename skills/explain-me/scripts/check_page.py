@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check an explain-me HTML page for facts a script can decide. Read-only."""
+"""Check a self-contained HTML page from the shared shell for facts a script can decide. Read-only."""
 import argparse
 import re
 import sys
@@ -19,11 +19,9 @@ ESCAPED_ELEMENT = re.compile(
     re.IGNORECASE,
 )
 TEMPLATE_COMMENT_MARKERS = (
-    "explain-me page shell",
-    "{{PLACEHOLDER}}",
-    "Omit Repository when the topic is not in a repo",
-    "Basis: what the explanation rests on",
-    "Orient first: 1-2 sentences naming what this is and why it matters",
+    "shared html page shell",
+    "shared shell:",
+    "{{placeholder}}",
 )
 
 
@@ -160,7 +158,7 @@ def find_placeholders(parser):
         for match in PLACEHOLDER.finditer(data):
             findings.append(("ERROR", line,
                              f"unfilled placeholder {match.group(0)} in comment; replace it before saving"))
-        compact = " ".join(data.split())
+        compact = " ".join(data.split()).lower()
         if any(marker in compact for marker in TEMPLATE_COMMENT_MARKERS):
             findings.append(("ERROR", line,
                              "template comment remains; remove all template comments"))
@@ -430,7 +428,7 @@ def check(html):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Check an explain-me HTML page; prints errors and warnings, writes nothing."
+        description="Check a shared-shell HTML page; prints errors and warnings, writes nothing."
     )
     parser.add_argument("page", help="path to the generated HTML page")
     args = parser.parse_args(argv)

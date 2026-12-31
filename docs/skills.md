@@ -70,15 +70,16 @@ Actively builds and sharpens the project domain model: challenges terms, invents
 
 ## to-plan
 
-`[--html] [spec-path or change] [out-path]`
+`[--html] [--zenburn | --polar | --paper] [spec-path or change] [out-path]`
 
-Synthesizes the current conversation and codebase understanding into one reviewable plan with observable goals (`G1`, `G2`, ...) and linked checks (`C1`, `C2`, ...) in `docs/plans/<slug>.md`. Does not interview the user. OpenSpec changes stay native instead of becoming a Markdown plan.
+Synthesizes the current conversation and codebase understanding into one reviewable plan with observable goals (`G1`, `G2`, ...) and linked checks (`C1`, `C2`, ...) in `docs/plans/<slug>.md`. Does not interview the user. OpenSpec changes stay native instead of becoming a Markdown plan. The optional HTML view uses the shared HTML shell and read-only page checker.
 
-- `--html`: also render an HTML copy of the plan.
+- `--html`: also render an HTML copy of the plan using the shared shell.
+- `--zenburn`, `--polar`, `--paper`: select the HTML theme (Zenburn default, Polar or Paper); ignored without HTML and leaves Markdown and OpenSpec outputs unchanged.
 - OpenSpec change ID or directory: update the native OpenSpec artifacts and skip the Markdown template.
 - Existing file path: input spec to plan from.
 - `.md` output path or a second `.md` path: set the Markdown plan path.
-- `.html` path: sets the HTML output path and enables the HTML copy.
+- `.html` path: sets the HTML output path and enables the shared-shell HTML copy.
 - Remaining text: topic or slug guidance.
 
 **Calls:** `worktree`.
@@ -174,14 +175,15 @@ Diagnosis loop for hard bugs and performance regressions, starting from the repo
 
 ## intent-review
 
-`[plan | review] [--with-tests] [--handoff] [target] [scope or instructions]`
+`[plan | review] [--with-tests] [--handoff] [--zenburn | --polar | --paper] [target] [scope or instructions]`
 
-Read-only systems-level critique for intent drift, System Footprint shifts and verified correctness, scaling, security and test-integrity defects. Plan mode checks a plan before coding; change review is the default when changes or a target exist. Writes git-excluded report pairs to `docs/reviews/` unless `--handoff` is set.
+Read-only systems-level critique for intent drift, System Footprint shifts and verified correctness, scaling, security and test-integrity defects. Plan mode checks a plan before coding and writes a content-first Markdown + HTML report pair; change review is the default when changes or a target exist and writes answer-first Markdown + HTML pairs with the hero, intent, open questions, compact footprint table and Spotlight in order. HTML uses the shared shell, the selected theme and the shared read-only page checker. Writes git-excluded report pairs to `docs/reviews/` unless `--handoff` is set.
 
-- `plan`: plan review mode.
+- `plan`: plan review mode with a light content spine and free structure.
 - `review`: change review mode.
 - `--with-tests`: run tests as evidence in review mode.
-- `--handoff`: review-only, non-interactive machine contract on stdout; writes nothing. Plan mode rejects it.
+- `--handoff`: review-only, non-interactive machine contract on stdout; writes nothing and ignores theme flags. Plan mode rejects it.
+- `--zenburn`, `--polar`, `--paper`: select the saved HTML theme (Zenburn default, Polar or Paper); ignored for Markdown and `--handoff`.
 - `[target]`: branch, diff, range, PR/MR, path, plan or spec.
 - `[scope or instructions]`: focus areas, exclusions or requested checks.
 - A standalone `explain` token points to `explain-me` instead of reviewing.
@@ -207,9 +209,9 @@ Quick, independent, report-only check for bugs introduced by a change. Uses one 
 
 ## explain-me
 
-`[--polar | --zenburn] [topic | path | diff | PR/MR]`
+`[--zenburn | --polar | --paper] [topic | path | diff | PR/MR]`
 
-Builds a clear visual walkthrough of code, a workflow, a change, a doc, a plan or a concept, choosing figures, tables or other visual forms to fit the content without prescribing a figure shape. Zenburn is the default palette in both light and dark; `--polar` selects the ice-cyan alternative (with `--zenburn` accepted as the explicit default). It grounds a trace model first, carries a concrete example and the key contrast where they help, marks inferred paths, opens questions and changes with a short answer and its confidence, folds supporting evidence one level deep and runs a read-only page check. This is a guided tour, not a review: it points users to `intent-review review` for a judgment. Read-only; saves HTML to `docs/reviews/` and prints a `file://` link.
+Builds a clear visual walkthrough of code, a workflow, a change, a doc, a plan or a concept, choosing figures, tables or other visual forms to fit the content without prescribing a figure shape. The page uses the shared HTML shell with automatic light and dark variants. Zenburn is the default palette; `--polar` selects the ice-cyan alternative and `--paper` selects the Paper alternative (`--zenburn` is accepted as the explicit default). It grounds a trace model first, carries a concrete example and the key contrast where they help, marks inferred paths, opens questions and changes with a short answer and its confidence, folds supporting evidence one level deep and runs a read-only page check. This is a guided tour, not a review: it points users to `intent-review review` for a judgment. Read-only; saves HTML to `docs/reviews/` and prints a `file://` link.
 
 **Full instructions:** [SKILL.md](../skills/explain-me/SKILL.md)
 

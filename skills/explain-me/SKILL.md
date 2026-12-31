@@ -1,7 +1,7 @@
 ---
 name: explain-me
 description: "Visual walkthrough of code, a workflow, a change, a doc, a plan or a concept. Use when the user asks to explain, walk through or visualize any of these."
-argument-hint: "[--polar | --zenburn] [topic | path | diff | PR/MR]"
+argument-hint: "[--zenburn | --polar | --paper] [topic | path | diff | PR/MR]"
 ---
 
 # Explain Me
@@ -10,7 +10,7 @@ Input: `$ARGUMENTS`
 
 Build a clear, visual walkthrough of the topic. This is a guided tour, not a review: for a judgment on a change, point the user to `intent-review review`.
 
-Read `Input` above if substituted; otherwise take the text after `explain-me` in the user message. Zenburn is the default palette; an explicit `--polar` flag selects the ice-cyan alternative and an explicit `--zenburn` selects the default. Remove either flag before resolving the topic, and add `data-theme="polar"` to the page's `<html>` element for `--polar` when using the shell. A path always names something to explain, never an output file. `<skill-dir>` is the installed directory of this `SKILL.md`, never a copy inside the material being explained.
+Read `Input` above if substituted; otherwise take the text after `explain-me` in the user message. Zenburn is the default palette; `--polar` selects the ice-cyan alternative, `--paper` selects the Paper alternative, and an explicit `--zenburn` selects the default. Remove the flag before resolving the topic. With the shared shell, add `data-theme="polar"` to the page's `<html>` element for `--polar` or `data-theme="paper"` for `--paper`; Zenburn needs no attribute. All three follow the system light and dark preference. A path always names something to explain, never an output file. `<skill-dir>` is the installed directory of this `SKILL.md`, never a copy inside the material being explained.
 
 ## Reader
 
@@ -97,11 +97,11 @@ Draw well: these defaults keep a figure readable in one pass; follow the content
    - **Outside Git:** the current directory, only when Git reports that it is not a repository. Any other Git failure counts as blocked.
    - **Blocked** (permission refused or the check still fails): write no file. Give the full explanation in chat, with text diagrams or tables instead of SVG, and say why there is no page.
 2. **Name:** `<YYYY-MM-DD>-explain-me-<slug>.html`. `<slug>` comes from the topic, component or change; lowercase it, replace runs of characters other than `a-z0-9` with `-`, trim `-`, cut to 64 characters (fallback `walkthrough`). If the file exists, append `-2`, `-3` and so on; never overwrite.
-3. **Write HTML:** default to [the page shell](references/explain.html) from `<skill-dir>` for a consistent self-contained page, following its comments and filling or removing optional rows. Add `data-theme="polar"` to `<html>` when the user passed `--polar` or asked for the ice-cyan alternative; Zenburn needs no attribute. Both palettes follow the system light and dark preference. When the topic needs a different layout, build your own self-contained page with the same invariants: no scripts, inline handlers, `javascript:` URLs or external assets; accessible names; readable light and dark. Then check the page (read-only, writes nothing):
+3. **Write HTML:** default to [the shared shell](references/shell.html) from `<skill-dir>` for a consistent self-contained page, following its comments and filling `{{TITLE}}`, `{{META}}` and `{{CONTENT}}` or removing optional rows. Fill `{{META}}` with `.meta` rows for `Date`, `Target` and `Basis` (what the explanation rests on - source revision, including uncommitted changes; host diff only; cited links; or general knowledge - and what was not run or checked), plus `Repository` when the topic is in a repo and omit it otherwise. Add `data-theme="polar"` to `<html>` when the user passed `--polar` or asked for the ice-cyan alternative, and `data-theme="paper"` for `--paper`; Zenburn needs no attribute. All three follow the system light and dark preference. When the topic needs a different layout, build your own self-contained page with the same invariants: no scripts, inline handlers, `javascript:` URLs or external assets; accessible names; readable light and dark. Then check the page (read-only, writes nothing):
 
    ```sh
    python3 -I -S -B -X utf8 "<skill-dir>/scripts/check_page.py" <path-to-the-page.html>
    ```
 
-   Fix every error it reports: leftover placeholders, duplicate or unresolved SVG ids, missing `viewBox` or accessible name, nested `<details>`, external assets, scripts or inline handlers, escaped markup. Review its warnings (missing `role="img"`, text that would draw under 11px, long or out-of-bounds labels, missing figure wrapper, a page without a figure) and fix what you can; warnings do not block saving. If the script cannot run, check those rules by eye and say so. The checker reads structure, not meaning: reread the open page as a reader who has forgotten the context and fix any gap in the Step 1 answers against the source before saving.
+   Fix every error it reports: leftover placeholders or template comments, duplicate or unresolved SVG ids, missing `viewBox` or accessible name, nested `<details>`, external assets, scripts or inline handlers, escaped markup. Review its warnings (missing `role="img"`, text that would draw under 11px, long or out-of-bounds labels, missing figure wrapper, a page without a figure) and fix what you can; warnings do not block saving. If the script cannot run, check those rules by eye and say so. The checker reads structure, not meaning: reread the open page as a reader who has forgotten the context and fix any gap in the Step 1 answers against the source before saving.
 4. **Chat reply:** print a concise plain-words summary (plus any verified discrepancy, key failure mode or what you could not verify), the clickable `file://` absolute link to the HTML file, and offer drill-downs.

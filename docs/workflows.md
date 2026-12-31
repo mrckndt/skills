@@ -74,6 +74,7 @@ These skills invoke other skills without the user asking:
 | `--yolo` | `implement-fix`, `intent-review-fix` | Decide ordinary in-scope trade-offs without waiting. Protected remedies, feature removals, pre-existing issues and Source of Truth edits are still held for human direction. |
 | `--verify-findings` | `field-test`, `field-test-fix` | Confirm candidate failures in fresh-context verifier subagents before reporting. |
 | `--handoff` | `intent-review` (review mode only) | Emit the machine handoff contract on stdout instead of the human report; writes no files. `intent-review-fix` accepts the saved JSON as `handoff.json`. |
+| `--zenburn`, `--polar`, `--paper` | `explain-me`, `intent-review`, `to-plan` (HTML output) | Select the saved HTML theme: Zenburn default, Polar or Paper. Ignored for Markdown, OpenSpec outputs and `--handoff`. |
 | `--report` | `simplify-code` | Read-only candidate report with no edits. |
 
 ## OpenSpec

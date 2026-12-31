@@ -9,9 +9,22 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+THEME_TOKENS = (
+    "--zenburn", "--polar", "--paper", 'data-theme="polar"', 'data-theme="paper"',
+)
 
 
 class DistributionTests(unittest.TestCase):
+    def assert_theme_tokens(self, text, tokens=THEME_TOKENS):
+        for token in tokens:
+            with self.subTest(token=token):
+                self.assertIn(token, text)
+
+    def assert_shared_shell_refs(self, text, prefix):
+        for suffix in ("references/shell.html", "scripts/check_page.py", "references/diagrams.md"):
+            with self.subTest(reference=suffix):
+                self.assertIn(f"({prefix}explain-me/{suffix})", text)
+
     def test_catalog(self):
         folder = ROOT / ".claude-plugin"
         plugin = json.loads((folder / "plugin.json").read_bytes())
@@ -359,13 +372,14 @@ class DistributionTests(unittest.TestCase):
         skills = ROOT / "skills"
         text = (skills / "explain-me/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
-        self.assertIn("(references/explain.html)", body)
-        self.assertTrue((skills / "explain-me/references/explain.html").is_file())
+        self.assertIn("(references/shell.html)", body)
+        self.assertTrue((skills / "explain-me/references/shell.html").is_file())
+        self.assertFalse((skills / "explain-me/references/explain.html").exists())
         self.assertIn("(references/diagrams.md)", body)
         self.assertTrue((skills / "explain-me/references/diagrams.md").is_file())
         self.assertIn("scripts/check_page.py", body)
         self.assertTrue((skills / "explain-me/scripts/check_page.py").is_file())
-        shell = (skills / "explain-me/references/explain.html").read_text(encoding="utf-8")
+        shell = (skills / "explain-me/references/shell.html").read_text(encoding="utf-8")
         diagrams = (skills / "explain-me/references/diagrams.md").read_text(encoding="utf-8")
         for hook in (".box-ext", ".group-label", ".lane", ".state-start", ".state-end",
                      ".edge-back", ".edge-chip", ".delta-add", ".plan-bar", ".plan-bar-manual",
@@ -375,6 +389,10 @@ class DistributionTests(unittest.TestCase):
         self.assertIn(':root[data-theme="polar"]', shell)
         self.assertIn("--polar", body)
         self.assertIn("--zenburn", body)
+        self.assertIn("--paper", body)
+        for meta_phrase in ("Date", "Repository", "Target", "Basis", "uncommitted changes"):
+            with self.subTest(meta_phrase=meta_phrase):
+                self.assertIn(meta_phrase, body)
         texts = {
             "SKILL.md": text,
             "shell": shell,
@@ -387,6 +405,116 @@ class DistributionTests(unittest.TestCase):
                 with self.subTest(leaked=leaked, source=name):
                     self.assertNotIn(leaked.lower(), body.lower())
         self.assertFalse((skills / "intent-review/references/explain.md").exists())
+
+    def test_shared_shell_and_themes(self):
+        shell_path = ROOT / "skills/explain-me/references/shell.html"
+        self.assertTrue(shell_path.is_file())
+        shell = shell_path.read_text(encoding="utf-8")
+        for placeholder in ("{{TITLE}}", "{{META}}", "{{CONTENT}}"):
+            self.assertIn(placeholder, shell)
+        for marker in ("Shared HTML page shell", "Shared shell:"):
+            self.assertIn(marker, shell)
+        self.assertIn("No colored left-border accents.", shell)
+        self.assertNotIn("border-left:", shell)
+        self.assertNotIn("border-inline-start:", shell)
+        for token in ("--line-accent:", "--line-ok:", "--line-warn:", "--line-danger:"):
+            self.assertIn(token, shell)
+        self.assertIn(".finding.critical, .finding.high { border-color: var(--line-danger); }", shell)
+        for hook in (".answer", "dl.terms", ".split", ".callout", ".badge", ".loc", ".key",
+                     ".meta", ".card", ".goals", ".checks", ".finding", ".facts",
+                     "table.footprint", ".prompt", ".hint", ".ref"):
+            self.assertIn(hook, shell)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; img-src data:", shell)
+        for selector in (':root[data-theme="polar"]', ':root[data-theme="paper"]'):
+            self.assertGreaterEqual(shell.count(selector), 3)
+        self.assertIn(':root[data-theme="polar"] body, :root[data-theme="paper"] body', shell)
+        self.assertIn("background: radial-gradient", shell)
+        paper_css = "\n".join(re.findall(r':root\[data-theme="paper"\]\s*\{([^}]*)\}', shell))
+        for token in ("--line-accent:", "--line-ok:", "--line-warn:", "--line-danger:"):
+            self.assertIn(token, paper_css)
+        for color in ("#fbfbfa", "#1f2328", "#59636e", "#d8dee4", "#ffffff", "#f3f4f6",
+                      "#1a7f37", "#dafbe1", "#9a6700", "#fff8c5", "#cf222e", "#ffebe9",
+                      "#0969da", "#ddf4ff", "#0d1117", "#e6edf3", "#9198a1", "#30363d",
+                      "#151b23", "#1f2630", "#3fb950", "#12261e", "#d29922", "#272115",
+                      "#f85149", "#2d1416", "#4493f8", "#121d2f"):
+            with self.subTest(color=color):
+                self.assertIn(color, paper_css)
+
+    def test_html_generation_has_no_vertical_accent_bars(self):
+        for path in sorted((ROOT / "skills").rglob("*")):
+            if path.suffix not in (".md", ".html"):
+                continue
+            if "improve-codebase-architecture" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for forbidden in ("border-left:", "border-inline-start:"):
+                with self.subTest(path=path.relative_to(ROOT), forbidden=forbidden):
+                    self.assertNotIn(forbidden, text)
+
+    def test_intent_review_plan_output(self):
+        skills = ROOT / "skills"
+        plan = (skills / "intent-review/references/plan.md").read_text(encoding="utf-8")
+        skill = (skills / "intent-review/SKILL.md").read_text(encoding="utf-8")
+        self.assertFalse((skills / "intent-review/references/plan-report.html").exists())
+        self.assert_shared_shell_refs(plan, "../../")
+        self.assertNotIn("plan-report.html", plan)
+        self.assertNotIn("## In plain words", plan)
+        self.assert_theme_tokens(plan)
+        for phrase in ("light content spine", "orientation", "readiness", "Goals, boundaries and fit",
+                       "Checks", "Open questions", "next-session prompt"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, plan)
+        self.assert_theme_tokens(skill, ("--zenburn", "--polar", "--paper"))
+
+    def test_intent_review_review_output(self):
+        skills = ROOT / "skills"
+        report = (skills / "intent-review/references/report.md").read_text(encoding="utf-8")
+        self.assertFalse((skills / "intent-review/references/report.html").exists())
+        self.assert_shared_shell_refs(report, "../../")
+        self.assertNotIn("report.html", report)
+        self.assertNotIn("In plain words", report)
+        self.assert_theme_tokens(report)
+        headings = (
+            "## Did it do what you asked?", "## Open questions", "## System footprint",
+            "## Maintainability", "## Spotlight: where to look", "## What to do next",
+        )
+        for heading in headings:
+            with self.subTest(heading=heading):
+                self.assertIn(heading, report)
+        positions = [report.index(heading) for heading in headings]
+        self.assertEqual(positions, sorted(positions))
+        hero = report.split("## Did it do what you asked?", 1)[0]
+        for fact in ("Decision", "Confidence", "Why", "Human review", "Tests", "Test integrity",
+                     "Impact and rollback", "Notes"):
+            with self.subTest(fact=fact):
+                self.assertIn(fact, hero)
+        self.assertIn("| Category | What changes | Findings |", report)
+        self.assertIn("→ Finding", report)
+        self.assertIn("| Category | What changes | Findings |", report.split("## Spotlight", 1)[0])
+        for phrase in ("What can go wrong", "How to check", "Fix", "Goals from:", "Plan checks"):
+            self.assertIn(phrase, report)
+        self.assertNotIn("Open questions", report.split("## What to do next", 1)[1])
+        for path in (skills / "intent-review/references/review.md",
+                     skills / "intent-review/references/target.md"):
+            with self.subTest(path=path.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("Verdict `Notes`", text)
+                self.assertNotIn("plain-language summary", text)
+
+    def test_to_plan_html_output(self):
+        skills = ROOT / "skills"
+        skill = (skills / "to-plan/SKILL.md").read_text(encoding="utf-8")
+        self.assertFalse((skills / "to-plan/references/plan.html").exists())
+        self.assertNotIn("references/plan.html", skill)
+        self.assert_shared_shell_refs(skill, "../")
+        self.assert_theme_tokens(skill)
+        for phrase in ("content-faithful", "same plan facts", "free presentation", "optional visuals"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+        self.assertIn("## Authoring Rules", skill)
+        self.assertIn("## Plan Template", skill)
+        self.assertIn("- [ ] C1 (G1) Must work: <trigger or input -> observable outcome>", skill)
+        self.assertIn("references/openspec.md", skill)
 
     def test_copy_install(self):
         scratch = ROOT / "tmp"

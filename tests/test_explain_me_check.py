@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/explain-me/scripts/check_page.py"
+SHELL = ROOT / "skills/explain-me/references/shell.html"
 PYTHON = [sys.executable, "-I", "-S", "-B", "-X", "utf8"]
 
 
@@ -54,6 +55,14 @@ class ExplainMeCheckTests(unittest.TestCase):
             encoding="utf-8",
         )
 
+    def filled_shell_page(self):
+        shell = SHELL.read_text(encoding="utf-8")
+        figure = re.search(r'<figure class="diagram">.*?</figure>', VALID_PAGE, re.S).group(0)
+        html = re.sub(r"<!--.*?-->", "", shell, flags=re.S)
+        html = html.replace("{{TITLE}}", "Example")
+        html = html.replace("{{META}}", '<div class="meta"><span><strong>Date:</strong> 2026-12-31</span></div>')
+        return html.replace("{{CONTENT}}", figure)
+
     def test_help(self):
         result = subprocess.run(
             [*PYTHON, str(SCRIPT), "--help"],
@@ -70,29 +79,33 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertIn("0 errors", result.stdout)
 
     def test_placeholder_and_template_comment_fail(self):
-        page = self.write(VALID_PAGE.replace("<h1>How a retry works</h1>", "<h1>{{TOPIC}}</h1><!-- explain-me page shell -->"))
+        page = self.write(VALID_PAGE.replace(
+            "<h1>How a retry works</h1>",
+            "<h1>{{TITLE}}</h1><!-- Shared HTML page shell -->",
+        ))
         result = self.run_check(page)
         self.assertEqual(result.returncode, 1)
         self.assertIn("placeholder", result.stdout)
+        self.assertIn("template comment", result.stdout)
 
     def test_comment_placeholder_fails(self):
-        page = self.write(VALID_PAGE.replace("</main>", "<!-- {{REPOSITORY}} --></main>"))
+        page = self.write(VALID_PAGE.replace("</main>", "<!-- {{META}} --></main>"))
         result = self.run_check(page)
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("{{REPOSITORY}}", result.stdout)
+        self.assertIn("{{META}}", result.stdout)
         self.assertIn("placeholder", result.stdout)
 
     def test_attribute_placeholder_fails(self):
         page = self.write(VALID_PAGE.replace(
             'aria-label="A retry loops back"',
-            'aria-label="{{TOPIC}}"',
+            'aria-label="{{TITLE}}"',
         ))
         result = self.run_check(page)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("placeholder", result.stdout)
 
     def test_shell_body_template_comments_fail(self):
-        shell = (ROOT / "skills/explain-me/references/explain.html").read_text(encoding="utf-8")
+        shell = SHELL.read_text(encoding="utf-8")
         html = re.sub(r"<!--.*?-->", "", shell, count=1, flags=re.S)
         html = re.sub(r"\{\{[^{}\n]+\}\}", "Example", html)
         result = self.run_check(self.write(html))
@@ -105,17 +118,22 @@ class ExplainMeCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_shell_without_template_comments_passes(self):
-        shell = (ROOT / "skills/explain-me/references/explain.html").read_text(encoding="utf-8")
-        html = re.sub(r"<!--.*?-->", "", shell, flags=re.S)
-        figure = re.search(r'<figure class="diagram">.*?</figure>', VALID_PAGE, re.S).group(0)
-        html = re.sub(
-            r"\{\{([^{}\n]+)\}\}",
-            lambda match: figure if match.group(1) == "CONTENT" else "Example",
-            html,
-        )
-        result = self.run_check(self.write(html))
+        result = self.run_check(self.write(self.filled_shell_page()))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("0 errors", result.stdout)
+
+    def test_shared_shell_filled_passes_for_each_theme(self):
+        html = self.filled_shell_page()
+        themes = {
+            "zenburn": html,
+            "polar": html.replace('<html lang="en">', '<html lang="en" data-theme="polar">'),
+            "paper": html.replace('<html lang="en">', '<html lang="en" data-theme="paper">'),
+        }
+        for theme, page in themes.items():
+            with self.subTest(theme=theme):
+                result = self.run_check(self.write(page, f"{theme}.html"))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("0 errors, 0 warnings", result.stdout)
 
     def test_duplicate_id_fails(self):
         page = self.write(VALID_PAGE.replace("</defs>", '<rect id="dup" width="1" height="1"/><rect id="dup" width="1" height="1"/></defs>'))
