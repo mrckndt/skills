@@ -370,6 +370,9 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("--polar", body)
         self.assertIn("--zenburn", body)
         self.assertIn("--paper", body)
+        for meta_phrase in ("Date", "Repository", "Target", "Basis", "uncommitted changes"):
+            with self.subTest(meta_phrase=meta_phrase):
+                self.assertIn(meta_phrase, body)
         texts = {
             "SKILL.md": text,
             "shell": shell,
