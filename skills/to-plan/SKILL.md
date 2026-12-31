@@ -1,7 +1,7 @@
 ---
 name: to-plan
 description: "Synthesize a request, conversation or spec into one reviewable plan with testable checks, preserving native OpenSpec changes. Use when the user asks to write or revise a plan."
-argument-hint: "[--html] [spec-path or change] [out-path]"
+argument-hint: "[--html] [--zenburn | --polar | --paper] [spec-path or change] [out-path]"
 ---
 
 # To Plan
@@ -17,6 +17,7 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 ## Arguments
 
 - `--html` (standalone token) enables Step 4. An explicit `.html` path enables Step 4 and sets only the HTML output path (never Step 3's Markdown path).
+- `--zenburn`, `--polar` and `--paper` select the HTML theme for Step 4 (`--zenburn` is the default alias, `--polar` uses `data-theme="polar"` and `--paper` uses `data-theme="paper"`). They do nothing without `--html` or an explicit `.html` path and leave Markdown and OpenSpec outputs unchanged.
 - An active OpenSpec change ID or directory selects the native change, not a Markdown output path.
 - An existing file path is the input spec; if a path clearly meant as a spec (named as source or under `docs/specs/`) is absent from both the session checkout and `<checkout>` after selection, stop and tell the user.
 - A second `.md` path (or a single non-existent `.md` path under `docs/plans/` or phrased as output) sets Step 3's Markdown output path. Any remaining text is topic/slug guidance.
@@ -37,7 +38,14 @@ Read `Input` above if substituted; otherwise take the text after `to-plan` in th
 
 3. **Write the Markdown plan.** Write to `docs/plans/<slug>.md` (creating `docs/plans/` if needed) or an explicit `.md` output path resolved per Checkout scope; stop and ask when that path resolves outside `<checkout>`. Compare canonical paths so Step 3 never overwrites the input spec (fall back to `docs/plans/<slug>-plan.md`, `-plan-2`, ...). If an unrelated plan already exists and was not explicitly passed as output, confirm before overwriting.
 
-4. **Optional HTML copy (`--html` or explicit `.html` path).** Read and fill `<skill-dir>/references/plan.html`, following all comments in it.
+4. **Optional HTML copy (`--html` or explicit `.html` path).** Read [the shared shell](../explain-me/references/shell.html) (`<skill-dir>/../explain-me/references/shell.html`) and fill it with a content-faithful free presentation of the plan, following its comments. Keep the same plan facts and IDs as the Markdown plan or native OpenSpec change, including every goal/check ID, decision, check and out-of-scope item; choose headings, order and optional visuals that make it readable. Do not force diagrams or copy Markdown sections. Use only visuals that clarify; for a complex figure, see [the diagram skeletons](../explain-me/references/diagrams.md). Use the selected theme: no attribute for `--zenburn` (the default), `data-theme="polar"` for `--polar`, and `data-theme="paper"` for `--paper`. Keep the HTML self-contained and HTML-escape inserted values everywhere. Run [the shared checker](../explain-me/scripts/check_page.py) after writing HTML (read-only, writes nothing):
+
+   ```sh
+   python3 -I -S -B -X utf8 "<skill-dir>/../explain-me/scripts/check_page.py" <path-to-the-html>
+   ```
+
+   Fix every error it reports: leftover placeholders or template comments, duplicate or unresolved SVG ids, missing `viewBox` or accessible name, nested `<details>`, external assets, scripts or inline handlers, escaped markup. Review its warnings; warnings do not block saving. If the script cannot run, check those rules by eye and say so.
+
    - Default path: `docs/reviews/<YYYY-MM-DD>-to-plan-<slug>.html` (create `docs/reviews/` if needed; append `-2`, `-3`, ... if it exists; or use the resolved explicit `.html` path).
    - Never overwrite an existing view. Confirm `docs/reviews/` is git-ignored per Checkout scope; otherwise skip the view and explain.
    - End chat output with one line giving both absolute paths under `<checkout>`, HTML first as a `file://` link.

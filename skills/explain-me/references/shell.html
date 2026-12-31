@@ -1,27 +1,27 @@
 <!DOCTYPE html>
 <!--
-  explain-me page shell (SKILL.md Step 3).
-  Ready-made self-contained page shell - adjust headings, flow, diagrams, tables and callouts to fit the topic.
-  Fill every {{PLACEHOLDER}} and remove all template comments, including this one. Zenburn is the default palette; for --polar, add data-theme="polar" to <html>. Light and dark still follow the system preference.
-  HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes, SVG); keep the CSP meta tag; add no <script>, inline event handler, javascript: URL or external assets (no external stylesheet, font, image or frame). Inline data: images are allowed.
-  Inline SVG diagram recipe: include <defs> inside each <svg> that draws arrows, and give every referenced element inside <defs> a document-wide unique id such as arr-1, arr-2, so figures never collide or resolve to an id inside a closed <details>. A marker:
+  Shared HTML page shell for explain-me, intent-review and to-plan (owned by explain-me).
+  Shared shell: fill {{TITLE}}, optional {{META}} and {{CONTENT}}, then remove every template comment, including this one.
+  Shared shell: Zenburn is the default palette and needs no attribute. Add data-theme="polar" to <html> for Polar (ice-cyan) or data-theme="paper" for Paper. All three follow the system light and dark preference; Zenburn stays flat while Polar and Paper use the shared screen gradient.
+  Shared shell: HTML-escape inserted values (&, <, >, ") everywhere (text, code, attributes, SVG); keep the CSP meta tag; add no <script>, inline event handler, javascript: URL or external assets (no external stylesheet, font, image or frame). Inline data: images are allowed.
+  Shared shell: Inline SVG diagram recipe: include <defs> inside each <svg> that draws arrows, and give every referenced element inside <defs> a document-wide unique id such as arr-1, arr-2, so figures never collide or resolve to an id inside a closed <details>. A marker:
     <defs><marker id="arr-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--fg-3)"/></marker></defs>
-  Draw the figure the topic calls for - do not reuse one shape everywhere. Read references/diagrams.md when you want examples for a containment map, sequence view, flowchart, swimlane, state machine, dependency chart, tradeoff plane, quantity chart or change figure.
-  SVG classes: boxes box, box-ext, box-info, box-ok, box-warn, box-bad; boundary and lanes group, group-label, lane; states state-start, state-end; edges edge, edge-info/ok/warn/bad, edge-back, edge-dashed, edge-chip, edge-label; labels label, label-start, sublabel, fine, num, value; change marks dim, delta-add, delta-rem, delta-chg, tag, tag-add, tag-rem, tag-chg; charts axis, bar, bar-focus, dot, dot-focus, fork-join, plan-bar, plan-bar-manual.
-  HTML pieces: .answer for the one-sentence answer, dl.terms for pre-taught terms, .key for a small figure legend, .split for aligned before/after or normal-vs-failure columns (with .card panels when useful), .callout for gotchas or claim-vs-source discrepancies, table.tradeoff or table.plane for tradeoffs, and one level of <details> for folded evidence (never nest <details>).
-  After saving, run scripts/check_page.py from the skill directory (SKILL.md Step 3) and fix every error it reports.
-  Use trailing locations as <span class="loc"><code>path</code> (<code>symbol</code>)</span>.
+  Shared shell: Draw the figure the content calls for; no figure is required. Read `references/diagrams.md` in the `explain-me` skill when you need a skeleton for a containment map, sequence view, flowchart, swimlane, state machine, dependency chart, tradeoff plane, quantity chart or change figure.
+  Shared shell: SVG classes: boxes box, box-ext, box-info, box-ok, box-warn, box-bad; boundary and lanes group, group-label, lane; states state-start, state-end; edges edge, edge-info/ok/warn/bad, edge-back, edge-dashed, edge-chip, edge-label; labels label, label-start, sublabel, fine, num, value; change marks dim, delta-add, delta-rem, delta-chg, tag, tag-add, tag-rem, tag-chg; charts axis, bar, bar-focus, dot, dot-focus, fork-join, plan-bar, plan-bar-manual.
+  Shared shell: HTML pieces: .answer for the one-sentence answer or decision, dl.terms for pre-taught terms, .facts for compact decision facts, .goals for intent goals and unrequested changes, .checks for checks, .finding cards for Spotlight findings, table.footprint for system footprint, pre.prompt and .hint for agent prompts, .key for a small figure legend, .split for aligned before/after or normal-vs-failure columns (with .card panels when useful), .callout for gotchas or claim-vs-source discrepancies, table.tradeoff or table.plane for tradeoffs, and one level of <details> for folded evidence (never nest <details>). Use visuals only where they make relationships or values clearer.
+  Shared shell: Use trailing locations as <span class="loc"><code>path</code> (<code>symbol</code>)</span>.
+  Shared shell: After saving, run `scripts/check_page.py` from the `explain-me` skill against the page and fix every error; review warnings. The checker is read-only and checks structural facts only.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
-<title>Walkthrough: {{TOPIC}}</title>
+<title>{{TITLE}}</title>
 <style>
   :root {
     color-scheme: dark;
-    /* Default Zenburn theme; light follows prefers-color-scheme. Add data-theme="polar" to <html> for the alternative. */
+    /* Default Zenburn theme; light follows prefers-color-scheme. Add data-theme="polar" or data-theme="paper" to <html> for the alternatives. */
     --bg-0: #3f3f3f; --bg-1: #434443; --bg-2: #484848; --bg-3: #4f4f4f;
     --line-1: rgba(220, 220, 204, 0.24); --line-2: rgba(220, 220, 204, 0.36);
     --answer-line: rgba(140, 208, 211, 0.78); /* answer box highlight frame */
@@ -55,6 +55,19 @@
     --manual: #b99aff; --manual-dim: rgba(185, 154, 255, 0.14);
     --shadow-card: 0 12px 40px -16px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(150, 180, 255, 0.06) inset;
   }
+  :root[data-theme="paper"] {
+    color-scheme: dark;
+    --bg-0: #0d1117; --bg-1: #151b23; --bg-2: #151b23; --bg-3: #1f2630;
+    --line-1: #30363d; --line-2: #30363d;
+    --answer-line: #4493f8;
+    --fg-1: #e6edf3; --fg-2: #e6edf3; --fg-3: #9198a1;
+    --accent: #4493f8; --accent-strong: #4493f8; --accent-dim: #121d2f; --accent-glow: rgba(68, 147, 248, 0.35);
+    --ok: #3fb950; --ok-dim: #12261e;
+    --warn: #d29922; --warn-dim: #272115;
+    --danger: #f85149; --danger-dim: #2d1416;
+    --manual: #4493f8; --manual-dim: #121d2f;
+    --shadow-card: 0 12px 40px -16px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(230, 237, 243, 0.06) inset;
+  }
   @media (prefers-color-scheme: light) {
     :root {
       color-scheme: light;
@@ -82,6 +95,19 @@
       --manual: #7254c9; --manual-dim: rgba(114, 84, 201, 0.12);
       --shadow-card: 0 12px 40px -16px rgba(20, 30, 60, 0.22);
     }
+    :root[data-theme="paper"] {
+      color-scheme: light;
+      --bg-0: #fbfbfa; --bg-1: #ffffff; --bg-2: #ffffff; --bg-3: #f3f4f6;
+      --line-1: #d8dee4; --line-2: #d8dee4;
+      --answer-line: #0969da;
+      --fg-1: #1f2328; --fg-2: #1f2328; --fg-3: #59636e;
+      --accent: #0969da; --accent-strong: #0969da; --accent-dim: #ddf4ff; --accent-glow: rgba(9, 105, 218, 0.25);
+      --ok: #1a7f37; --ok-dim: #dafbe1;
+      --warn: #9a6700; --warn-dim: #fff8c5;
+      --danger: #cf222e; --danger-dim: #ffebe9;
+      --manual: #0969da; --manual-dim: #ddf4ff;
+      --shadow-card: 0 12px 40px -16px rgba(31, 35, 40, 0.22), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    }
   }
   @media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; } }
   * { box-sizing: border-box; }
@@ -96,7 +122,7 @@
     -webkit-font-smoothing: antialiased;
   }
   @media screen {
-    :root[data-theme="polar"] body { background: radial-gradient(48rem 24rem at 50% -6rem, var(--accent-dim), transparent 72%), var(--bg-0); }
+    :root[data-theme="polar"] body, :root[data-theme="paper"] body { background: radial-gradient(48rem 24rem at 50% -6rem, var(--accent-dim), transparent 72%), var(--bg-0); }
   }
   main { max-width: 52rem; margin: 0 auto; padding: var(--space-7) 1.5rem 5rem; }
   h1 { font-size: var(--text-xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-tight); color: var(--fg-1); margin: 0 0 10px; }
@@ -129,6 +155,12 @@
   dl.terms dt { font-weight: 500; color: var(--fg-1); }
   dl.terms dd { margin: 0; color: var(--fg-2); }
   @media (max-width: 44rem) { dl.terms { grid-template-columns: 1fr; gap: .1rem; } dl.terms dd { margin: 0 0 .5rem; } }
+  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); background: var(--bg-2); border: 1px solid var(--line-1); border-radius: var(--radius-m); font-size: var(--text-sm); line-height: 1.6; }
+  .facts dt { color: var(--fg-3); font-weight: 500; }
+  .facts dd { margin: 0; color: var(--fg-2); }
+  .facts dd ul { margin: 0; padding-left: 1.15rem; list-style: disc; }
+  .facts dd li { margin: .2rem 0; }
+  @media (max-width: 40rem) { .facts { grid-template-columns: 1fr; gap: .15rem; } .facts dt { margin-top: .55rem; } .facts dt:first-child { margin-top: 0; } }
   .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-3) 0; }
   @media (max-width: 44rem) { .split { grid-template-columns: 1fr; } }
   .callout { background: var(--accent-dim); border: 1px solid var(--line-1); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); margin: 1rem 0; font-size: var(--text-sm); line-height: 1.6; }
@@ -140,6 +172,7 @@
   .badge { display: inline-block; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; padding: 1px 8px; border-radius: var(--radius-pill); vertical-align: .1em; white-space: nowrap; }
   .ok-b { color: var(--ok); background: var(--ok-dim); } .warn-b { color: var(--warn); background: var(--warn-dim); }
   .bad-b { color: var(--danger); background: var(--danger-dim); } .info-b { color: var(--accent); background: var(--accent-dim); }
+  .muted-b { color: var(--fg-3); background: var(--bg-3); }
   .loc { display: block; color: var(--fg-3); font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.5; margin-top: var(--space-1); }
   .loc code { background: none; padding: 0; font-size: inherit; }
   .note { color: var(--fg-3); font-size: var(--text-sm); font-style: normal; line-height: 1.5; }
@@ -167,6 +200,30 @@
   table.plane tbody th { color: var(--fg-1); font-weight: 500; vertical-align: top; }
   table.plane td { vertical-align: top; color: var(--fg-2); }
   table.plane td b { color: var(--fg-1); font-weight: 500; }
+  table.footprint td:first-child { color: var(--fg-1); font-weight: 500; }
+  table.footprint td:last-child { white-space: nowrap; }
+  a.ref { text-decoration: none; margin-left: .35rem; vertical-align: .1em; }
+  a.ref:hover { text-decoration: underline; }
+  .goals { list-style: none; padding: 0; margin: var(--space-3) 0; }
+  .goals li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .35rem; align-items: start; margin: .45rem 0; }
+  .goals .mark { font-family: var(--font-mono); font-weight: 600; text-align: center; }
+  .met .mark { color: var(--ok); } .partial .mark { color: var(--warn); }
+  .notmet .mark { color: var(--danger); } .uc .mark { color: var(--accent); }
+  .checks { list-style: none; padding: 0; margin: var(--space-3) 0; }
+  .checks li { margin: .45rem 0; }
+  .finding { background: var(--bg-2); border: 1px solid var(--line-1); border-left: 5px solid var(--line-2); border-radius: var(--radius-m); margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); scroll-margin-top: 1.5rem; }
+  .finding.critical, .finding.high { border-left-color: var(--danger); }
+  .finding.medium { border-left-color: var(--warn); }
+  .finding.low { border-left-color: var(--accent); }
+  .finding > :first-child { margin-top: 0; }
+  .finding > :last-child { margin-bottom: 0; }
+  .finding dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: var(--space-3) 0 0; font-size: var(--text-sm); }
+  .finding dt { color: var(--fg-3); font-weight: 500; }
+  .finding dd { margin: 0; }
+  .finding .loc { margin-top: var(--space-2); }
+  @media (max-width: 40rem) { .finding dl { grid-template-columns: 1fr; gap: .15rem; } .finding dt { margin-top: .45rem; } .finding dt:first-child { margin-top: 0; } }
+  pre.prompt { user-select: all; cursor: copy; }
+  .hint { color: var(--fg-3); font-size: var(--text-sm); font-weight: 400; margin-left: var(--space-2); }
   details { background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--radius-m); margin: .75rem 0; }
   summary { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; list-style: none; padding: 10px 14px; color: var(--fg-1); font-size: 13px; font-weight: 500; }
   summary::-webkit-details-marker { display: none; }
@@ -238,25 +295,30 @@
       --danger: #b3321f; --danger-dim: rgba(179, 50, 31, 0.1);
       --manual: #7254c9; --manual-dim: rgba(114, 84, 201, 0.12);
     }
+    :root[data-theme="paper"] {
+      color-scheme: light;
+      --bg-0: #ffffff; --bg-1: #ffffff; --bg-2: #ffffff; --bg-3: #f3f4f6;
+      --line-1: #d8dee4; --line-2: #d8dee4; --answer-line: #0969da;
+      --fg-1: #1f2328; --fg-2: #1f2328; --fg-3: #59636e;
+      --accent: #0969da; --accent-strong: #0969da; --accent-dim: #ddf4ff;
+      --ok: #1a7f37; --ok-dim: #dafbe1;
+      --warn: #9a6700; --warn-dim: #fff8c5;
+      --danger: #cf222e; --danger-dim: #ffebe9;
+      --manual: #0969da; --manual-dim: #ddf4ff;
+    }
     body { background: #ffffff; }
     main { padding: 0; }
-    figure.diagram, details, .card, .answer { break-inside: avoid; }
+    figure.diagram, details, .card, .answer, .finding { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 <main>
-  <h1>{{TOPIC}}</h1>
-  <div class="meta">
-    <span><strong>Date:</strong> {{DATE}}</span>
-    <!-- Omit Repository when the topic is not in a repo; fill or omit other meta rows as they apply. -->
-    <span><strong>Repository:</strong> {{REPOSITORY}}</span>
-    <span><strong>Target:</strong> {{TARGET}}</span>
-    <!-- Basis: what the explanation rests on - source revision (note uncommitted changes), host diff only, cited links, or general knowledge. Say what was not run or checked. -->
-    <span><strong>Basis:</strong> {{BASIS}}</span>
-  </div>
+  <h1>{{TITLE}}</h1>
+  <!-- Shared shell: replace {{META}} with authored .meta rows, or remove this placeholder and comment when the page has none. -->
+  {{META}}
 
-  <!-- Orient first: 1-2 sentences naming what this is and why it matters. Then the answer in one sentence and how sure it is (.answer). Then figures with one adjacent sentence each, consequences and boundary conditions in the open, and one level of <details> for supporting evidence. Adjust this order when the topic calls for another structure. -->
+  <!-- Shared shell: replace {{CONTENT}} with the page body, using shared components and optional visuals; remove this comment. -->
   {{CONTENT}}
 </main>
 </body>
