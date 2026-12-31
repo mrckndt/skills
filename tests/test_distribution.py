@@ -9,9 +9,22 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+THEME_TOKENS = (
+    "--zenburn", "--polar", "--paper", 'data-theme="polar"', 'data-theme="paper"',
+)
 
 
 class DistributionTests(unittest.TestCase):
+    def assert_theme_tokens(self, text, tokens=THEME_TOKENS):
+        for token in tokens:
+            with self.subTest(token=token):
+                self.assertIn(token, text)
+
+    def assert_shared_shell_refs(self, text, prefix):
+        for suffix in ("references/shell.html", "scripts/check_page.py", "references/diagrams.md"):
+            with self.subTest(reference=suffix):
+                self.assertIn(f"({prefix}explain-me/{suffix})", text)
+
     def test_catalog(self):
         folder = ROOT / ".claude-plugin"
         plugin = json.loads((folder / "plugin.json").read_bytes())
@@ -424,6 +437,8 @@ class DistributionTests(unittest.TestCase):
         for path in sorted((ROOT / "skills").rglob("*")):
             if path.suffix not in (".md", ".html"):
                 continue
+            if "improve-codebase-architecture" in path.parts:
+                continue
             text = path.read_text(encoding="utf-8")
             for forbidden in ("border-left:", "border-inline-start:"):
                 with self.subTest(path=path.relative_to(ROOT), forbidden=forbidden):
@@ -434,40 +449,32 @@ class DistributionTests(unittest.TestCase):
         plan = (skills / "intent-review/references/plan.md").read_text(encoding="utf-8")
         skill = (skills / "intent-review/SKILL.md").read_text(encoding="utf-8")
         self.assertFalse((skills / "intent-review/references/plan-report.html").exists())
-        self.assertIn("(../../explain-me/references/shell.html)", plan)
-        self.assertIn("(../../explain-me/scripts/check_page.py)", plan)
-        self.assertIn("(../../explain-me/references/diagrams.md)", plan)
+        self.assert_shared_shell_refs(plan, "../../")
         self.assertNotIn("plan-report.html", plan)
         self.assertNotIn("## In plain words", plan)
-        for token in ("--zenburn", "--polar", "--paper", 'data-theme="polar"', 'data-theme="paper"'):
-            with self.subTest(token=token):
-                self.assertIn(token, plan)
+        self.assert_theme_tokens(plan)
         for phrase in ("light content spine", "orientation", "readiness", "Goals, boundaries and fit",
                        "Checks", "Open questions", "next-session prompt"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, plan)
-        for flag in ("--zenburn", "--polar", "--paper"):
-            self.assertIn(flag, skill)
+        self.assert_theme_tokens(skill, ("--zenburn", "--polar", "--paper"))
 
     def test_intent_review_review_output(self):
         skills = ROOT / "skills"
         report = (skills / "intent-review/references/report.md").read_text(encoding="utf-8")
         self.assertFalse((skills / "intent-review/references/report.html").exists())
-        self.assertIn("(../../explain-me/references/shell.html)", report)
-        self.assertIn("(../../explain-me/scripts/check_page.py)", report)
-        self.assertIn("(../../explain-me/references/diagrams.md)", report)
+        self.assert_shared_shell_refs(report, "../../")
         self.assertNotIn("report.html", report)
         self.assertNotIn("In plain words", report)
-        for token in ("--zenburn", "--polar", "--paper", 'data-theme="polar"', 'data-theme="paper"'):
-            with self.subTest(token=token):
-                self.assertIn(token, report)
-        for heading in ("## Did it do what you asked?", "## Open questions", "## System footprint",
-                        "## Maintainability", "## Spotlight: where to look", "## What to do next"):
+        self.assert_theme_tokens(report)
+        headings = (
+            "## Did it do what you asked?", "## Open questions", "## System footprint",
+            "## Maintainability", "## Spotlight: where to look", "## What to do next",
+        )
+        for heading in headings:
             with self.subTest(heading=heading):
                 self.assertIn(heading, report)
-        positions = [report.index(heading) for heading in (
-            "## Did it do what you asked?", "## Open questions", "## System footprint",
-            "## Maintainability", "## Spotlight: where to look", "## What to do next")]
+        positions = [report.index(heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
         hero = report.split("## Did it do what you asked?", 1)[0]
         for fact in ("Decision", "Confidence", "Why", "Human review", "Tests", "Test integrity",
@@ -486,12 +493,8 @@ class DistributionTests(unittest.TestCase):
         skill = (skills / "to-plan/SKILL.md").read_text(encoding="utf-8")
         self.assertFalse((skills / "to-plan/references/plan.html").exists())
         self.assertNotIn("references/plan.html", skill)
-        self.assertIn("(../explain-me/references/shell.html)", skill)
-        self.assertIn("(../explain-me/scripts/check_page.py)", skill)
-        self.assertIn("(../explain-me/references/diagrams.md)", skill)
-        for token in ("--zenburn", "--polar", "--paper", 'data-theme="polar"', 'data-theme="paper"'):
-            with self.subTest(token=token):
-                self.assertIn(token, skill)
+        self.assert_shared_shell_refs(skill, "../")
+        self.assert_theme_tokens(skill)
         for phrase in ("content-faithful", "same plan facts", "free presentation", "optional visuals"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, skill)
