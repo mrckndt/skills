@@ -14,7 +14,13 @@ flowchart LR
   I -.-> F["field-test[-fix]<br/>high-risk proof"]
 ```
 
-`brainstorming-with-docs` settles the design and records domain decisions, `to-plan` writes a plan with observable goals and checks, and `implement-fix` runs `implement` to build it with TDD and clean up the implementation diff once with `simplify-code`, then `intent-review-fix` to review the branch independently, repair findings and re-review. `implement-fix` is the model-invoked default for defined work; use `implement` directly only when the user explicitly asks for a build without review and bounded repairs. `worktree` selects the task checkout automatically and the same checkout is reused throughout. The preferred workflow ends there, with the reviewed head as the delivered head; any later edit needs another review round. High-risk work continues with `field-test[-fix]` and a final review (see [Workflow tiers](docs/workflows.md#workflow-tiers)); `diagnosing-bugs` and `explain-me` are there when needed.
+| Tier | When | Steps |
+|---|---|---|
+| Small | One seam, one clear change | `implement-fix`, no plan; `implement` only when the user explicitly asks for it |
+| Normal | Multi-step work | A plan when needed, then `implement-fix` |
+| High-risk | Security, permissions, secrets, data loss or migration, irreversible actions, payments, public contracts or API, user-facing behavior, or caller-designated | `intent-review plan` before coding when choices are consequential; `implement-fix`; `field-test` or `field-test-fix` at the final head with its proof read; a final `intent-review-fix` round after any code change |
+
+`implement-fix` is the model-invoked default for defined work; use `implement` directly only when the user explicitly asks for a build without review and bounded repairs. See [Workflows](docs/workflows.md) for the full stage map, automatic skill calls, the high-risk cycle and shared options.
 
 | Stage | Skill | Purpose |
 |---|---|---|
