@@ -187,6 +187,18 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("JSON handoff", intent_review_fix)
         self.assertIn("named plan, spec or OpenSpec change", intent_review_fix)
 
+    def test_wrappers_reject_unknown_flags(self):
+        documented = {"implement-fix": ("--no-simplify", "--max-rounds"),
+                      "intent-review-fix": ("--max-rounds", "--ledger", "--evidence")}
+        for name, flags in documented.items():
+            with self.subTest(skill=name):
+                text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                rule = next((line for line in text.splitlines() if "as an unknown flag" in line), "")
+                self.assertIn("token starting with `--`", rule)
+                self.assertIn("treat it as instructions", rule)
+                for flag in flags:
+                    self.assertIn(f"`{flag}`", rule.split("as an unknown flag", 1)[0])
+
     def test_removed_unattended_flag(self):
         active = [*sorted((ROOT / "skills").rglob("*.md")), *sorted((ROOT / "skills").rglob("*.py")),
                   ROOT / "README.md", ROOT / "docs/skills.md", ROOT / "docs/workflows.md", ROOT / "tests/README.md"]
