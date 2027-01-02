@@ -8,23 +8,26 @@ The model-in-loop comparison has **not run yet**. It needs fresh sessions with t
 
 ## Automated checks (run 2027-01-02)
 
+The checks and the After word counts describe head `54ce8e7` (`54ce8e7b8d4caccb67c8a2722a847dff32c75ebb`), except the 9-break figure, measured at `641ca46`.
+
 | Check | Result |
 |---|---|
-| `python3 -I -S -B -X utf8 -m unittest discover -s tests` (Python 3.15, Homebrew, macOS) | 170 tests pass |
+| `python3 -I -S -B -X utf8 -m unittest discover -s tests` (Python 3.15, Homebrew, macOS) | 171 tests pass |
 | New distribution pins, each also run against a deliberate break of the pinned text | 9 breaks, 9 failures, all pass on the real files |
+| Pins added after `641ca46` (`test_wrappers_reject_unknown_flags`, the step 3 strip pin in `test_implement_fix_wrapper`), each run against a deliberate break | 4 breaks, 4 failures, all pass on the real files |
 | `git diff --numstat` for `skills/intent-review/` | `review.md` only: 2 insertions, 0 deletions |
 
 ## Skill size (words, before and after)
 
 | File | Before | After |
 |---|---|---|
-| `intent-review-fix/SKILL.md` | 1,594 | 1,839 |
+| `intent-review-fix/SKILL.md` | 1,594 | 1,864 |
 | `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,066 |
 | `intent-review/references/review.md` | 2,500 | 2,529 |
 | `implement/SKILL.md` | 400 | 459 |
-| `implement-fix/SKILL.md` | 283 | 349 |
+| `implement-fix/SKILL.md` | 283 | 396 |
 | `tdd/SKILL.md` + `tdd/defaults.md` | 655 | 966 |
-| `field-test/` (SKILL, planning, execution, techniques) | 3,129 | 5,122 |
+| `field-test/` (SKILL, planning, execution, techniques) | 3,129 | 5,128 |
 | `field-test-fix/` (SKILL, repair loop) | 2,049 | 2,213 |
 
 ## Model-in-loop results
