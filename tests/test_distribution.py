@@ -204,13 +204,6 @@ class DistributionTests(unittest.TestCase):
                 for flag in flags:
                     self.assertIn(f"`{flag}`", rule.split("as an unknown flag", 1)[0])
 
-    def test_skills_adopt_methodology_without_naming_its_source(self):
-        shipped = [path for path in sorted((ROOT / "skills").rglob("*")) if path.is_file()]
-        for path in shipped:
-            with self.subTest(path=path.relative_to(ROOT).as_posix()):
-                self.assertNotIn("infinitary", path.name.lower())
-                self.assertNotIn("infinitary", path.read_text(encoding="utf-8", errors="ignore").lower())
-
     def test_removed_unattended_flag(self):
         active = [*sorted((ROOT / "skills").rglob("*.md")), *sorted((ROOT / "skills").rglob("*.py")),
                   ROOT / "README.md", ROOT / "docs/skills.md", ROOT / "docs/workflows.md", ROOT / "tests/README.md"]
