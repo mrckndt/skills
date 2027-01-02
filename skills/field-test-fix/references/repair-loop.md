@@ -11,6 +11,7 @@ Preflight `scratch/field-test-fix/<slug>/<run>/patch/` (if `scratch/` exists, ot
 - the technical decision principles verbatim, `<checkout>` (absolute checkout path), branch, current expected HEAD, the [Checkout scope](../../worktree/references/checkout-scope.md) brief line with absolute paths, cluster item IDs, authorized paths and optional `patch_dir` (absolute paths);
 - case ids, User Goals, Product Surfaces, Conditions, Expectation Sources, expected outcomes, Boundary maps and minimized reproductions;
 - repository rules applicable at the tested revision, the protection and Source of Truth holds from `SKILL.md`, and the [field-test execution rules](../../field-test/references/execution.md): no writes outside the allowed project-root and sandbox scope, no new external or paid calls outside recorded authorization, field-test redaction format, a cleanup manifest for every resource created and cleanup on every exit;
+- the [test and comment defaults](../../tdd/defaults.md) as proof rules, with project rules first;
 - runtime-only proof: never authorize `Static proof`; leave commits, pushes and checkout changes to the main session; return any newly discovered protected or Source of Truth remedy unedited as `blocked` with `proposed_remedy`.
 
 Workers never commit and return the `Embedded repair` fields. The main session performs the clean-HEAD, scope, cleanup and per-cluster commit checks in `SKILL.md` Step 4. On `not reproduced` or `blocked`, confirm clean expected HEAD (`patch_path` stays in the git-excluded run directory).
@@ -25,6 +26,8 @@ After a round with at least one repair commit, derive the verification set from 
 4. the repository's relevant test suite.
 
 Include a case when uncertain whether it is affected. Record the chosen set and deliberate exclusions in the evidence. Rebuild the artifact from the final repaired revision.
+
+Write a new typed run at the repaired revision per **Run record** in the [field-test execution rules](../../field-test/references/execution.md). Affected and uncertain scenarios get fresh observations from the verifiers. An unaffected scenario may be carried as `{scenario, carriedFrom}` only when its definition is unchanged (every field except `observedBy`) and the verification confirms the repair diffs reach none of it; its proof remains attached to the run that observed it and is never restated as observed at the new revision. Anything neither rerun nor carried is residual risk. Any later code change repeats this at the new head, including the proof read.
 
 Dispatch fresh-context verifier subagents for independent case sets or sandbox environments; run shared-resource cases sequentially or against separate copies. Follow the verifier isolation rules in [field-test execution rules](../../field-test/references/execution.md) and provide only:
 
@@ -45,7 +48,7 @@ Include:
 - **Field test**: link to the base report, scope, artifact digest and Boundary gaps;
 - **Defects**: each Confirmed Defect with case id, status (`Fixed`, `Still failing`, `Repair blocked`, `Repair unverified`, `Needs approval`, `Asked`, `Skipped`), commit and verification evidence; separate unresolved and Unconfirmed items;
 - **Human decisions**: `Asked`, `Needs approval` with the proposed change, and `Skipped` items with reasons;
-- **Verification**: fresh verifier verdicts, cases rerun, cases not rerun and residual risk;
+- **Verification**: fresh verifier verdicts, cases rerun, carried observations with their home run, cases not rerun and residual risk; the final run verdict and, for high-risk work, the proof-read verdict and coverage;
 - **Cleanup and safety**: resources removed or left behind, cleanup failures, redaction incidents and authorization limits.
 
 Never call a run clean while a case is blocked, unverified, failing or awaiting approval. Print the absolute report link.

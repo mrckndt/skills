@@ -48,4 +48,5 @@ The main session owns this repair loop, change checks and commits. Field testing
 
 5. **Repeat within the round budget and report.**
    - Repeat steps 3-4 only while verified failures remain and rounds remain. Leave unresolved failures and residual risk in the report after the final round.
+   - For high-risk work, after the last repair and re-verification, run the **Proof read** from the [field-test execution rules](../field-test/references/execution.md) on the wrapper verification record (the final typed run and its evidence); do not call `field-test` again.
    - Write the wrapper report as described in [repair rules](references/repair-loop.md), keeping the base `field-test` report intact. Report `<checkout>`, `<branch>`, initial `<tested commit>`, final HEAD and the absolute report link.

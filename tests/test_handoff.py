@@ -62,15 +62,17 @@ class HandoffTests(unittest.TestCase):
         return json.loads(run.stdout)
 
     def test_contract_and_authority(self):
-        self.assertEqual(self.validate(self.data)["fix"], ["F1"])
+        self.assertEqual(self.validate(self.data),
+                         {"fix": ["F1"], "ask": [], "ignore": [], "gaps": ["G1", "C1"]})
         self.data["policy"] = {"status": "required", "reasons": ["Needs owner review"]}
         for action in ("ask", "protected", "remove"):
             self.data["findings"][0]["action"] = action
             self.assertEqual(self.validate(self.data)["ask"], ["F1"])
-            key = "fix" if action == "ask" else "hold"
-            self.assertEqual(self.validate(self.data, "--yolo")[key], ["F1"])
         self.data["findings"][0].update(origin="pre-existing", action="ask")
-        self.assertEqual(self.validate(self.data, "--yolo")["hold"], ["F1"])
+        self.assertEqual(self.validate(self.data)["ask"], ["F1"])
+
+    def test_removed_unattended_flag_is_a_usage_error(self):
+        self.assertIn("--yolo", self.validate(self.data, "--yolo", fails=2))
 
     def test_malformed_incomplete_or_unsafe(self):
         for patch in [
@@ -101,16 +103,14 @@ class HandoffTests(unittest.TestCase):
     def test_policy_unavailable_is_a_non_retryable_stop(self):
         for reasons in (["missing rules"], []):
             self.data["policy"] = {"status": "unknown", "reasons": reasons}
-            for args in ([], ["--yolo"]):
-                with self.subTest(reasons=reasons, args=args):
-                    self.assertIn("Policy unavailable", self.validate(self.data, *args, fails=3))
+            with self.subTest(reasons=reasons):
+                self.assertIn("Policy unavailable", self.validate(self.data, fails=3))
 
     def test_high_pre_existing_protected_and_removal_findings_stay_held(self):
         self.data["policy"] = {"status": "required", "reasons": ["Owner review"]}
         for action in ("protected", "remove"):
             self.data["findings"][0].update(origin="pre-existing", action=action)
             self.assertEqual(self.validate(self.data)["ask"], ["F1"])
-            self.assertEqual(self.validate(self.data, "--yolo")["hold"], ["F1"])
 
     def test_coverage_can_include_real_callers_but_never_replace_changed_paths(self):
         self.data["goals"][0].update(status="not_met", evidence="The caller exports no rows.")
@@ -149,11 +149,10 @@ class HandoffTests(unittest.TestCase):
         for status, trust in (("unproven", "stated"), ("blocked", "stated"), ("failed", "inferred")):
             self.data["goals"][0]["trust"] = trust
             self.data["checks"][0].update(status=status, trust=trust)
-            for opts in ([], ["--yolo"]):
-                result = self.validate(self.data, *opts)
-                self.assertFalse(result["fix"])
-                self.assertFalse(result["ask"])
-                self.assertIn("C1", result["gaps"])
+            result = self.validate(self.data)
+            self.assertFalse(result["fix"])
+            self.assertFalse(result["ask"])
+            self.assertIn("C1", result["gaps"])
 
     def test_repeated_openspec_scenario_names_use_their_own_requirement(self):
         example = OPENSPEC.read_text(encoding="utf-8").split("```json\n")[1].split("```")[0]
@@ -181,9 +180,83 @@ class HandoffTests(unittest.TestCase):
         self.data["findings"].append(self.data["findings"][0] | {
             "id": "F2", "action": "protected", "claim": "Different user scope",
         })
-        routes = self.validate(self.data, "--yolo")
+        routes = self.validate(self.data)
         self.assertEqual(routes["fix"], ["F1"])
-        self.assertEqual(routes["hold"], ["F2"])
+        self.assertEqual(routes["ask"], ["F2"])
+
+    def record(self, name, value):
+        path = self.folder / name
+        path.write_text(json.dumps(value), encoding="utf-8")
+        return path
+
+    def ledger_entry(self, **fields):
+        entry = {"id": "D1", "decision": "declined", "reason": "Keep the page size",
+                 "source": "person, round 0 ask", "claim": "The export stops at one page.",
+                 "scope": {"paths": ["export.py"], "symbols": ["write_rows"]},
+                 "head": self.git("rev-parse", "HEAD")}
+        entry.update(fields)
+        return entry
+
+    def evidence(self, **fields):
+        record = {"schema_version": 1, "head": self.git("rev-parse", "HEAD"),
+                  "commands": [{"command": "python3 -m unittest", "runs": 10, "passed": 9,
+                                "failed": 1, "exit_codes": [0, 1],
+                                "failure_excerpt": "AssertionError: 100 != 101"}],
+                  "red_checks": [{"test": "test_export_101_rows", "break": "limit forced to 100",
+                                  "failure": "AssertionError: 100 != 101"},
+                                 {"test": "test_empty_export", "reason": "no code to break yet"}],
+                  "gaps": ["No timing fixture for the ten-second limit"],
+                  "addresses": ["G1", "C1"]}
+        record.update(fields)
+        return record
+
+    def test_ledger_is_validated_but_never_changes_routes(self):
+        plain = self.validate(self.data)
+        old_head = self.git("rev-parse", "HEAD")
+        self.git("commit", "--allow-empty", "-qm", "later round")
+        self.data["head"] = self.git("rev-parse", "HEAD")
+        entries = [self.ledger_entry(head=old_head),
+                   self.ledger_entry(id="D2", decision="accepted_exception", scope={"paths": ["export.py"]}),
+                   self.ledger_entry(id="D3", decision="human_direction", claim="Stream rows, no buffering")]
+        ledger = self.record("ledger.json", {"schema_version": 1, "entries": entries})
+        self.assertEqual(self.validate(self.data, "--ledger", ledger), plain)
+        self.validate(self.data, "--ledger", self.record("empty.json", {"schema_version": 1, "entries": []}))
+        for patch in [{"id": ""}, {"decision": "held"}, {"reason": ""}, {"source": " x"},
+                      {"claim": ""}, {"scope": {"paths": []}}, {"scope": {"symbols": ["write_rows"]}},
+                      {"scope": {"paths": ["export.py"], "symbols": [""]}}, {"head": old_head[:12]},
+                      {"head": "0" * 40}, {"extra": "field"}]:
+            with self.subTest(patch=patch):
+                bad = self.record("bad.json", {"schema_version": 1, "entries": [self.ledger_entry(**patch)]})
+                self.assertIn("Record rejected", self.validate(self.data, "--ledger", bad, fails=4))
+        for value in ({"schema_version": 2, "entries": []}, {"entries": []}, [],
+                      {"schema_version": 1, "entries": [entries[0], entries[0]]}):
+            with self.subTest(value=value):
+                self.validate(self.data, "--ledger", self.record("bad.json", value), fails=4)
+        self.validate(self.data, "--ledger", self.folder / "missing.json", fails=4)
+
+    def test_evidence_head_is_checked_only_at_the_baseline(self):
+        plain = self.validate(self.data)
+        evidence = self.record("evidence.json", self.evidence())
+        self.assertEqual(self.validate(self.data, "--evidence", evidence), plain)
+        previous = self.record("previous.json", self.data)
+        self.git("commit", "--allow-empty", "-qm", "repair")
+        self.data["head"] = self.git("rev-parse", "HEAD")
+        self.validate(self.data, "--evidence", evidence, "--previous", previous)
+        self.assertIn("Record rejected", self.validate(self.data, "--evidence", evidence, fails=4))
+        for patch in [{"schema_version": 2}, {"head": "0" * 40}, {"commands": "npm test"},
+                      {"commands": [{"command": "x", "runs": 2, "passed": 1, "failed": 0, "exit_codes": [0]}]},
+                      {"commands": [{"command": "x", "runs": 1, "passed": 0, "failed": 1, "exit_codes": [1]}]},
+                      {"commands": [{"command": "x", "runs": 0, "passed": 0, "failed": 0, "exit_codes": []}]},
+                      {"red_checks": [{"test": "t"}]},
+                      {"red_checks": [{"test": "t", "reason": "r", "break": "b", "failure": "f"}]},
+                      {"gaps": [""]}, {"addresses": "G1"}, {"notes": []}]:
+            with self.subTest(patch=patch):
+                bad = self.record("bad.json", self.evidence(**patch))
+                self.validate(self.data, "--evidence", bad, "--previous", previous, fails=4)
+
+    def test_record_errors_win_over_a_rejected_handoff(self):
+        bad = self.record("bad.json", {"schema_version": 1, "entries": [self.ledger_entry(decision="held")]})
+        self.validate(self.data | {"dirty": True}, "--ledger", bad, fails=4)
 
     def test_rename_requires_both_paths(self):
         self.git("switch", "-qc", "feat/rename")

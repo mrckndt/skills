@@ -12,6 +12,7 @@ Adapted from Matt Pocock's `tdd`.
 - Reference the shared technical decision principles.
 - Use seams named in the plan or spec. Otherwise state the seams and ask only when unsure, so `implement` can proceed without reconfirming settled decisions.
 - Point the post-loop refactoring note to the cleanup stage (`simplify-code`) instead of upstream's `code-review`.
+- Add `defaults.md` with test, comment and stale-document defaults for builders and fixers; project rules win.
 
 ## Unmodified files
 

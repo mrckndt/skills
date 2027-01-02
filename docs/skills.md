@@ -90,12 +90,12 @@ Synthesizes the current conversation and codebase understanding into one reviewa
 
 `[--no-simplify] [task, branch, plan or spec]`
 
-Implements defined work from a request, plan, spec, tickets or OpenSpec change. Selects the task checkout, reads the work, calls `tdd` before changing behaviour, calls `simplify-code` once before final verification, verifies every requirement and check, and commits on the task branch.
+Implements defined work from a request, plan, spec, tickets or OpenSpec change. Used directly only when the user explicitly asks for a build without review and bounded repairs; prefer `implement-fix` for defined work. Selects the task checkout, reads the work, calls `tdd` before changing behaviour, calls `simplify-code` once before final verification, verifies every requirement and check, commits on the task branch and writes a compact builder evidence record to a git-ignored folder (or reports its omission).
 
 - `--no-simplify`: skip the single `simplify-code` pass. Final verification still runs.
 - Remaining text: task, branch, plan, spec or OpenSpec change to implement.
 
-**Calls:** `worktree`, `tdd`, `simplify-code`. It is the only skill that calls `simplify-code` automatically; after any other change, run `simplify-code` on your own.
+**Calls:** `worktree`, `tdd`, `simplify-code`. It is the only skill that calls `simplify-code` automatically; for any other change, run `simplify-code` on your own before the final review, or follow it with another review round.
 
 **Called by:** `implement-fix`.
 
@@ -105,7 +105,7 @@ Implements defined work from a request, plan, spec, tickets or OpenSpec change. 
 
 No arguments.
 
-Reference for test-driven development: the red-green loop, what makes a test worth keeping, where tests go, anti-patterns and the rules of the loop.
+Reference for test-driven development: the red-green loop, what makes a test worth keeping, where tests go, anti-patterns and the rules of the loop. Its shared defaults (see it fail, ten runs for timing-dependent tests, no retries, decision-only comments, stale-doc updates) also reach fixers through repair briefs.
 
 **Called by:** `implement` before behaviour changes.
 
@@ -113,12 +113,11 @@ Reference for test-driven development: the red-green loop, what makes a test wor
 
 ## implement-fix
 
-`[--no-simplify] [--yolo] [--max-rounds <1|2>] [task, branch, plan or spec] [scope or instructions]`
+`[--no-simplify] [--max-rounds <1|2>] [task, branch, plan or spec] [scope or instructions]`
 
-Runs `implement`, checks the resulting clean committed feature branch, then runs `intent-review-fix` on the same checkout. A wrapper only: it never edits code, creates checkouts, pushes or merges itself.
+The model-invoked default for defined work. Runs `implement`, checks the resulting clean committed feature branch and its builder evidence head, then runs `intent-review-fix` on the same checkout with that evidence. Reports the last reviewed head, final `HEAD` and clean-tree state. A wrapper only: it never edits code, creates checkouts, pushes or merges itself.
 
 - `--no-simplify`: forwarded to `implement`; skips its single `simplify-code` pass.
-- `--yolo`: forwarded to `intent-review-fix`; decides ordinary in-scope trade-offs without waiting and holds protected items.
 - `--max-rounds <1|2>`: forwarded to `intent-review-fix`; default 1, maximum 2.
 - Remaining text: forwarded as the implementation task and as intent source or scope.
 
@@ -128,12 +127,13 @@ Runs `implement`, checks the resulting clean committed feature branch, then runs
 
 ## field-test
 
-`[--checkout <path>] [--verify-findings] [--artifact <path>] [revision] [scope or instructions]`
+`[--checkout <path>] [--verify-findings] [--plan-only] [--artifact <path>] [revision] [scope or instructions]`
 
-Report-only field test of a frozen user-facing artifact in a disposable sandbox. Plans coverage, runs the artifact through public surfaces as a user would, triages failures, cleans up every created resource and writes `docs/reviews/YYYY-MM-DD-field-test-<slug>.md`. Never edits product source or Source of Truth documents.
+Report-only field test of a frozen user-facing artifact in a disposable, container-first sandbox. Plans coverage to an adversarial floor with a self-check, runs the artifact through public surfaces as a user would, records typed scenarios and runs with a `go`, `no-go`, `inconclusive` or `no-surface` verdict, runs a fresh proof read for high-risk work, cleans up every created resource and writes `docs/reviews/YYYY-MM-DD-field-test-<slug>.md`. Never edits product source or Source of Truth documents.
 
 - `--checkout <path>`: absolute checkout root to test; also the project root.
 - `--verify-findings`: reproduce each candidate failure in fresh-context verifier subagents before reporting.
+- `--plan-only`: write the coverage plan and self-check, then stop before build or execution.
 - `--artifact <path>`: test a supplied artifact copied into the sandbox; records its digest and any declared source revision.
 - `[revision]`: branch, tag or commit to test; default is the checkout's current commit.
 - `[scope or instructions]`: limit product surfaces, narrow scope or add goals and cases.
@@ -146,7 +146,7 @@ Report-only field test of a frozen user-facing artifact in a disposable sandbox.
 
 `[--checkout <path>] [--verify-findings] [--max-rounds <1|2>] [--artifact <path>] [revision] [scope or instructions]`
 
-Runs `field-test` against a linked task checkout, repairs Confirmed Defects through `diagnosing-bugs`, and re-verifies failed and affected cases in fresh context. Holds protected changes for human direction and never pauses mid-run for approval.
+Runs `field-test` against a linked task checkout, repairs Confirmed Defects through `diagnosing-bugs`, re-verifies failed and affected cases in fresh context, carries only provably unaffected observations and, for high-risk work, runs a fresh proof read on the final verification record. Holds protected changes for human direction and never pauses mid-run for approval. A repair commit leaves the new head unreviewed until a review round covers it (see [Reviewed head](workflows.md#reviewed-head)).
 
 - `--checkout <path>`: optional checkout to test; resolved to an absolute path before checkout selection.
 - `--verify-findings`: forwarded to `field-test`.
@@ -227,12 +227,13 @@ Read-only survey for module-deepening opportunities: shallow modules, leaky seam
 
 ## intent-review-fix
 
-`[--yolo] [--max-rounds <1|2>] [branch | handoff.json | plan or spec] [scope or instructions]`
+`[--max-rounds <1|2>] [--ledger <path>] [--evidence <path>] [branch | handoff.json | plan or spec] [scope or instructions]`
 
-Bounded review-and-repair loop on an existing clean feature branch. Validates a v3 handoff from `intent-review` or runs a fresh read-only reviewer, repairs selected defects through `diagnosing-bugs`, holds Source of Truth edits for human direction and independently re-reviews the final revision. One round by default, maximum two; never rewrites history, pushes, merges or opens a PR. Does not call `simplify-code`; run it standalone afterwards for optional cleanup.
+Bounded review-and-repair loop on an existing clean feature branch. Validates a v3 handoff from `intent-review` or runs a fresh read-only reviewer, presents every `ask` item, outgrowth decision and Source of Truth edit for human direction before dispatch, records answers in a decision ledger, repairs selected defects through `diagnosing-bugs` and independently re-reviews the final revision. Reports the last reviewed head, final `HEAD` and clean-tree state. One round by default, maximum two; never rewrites history, pushes, merges or opens a PR. Does not call `simplify-code`.
 
-- `--yolo`: decide ordinary in-scope trade-offs without waiting. Protected remedies, feature removals and pre-existing issues are still held.
 - `--max-rounds <1|2>`: repair rounds; default 1, maximum 2.
+- `--ledger <path>`: settled human decisions from an earlier run; copied, never edited.
+- `--evidence <path>`: builder evidence for the baseline head; unverified context for the reviewer, never proof.
 - `[branch]`: existing local feature branch to repair.
 - `[handoff.json]`: v3 handoff from `intent-review`.
 - `[plan or spec]`: explicit intent source for the baseline review.
@@ -248,7 +249,7 @@ Bounded review-and-repair loop on an existing clean feature branch. Validates a 
 
 `[--report] [target]`
 
-Behavior-preserving cleanup and standards pass against documented repository standards and twelve Fowler code smells. Only `implement` calls it automatically, once on that run's implementation and test diff; for other changes or a final pass, run it standalone. Standalone edits require a local target branch and reuse or create a task checkout.
+Behavior-preserving cleanup and standards pass against documented repository standards and twelve Fowler code smells. Only `implement` calls it automatically, once on that run's implementation and test diff; for other changes, run it standalone before the final review, or follow it with another review round. Standalone edits require a local target branch and reuse or create a task checkout.
 
 - `--report`: read-only mode; find and classify candidates and print the report without editing files.
 - `[target]`: diff, range, PR/MR, path or branch. Default standalone target is the working tree or branch.

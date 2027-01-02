@@ -16,6 +16,7 @@ Adapted from Matt Pocock's `implement`.
 - Call `tdd` before changing behaviour at named or stated seams.
 - Replace the automatic `code-review` call with one `simplify-code` pass on this run's changes before final verification (`--no-simplify` skips it). Review and repair remain independent.
 - Extend Step 5 to account for stated requirements, plan goals/checks and OpenSpec scenarios with observed evidence or explicit gap reasons, stopping before commit on failing required checks or regressions while permitting legitimate partial commits.
+- Follow the shared `tdd` test and comment defaults, and after the commit write a compact builder evidence record (the `intent-review-fix` evidence v1 format) to a confirmed git-ignored folder, reporting its path or the omission.
 
 ## Unmodified files
 

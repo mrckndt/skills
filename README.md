@@ -11,10 +11,10 @@ flowchart LR
   W["worktree<br/>task checkout"] --> B["brainstorming-with-docs<br/>decisions, glossary, ADRs"]
   B --> P["to-plan<br/>reviewable plan"]
   P --> I["implement-fix<br/>build, review, repair"]
-  I -.-> S["simplify-code<br/>optional final cleanup"]
+  I -.-> F["field-test[-fix]<br/>high-risk proof"]
 ```
 
-`brainstorming-with-docs` settles the design and records domain decisions, `to-plan` writes a plan with observable goals and checks, and `implement-fix` runs `implement` to build it with TDD and clean up the implementation diff once with `simplify-code`, then `intent-review-fix` to review the branch independently, repair findings and re-review. `worktree` selects the task checkout automatically and the same checkout is reused throughout. The preferred workflow ends there; after it, run `simplify-code` on its own for an optional final cleanup, or continue with `bug-review`, `field-test[-fix]`, `diagnosing-bugs` or `explain-me` when needed.
+`brainstorming-with-docs` settles the design and records domain decisions, `to-plan` writes a plan with observable goals and checks, and `implement-fix` runs `implement` to build it with TDD and clean up the implementation diff once with `simplify-code`, then `intent-review-fix` to review the branch independently, repair findings and re-review. `implement-fix` is the model-invoked default for defined work; use `implement` directly only when the user explicitly asks for a build without review and bounded repairs. `worktree` selects the task checkout automatically and the same checkout is reused throughout. The preferred workflow ends there, with the reviewed head as the delivered head; any later edit needs another review round. High-risk work continues with `field-test[-fix]` and a final review (see [Workflow tiers](docs/workflows.md#workflow-tiers)); `diagnosing-bugs` and `explain-me` are there when needed.
 
 | Stage | Skill | Purpose |
 |---|---|---|
@@ -24,9 +24,9 @@ flowchart LR
 | Plan | [`brainstorming-with-docs`](docs/skills.md#brainstorming-with-docs) | Interview plus glossary and ADRs |
 | Plan | [`domain-modeling`](docs/skills.md#domain-modeling) | Sharpen glossary and ADRs |
 | Plan | [`to-plan`](docs/skills.md#to-plan) | Reviewable plan with testable checks |
-| Build | [`implement`](docs/skills.md#implement) | Build defined work with TDD |
+| Build | [`implement`](docs/skills.md#implement) | Explicit direct build with TDD |
 | Build | [`tdd`](docs/skills.md#tdd) | Test-first red-green loop |
-| Build + repair | [`implement-fix`](docs/skills.md#implement-fix) | Implement, review and repair |
+| Build + repair | [`implement-fix`](docs/skills.md#implement-fix) | Default build, review and repair |
 | Field test | [`field-test`](docs/skills.md#field-test) | Field-test artifact as a user |
 | Field test + repair | [`field-test-fix`](docs/skills.md#field-test-fix) | Field-test, then repair defects |
 | Diagnose | [`diagnosing-bugs`](docs/skills.md#diagnosing-bugs) | Find root cause from symptom |
