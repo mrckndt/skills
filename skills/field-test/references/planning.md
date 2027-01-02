@@ -93,7 +93,7 @@ Write the plan into the run directory before execution. Each case records:
 
 Keep blocked and untested items in the plan with their reason. Record plan amendments with what was discovered and why.
 
-Also write each verdict case as a typed scenario in `scenarios.json` in the run directory (prompt-maintained JSON; field names follow Infinitary's live-validation schema):
+Also write each verdict case as a typed scenario in `scenarios.json` in the run directory (prompt-maintained JSON):
 
 ```json
 {"id": "S1", "source": "README: install section", "importance": "required",

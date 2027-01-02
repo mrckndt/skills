@@ -41,7 +41,7 @@ Capture the user-visible result, not internal function calls. An automated test 
 
 ## Run record
 
-After execution, write a typed run in `runs.json` in the run directory (prompt-maintained JSON; field names follow Infinitary's live-validation schema):
+After execution, write a typed run in `runs.json` in the run directory (prompt-maintained JSON):
 
 ```json
 {"id": "R1", "head": "<full commit or artifact digest>", "scenarioRevision": "<plan revision>",
