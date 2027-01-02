@@ -8,7 +8,7 @@ The model-in-loop comparison has **not run yet**. It needs fresh sessions with t
 
 ## Automated checks (run 2027-01-02)
 
-The checks and the After word counts were measured at commit `a61b38d341270e6ba2a0c6fd09bba3690066b126`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
+The checks and the After word counts were measured at commit `44613dbec7c53f9381c9247ec649750ca7b85eb6`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
 
 | Check | Result |
 |---|---|
@@ -22,7 +22,7 @@ The checks and the After word counts were measured at commit `a61b38d341270e6ba2
 | File | Before | After |
 |---|---|---|
 | `intent-review-fix/SKILL.md` | 1,594 | 1,864 |
-| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,021 |
+| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,020 |
 | `intent-review/references/review.md` | 2,500 | 2,529 |
 | `implement/SKILL.md` | 400 | 459 |
 | `implement-fix/SKILL.md` | 283 | 396 |
