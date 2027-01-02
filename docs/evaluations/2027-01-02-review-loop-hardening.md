@@ -8,7 +8,7 @@ The model-in-loop comparison has **not run yet**. It needs fresh sessions with t
 
 ## Automated checks (run 2027-01-02)
 
-The checks and the After word counts describe head `54ce8e7` (`54ce8e7b8d4caccb67c8a2722a847dff32c75ebb`), except the 9-break figure, measured at `641ca46`.
+The checks and the After word counts describe the head of the commit that corrects the Infinitary provenance, except the 9-break figure, measured at `641ca46`.
 
 | Check | Result |
 |---|---|
@@ -22,7 +22,7 @@ The checks and the After word counts describe head `54ce8e7` (`54ce8e7b8d4caccb6
 | File | Before | After |
 |---|---|---|
 | `intent-review-fix/SKILL.md` | 1,594 | 1,864 |
-| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,066 |
+| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,075 |
 | `intent-review/references/review.md` | 2,500 | 2,529 |
 | `implement/SKILL.md` | 400 | 459 |
 | `implement-fix/SKILL.md` | 283 | 396 |

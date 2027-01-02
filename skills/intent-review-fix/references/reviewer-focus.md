@@ -1,6 +1,6 @@
 # Reviewer focus and outgrowth
 
-The quality focus and outgrowth wording are adapted from Infinitary's served review guidance (https://github.com/infinitary-labs/infinitary-apps at `3cf95ba1d2099cdc22649c752d497d16dbd1cba9`, `src/core/orchestrator/reviewBrief.ts`, MIT, Copyright (c) 2026 Infinitary Labs, Inc.).
+Adapted from Infinitary's served review guidance (https://github.com/infinitary-labs/infinitary-apps at `3cf95ba1d2099cdc22649c752d497d16dbd1cba9`, MIT, Copyright (c) 2026 Infinitary Labs, Inc.): the comment focus from `resources/runbooks/care/review.md`, the rest of the quality focus and the outgrowth wording from `src/core/orchestrator/reviewBrief.ts`.
 
 ## Reviewer brief focus
 
