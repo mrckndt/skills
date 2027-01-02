@@ -8,7 +8,7 @@ The model-in-loop comparison has **not run yet**. It needs fresh sessions with t
 
 ## Automated checks (run 2027-01-02)
 
-The checks and the After word counts were measured at commit `44613dbec7c53f9381c9247ec649750ca7b85eb6`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
+The checks and the After word counts were measured at commit `6808daf6b3d6839fe936d2c585d8da3aa31a62c4`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
 
 | Check | Result |
 |---|---|
@@ -22,13 +22,13 @@ The checks and the After word counts were measured at commit `44613dbec7c53f9381
 | File | Before | After |
 |---|---|---|
 | `intent-review-fix/SKILL.md` | 1,594 | 1,864 |
-| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,020 |
+| `intent-review-fix/references/` (ledger, evidence, reviewer focus) | 0 | 1,022 |
 | `intent-review/references/review.md` | 2,500 | 2,529 |
 | `implement/SKILL.md` | 400 | 459 |
 | `implement-fix/SKILL.md` | 283 | 396 |
 | `tdd/SKILL.md` + `tdd/defaults.md` | 655 | 968 |
-| `field-test/` (SKILL, planning, execution, techniques) | 3,129 | 5,116 |
-| `field-test-fix/` (SKILL, repair loop) | 2,049 | 2,213 |
+| `field-test/` (SKILL, planning, execution, techniques) | 3,129 | 5,121 |
+| `field-test-fix/` (SKILL, repair loop) | 2,049 | 2,216 |
 
 ## Model-in-loop results
 
