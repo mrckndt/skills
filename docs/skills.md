@@ -90,7 +90,7 @@ Synthesizes the current conversation and codebase understanding into one reviewa
 
 `[--no-simplify] [task, branch, plan or spec]`
 
-Implements defined work from a request, plan, spec, tickets or OpenSpec change. Selects the task checkout, reads the work, calls `tdd` before changing behaviour, calls `simplify-code` once before final verification, verifies every requirement and check, commits on the task branch and writes a compact builder evidence record to a git-ignored folder (or reports its omission).
+Implements defined work from a request, plan, spec, tickets or OpenSpec change. Used directly only when the user explicitly asks for a build without review and bounded repairs; prefer `implement-fix` for defined work. Selects the task checkout, reads the work, calls `tdd` before changing behaviour, calls `simplify-code` once before final verification, verifies every requirement and check, commits on the task branch and writes a compact builder evidence record to a git-ignored folder (or reports its omission).
 
 - `--no-simplify`: skip the single `simplify-code` pass. Final verification still runs.
 - Remaining text: task, branch, plan, spec or OpenSpec change to implement.
@@ -115,7 +115,7 @@ Reference for test-driven development: the red-green loop, what makes a test wor
 
 `[--no-simplify] [--max-rounds <1|2>] [task, branch, plan or spec] [scope or instructions]`
 
-Runs `implement`, checks the resulting clean committed feature branch and its builder evidence head, then runs `intent-review-fix` on the same checkout with that evidence. Reports the last reviewed head, final `HEAD` and clean-tree state. A wrapper only: it never edits code, creates checkouts, pushes or merges itself.
+The model-invoked default for defined work. Runs `implement`, checks the resulting clean committed feature branch and its builder evidence head, then runs `intent-review-fix` on the same checkout with that evidence. Reports the last reviewed head, final `HEAD` and clean-tree state. A wrapper only: it never edits code, creates checkouts, pushes or merges itself.
 
 - `--no-simplify`: forwarded to `implement`; skips its single `simplify-code` pass.
 - `--max-rounds <1|2>`: forwarded to `intent-review-fix`; default 1, maximum 2.

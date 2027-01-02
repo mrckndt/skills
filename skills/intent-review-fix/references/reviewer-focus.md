@@ -7,6 +7,7 @@ Add to every fresh reviewer brief, without changing `intent-review`'s steps or V
 - Record over-engineering (machinery the goals do not need), comments that repeat the code, narrate its history or apologize for a shortcut, and non-factual stale documentation as `maintenance` entries, each naming a concrete maintenance cost: a future change made harder or a demonstrated inconsistency. These never block.
 - A factual claim in changed documentation or help text that the code contradicts stays a `docs` finding.
 - Name each new or edited test that the builder evidence shows without a see-it-fail result in `notes`.
+- When no builder evidence was supplied, record that omission in `notes`.
 
 ## Outgrowth (main session, Select work)
 

@@ -80,7 +80,7 @@ class DistributionTests(unittest.TestCase):
     def test_model_facing_descriptions(self):
         skill_paths = sorted((ROOT / "skills").glob("*/SKILL.md"))
         skill_names = [path.parent.name for path in skill_paths]
-        restricted_entry = {"brainstorming-with-docs", "implement-fix", "field-test-fix", "worktree"}
+        restricted_entry = {"brainstorming-with-docs", "implement", "field-test-fix", "worktree"}
         self.assertTrue(restricted_entry.issubset(skill_names))
         for path in skill_paths:
             name = path.parent.name
@@ -192,6 +192,16 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("JSON handoff", intent_review_fix)
         self.assertIn("named plan, spec or OpenSpec change", intent_review_fix)
 
+    def test_implement_fix_is_the_model_invoked_default(self):
+        implement_fix = (ROOT / "skills/implement-fix/SKILL.md").read_text(encoding="utf-8")
+        implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(implement_fix, r"(?im)^description: .*\buse when\b")
+        self.assertNotRegex(implement_fix, r"(?im)^description: .*\buse only when\b")
+        self.assertRegex(implement, r"(?im)^description: .*\buse only when\b")
+        for path in (ROOT / "README.md", ROOT / "docs/workflows.md", ROOT / "docs/skills.md"):
+            with self.subTest(path=path.relative_to(ROOT)):
+                self.assertIn("model-invoked default", path.read_text(encoding="utf-8"))
+
     def test_wrappers_reject_unknown_flags(self):
         documented = {"implement-fix": ("--no-simplify", "--max-rounds"),
                       "intent-review-fix": ("--max-rounds", "--ledger", "--evidence")}
@@ -229,13 +239,17 @@ class DistributionTests(unittest.TestCase):
             self.assertIn(f"]({link})", fix)
             self.assertTrue((skills / "intent-review-fix" / link).resolve().is_file())
         for phrase in ("Exit 4", "never positional tokens", "last reviewed head", "final branch `HEAD`",
-                       "clean-tree state", "same or higher capability level"):
+                       "clean-tree state", "same or higher capability level",
+                       "record the missing builder evidence in the handoff `notes`"):
             self.assertIn(phrase, fix)
         ledger = (skills / "intent-review-fix/references/ledger.md").read_text(encoding="utf-8")
         for value in ("declined", "accepted_exception", "human_direction", "Accepted exceptions"):
             self.assertIn(value, ledger)
+        evidence = (skills / "intent-review-fix/references/evidence.md").read_text(encoding="utf-8")
+        self.assertIn("reviewer handoff `notes` and the run summary only", evidence)
         focus = (skills / "intent-review-fix/references/reviewer-focus.md").read_text(encoding="utf-8")
-        for phrase in ("outgrowth decision", "three sized options", "`maintenance`"):
+        for phrase in ("outgrowth decision", "three sized options", "`maintenance`",
+                       "no builder evidence was supplied"):
             self.assertIn(phrase, focus)
         implement = (skills / "implement/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("](../intent-review-fix/references/evidence.md)", implement)
@@ -275,7 +289,7 @@ class DistributionTests(unittest.TestCase):
         for field in ("scenarioRevision", "completion", "interrupted", "unknown", "no-go", "inconclusive",
                       "no-surface", "standIns", "unproven", "attempted", "missingCapability", "carriedFrom",
                       "live", "Verdict rules", "post-run gap", "Proof read", "Never mount the Podman or Docker socket",
-                      "Host exception"):
+                      "Host exception", "public contracts or API", "user-facing behavior"):
             self.assertIn(field, execution)
         for phrase in ("Coverage floor", "Plan self-check", "adverse case", "red-team campaign",
                        "metamorphic or property probe"):

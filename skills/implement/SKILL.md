@@ -1,6 +1,6 @@
 ---
 name: implement
-description: "Build from a plan, spec, OpenSpec change, tickets or request using TDD. Use when the user asks to implement defined work."
+description: "Build from a plan, spec, OpenSpec change, tickets or request using TDD. Use only when the user explicitly asks to implement without review and bounded repairs."
 argument-hint: "[--no-simplify] [task, branch, plan or spec]"
 ---
 

@@ -6,7 +6,7 @@ How the skills combine. Every skill is optional: use one on its own, chain a few
 
 Skills are designed to work together, though each is optional and some are alternatives to others at the same stage. A full engineering loop can combine the skills below; entries separated by `|` are alternatives and consecutive bracketed groups are optional or repeatable steps.
 
-[worktree] → [brainstorming-with-docs | brainstorming | domain-modeling | codebase-design | improve-codebase-architecture | openspec-explore] → [to-plan | openspec-propose] → [implement-fix | implement (with tdd) | openspec-apply-change] → [simplify-code] → [intent-review-fix] [intent-review] [bug-review] [explain-me] [field-test | field-test-fix] → [diagnosing-bugs] → [openspec-archive-change]
+[worktree] → [brainstorming-with-docs | brainstorming | domain-modeling | codebase-design | improve-codebase-architecture | openspec-explore] → [to-plan | openspec-propose] → [implement-fix | implement (with tdd, explicit) | openspec-apply-change] → [simplify-code] → [intent-review-fix] [intent-review] [bug-review] [explain-me] [field-test | field-test-fix] → [diagnosing-bugs] → [openspec-archive-change]
 
 ## Preferred workflow
 
@@ -22,7 +22,7 @@ flowchart LR
 2. **`to-plan`** turns the agreed design into one reviewable plan with observable goals and linked checks in `docs/plans/<slug>.md`, or updates a native OpenSpec change.
 3. **`implement-fix`** calls `implement` to build the plan with TDD on the same checkout and clean up the implementation diff once with `simplify-code`, then calls `intent-review-fix` to review the committed branch, repair findings and re-review the final revision.
 
-`worktree` selects the task checkout automatically and the same checkout is reused throughout. `simplify-code` runs once inside `implement`, the only skill that calls it automatically. The preferred workflow ends at `implement-fix`: the branch is implemented, reviewed and repaired, and its report shows whether the reviewed head is the delivered head. Further skills are optional: `field-test` or `field-test-fix` for user-facing verification (required for high-risk work), `diagnosing-bugs` to investigate a reported symptom or bug, `intent-review` for a blind audit or `explain-me` for a visual walkthrough.
+`worktree` selects the task checkout automatically and the same checkout is reused throughout. `simplify-code` runs once inside `implement`, the only skill that calls it automatically. `implement-fix` is the model-invoked default for defined work; use `implement` directly only when the user explicitly asks for a build without review and bounded repairs. The preferred workflow ends at `implement-fix`: the branch is implemented, reviewed and repaired, and its report shows whether the reviewed head is the delivered head. Further skills are optional: `field-test` or `field-test-fix` for user-facing verification (required for high-risk work), `diagnosing-bugs` to investigate a reported symptom or bug, `intent-review` for a blind audit or `explain-me` for a visual walkthrough.
 
 ## Reviewed head
 
@@ -32,7 +32,7 @@ The delivered state counts as reviewed only when the last reviewed head equals t
 
 | Tier | When | Steps |
 |---|---|---|
-| Small | One seam, one clear change | `implement` or `implement-fix`, no plan |
+| Small | One seam, one clear change | `implement-fix`, no plan; `implement` only when the user explicitly asks for it |
 | Normal | Multi-step work | A plan when needed, then `implement-fix` |
 | High-risk | Security, permissions, secrets, data loss or migration, irreversible actions, payments, public contracts or API, user-facing behavior, or caller-designated | `intent-review plan` before coding when choices are consequential; `implement-fix`; `field-test` or `field-test-fix` at the final head with its proof read; a final `intent-review-fix` round after any code change, within the cycle cap below |
 
@@ -52,7 +52,7 @@ flowchart LR
 | Setup | `worktree` | Selects or creates the task checkout before the first write. Usually automatic. |
 | Plan | `brainstorming`, `brainstorming-with-docs`, `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `openspec-explore` | Explore the problem, settle decisions, sharpen domain language and find module-deepening opportunities. Alternatives: plan mode, chat or OpenSpec explore. |
 | Plan write | `to-plan`, `openspec-propose` | Write one reviewable plan with goals and checks, or a native OpenSpec proposal. |
-| Build | `implement-fix`, `implement`, `openspec-apply-change` | Implement with TDD, simplify once and verify every requirement. `implement-fix` continues into review and repair. |
+| Build | `implement-fix`, `implement`, `openspec-apply-change` | Implement with TDD, simplify once and verify every requirement. `implement-fix` is the model-invoked default and continues into review and repair; `implement` is explicit-only. |
 | Cleanup | `simplify-code` | Behavior-preserving cleanup, called automatically by `implement` or run standalone on a change before the final review. |
 | Review and field test | `intent-review-fix`, `intent-review`, `bug-review`, `explain-me`, `field-test`, `field-test-fix` | Critique a plan or change, walk through it visually, test the artifact as a real user, or repair findings and defects. |
 | Diagnose | `diagnosing-bugs` | Find the root cause from a reported symptom, standalone or embedded in a fix skill. |
