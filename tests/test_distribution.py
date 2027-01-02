@@ -235,7 +235,7 @@ class DistributionTests(unittest.TestCase):
         for value in ("declined", "accepted_exception", "human_direction", "Accepted exceptions"):
             self.assertIn(value, ledger)
         focus = (skills / "intent-review-fix/references/reviewer-focus.md").read_text(encoding="utf-8")
-        for phrase in ("clearly outgrown its plan", "three options", "`maintenance`"):
+        for phrase in ("outgrowth decision", "three sized options", "`maintenance`"):
             self.assertIn(phrase, focus)
         implement = (skills / "implement/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("](../intent-review-fix/references/evidence.md)", implement)
