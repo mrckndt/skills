@@ -182,6 +182,11 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("full HEAD commit", implement)
         self.assertIn("--head <head>", body)
         self.assertIn("default branch", body)
+        review_step = next((line for line in body.splitlines() if "**Intent review fix.**" in line), "")
+        self.assertIn("For step 3, strip both `--no-simplify` and `--max-rounds` with its value from the "
+                      "original request.", body)
+        self.assertIn("original request stripped of both wrapper flags", review_step)
+        self.assertIn("`--evidence <path>` (absolute) when recorded and `--max-rounds` when supplied", review_step)
 
         intent_review_fix = (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("JSON handoff", intent_review_fix)
