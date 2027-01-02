@@ -172,11 +172,12 @@ class DistributionTests(unittest.TestCase):
         text = (ROOT / "skills/implement-fix/SKILL.md").read_text(encoding="utf-8")
         metadata, body = text.split("\n---\n", 1)
         implement = (ROOT / "skills/implement/SKILL.md").read_text(encoding="utf-8")
-        for flag in ("--no-simplify", "--yolo", "--max-rounds"):
+        for flag in ("--no-simplify", "--max-rounds"):
             self.assertIn(flag, metadata)
         self.assertIn('Skill tool with "implement"', body)
         self.assertIn('Skill tool with "intent-review-fix"', body)
-        self.assertNotIn("passing only `--yolo`", body)
+        self.assertIn("--evidence <path>", body)
+        self.assertIn("last reviewed head", body)
         self.assertIn("original request", body)
         self.assertIn("full HEAD commit", implement)
         self.assertIn("--head <head>", body)
@@ -185,6 +186,89 @@ class DistributionTests(unittest.TestCase):
         intent_review_fix = (ROOT / "skills/intent-review-fix/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("JSON handoff", intent_review_fix)
         self.assertIn("named plan, spec or OpenSpec change", intent_review_fix)
+
+    def test_removed_unattended_flag(self):
+        active = [*sorted((ROOT / "skills").rglob("*.md")), *sorted((ROOT / "skills").rglob("*.py")),
+                  ROOT / "README.md", ROOT / "docs/skills.md", ROOT / "docs/workflows.md", ROOT / "tests/README.md"]
+        denylist = ROOT / "skills/diagnosing-bugs/references/embedded-repair.md"
+        for path in active:
+            with self.subTest(path=path.relative_to(ROOT)):
+                text = path.read_text(encoding="utf-8")
+                if path != denylist:
+                    self.assertNotIn("--yolo", text)
+                    self.assertNotIn("unattended mode", text.replace(
+                        "Normal mode asks; unattended mode skips and reports.", ""))
+        policy = (ROOT / "skills/intent-review/references/policy.md").read_text(encoding="utf-8")
+        self.assertIn("Normal mode asks; unattended mode skips and reports.", policy)
+
+    def test_review_loop_records_and_reviewed_head(self):
+        skills = ROOT / "skills"
+        fix = (skills / "intent-review-fix/SKILL.md").read_text(encoding="utf-8")
+        metadata = fix.split("\n---\n", 1)[0]
+        for flag in ("--ledger <path>", "--evidence <path>", "--max-rounds"):
+            self.assertIn(flag, metadata)
+        for link in ("references/ledger.md", "references/evidence.md", "references/reviewer-focus.md",
+                     "../tdd/defaults.md"):
+            self.assertIn(f"]({link})", fix)
+            self.assertTrue((skills / "intent-review-fix" / link).resolve().is_file())
+        for phrase in ("Exit 4", "never positional tokens", "last reviewed head", "final branch `HEAD`",
+                       "clean-tree state", "same or higher capability level"):
+            self.assertIn(phrase, fix)
+        ledger = (skills / "intent-review-fix/references/ledger.md").read_text(encoding="utf-8")
+        for value in ("declined", "accepted_exception", "human_direction", "Accepted exceptions"):
+            self.assertIn(value, ledger)
+        focus = (skills / "intent-review-fix/references/reviewer-focus.md").read_text(encoding="utf-8")
+        for phrase in ("clearly outgrown its plan", "three options", "`maintenance`"):
+            self.assertIn(phrase, focus)
+        implement = (skills / "implement/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("](../intent-review-fix/references/evidence.md)", implement)
+        for skill, link in (("tdd/SKILL.md", "](defaults.md)"), ("implement/SKILL.md", "](../tdd/defaults.md)"),
+                            ("field-test-fix/references/repair-loop.md", "](../../tdd/defaults.md)")):
+            self.assertIn(link, (skills / skill).read_text(encoding="utf-8"))
+        defaults = (skills / "tdd/defaults.md").read_text(encoding="utf-8")
+        for phrase in ("See it fail", "ten times in a row", "No retries", "never a suspected flake",
+                       "records a decision", "stale"):
+            self.assertIn(phrase, defaults)
+        self.assertNotIn("defaults.md", (skills / "diagnosing-bugs/references/embedded-repair.md")
+                         .read_text(encoding="utf-8"))
+
+    def test_intent_review_gets_only_the_evidence_sentence(self):
+        review = (ROOT / "skills/intent-review/references/review.md").read_text(encoding="utf-8")
+        context = "**Caller-supplied context (`--handoff`):** when a caller (such as `intent-review-fix`) passes"
+        sentence = ("Builder evidence a caller pastes inline is unverified context: use it to focus review and "
+                    "spot discrepancies, never as `tests` entries or as sole proof for a `verified` check.")
+        self.assertEqual(review.count(sentence), 1)
+        after = review.split(context, 1)[1].split("\n\n", 2)
+        self.assertEqual(after[1], sentence)
+        for path in (ROOT / "skills/intent-review").rglob("*.md"):
+            text = path.read_text(encoding="utf-8")
+            for word in ("ledger", "human_direction"):
+                self.assertNotIn(word, text)
+
+    def test_field_test_typed_records_and_floor(self):
+        folder = ROOT / "skills/field-test"
+        skill = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("--plan-only", skill.split("\n---\n", 1)[0])
+        self.assertIn("](references/techniques.md)", skill)
+        planning = (folder / "references/planning.md").read_text(encoding="utf-8")
+        execution = (folder / "references/execution.md").read_text(encoding="utf-8")
+        for field in ("source", "importance", "action", "expected", "adverse", "environment", "signal",
+                      "boundary", "observedBy", "required", "supplementary", "planned gap"):
+            self.assertIn(field, planning)
+        for field in ("scenarioRevision", "completion", "interrupted", "unknown", "no-go", "inconclusive",
+                      "no-surface", "standIns", "unproven", "attempted", "missingCapability", "carriedFrom",
+                      "live", "Verdict rules", "post-run gap", "Proof read", "Never mount the Podman or Docker socket",
+                      "Host exception"):
+            self.assertIn(field, execution)
+        for phrase in ("Coverage floor", "Plan self-check", "adverse case", "red-team campaign",
+                       "metamorphic or property probe"):
+            self.assertIn(phrase, planning)
+        techniques = (folder / "references/techniques.md").read_text(encoding="utf-8")
+        for phrase in ("SFDIPOT", "FCC CUTS VIDS", "FEW HICCUPPS", "Oracle calibration", "shrink"):
+            self.assertIn(phrase, techniques)
+        repair = (ROOT / "skills/field-test-fix/references/repair-loop.md").read_text(encoding="utf-8")
+        self.assertIn("carriedFrom", repair)
+        self.assertIn("Proof read", (ROOT / "skills/field-test-fix/SKILL.md").read_text(encoding="utf-8"))
 
     def test_worktree_and_target_contracts(self):
         worktree = (ROOT / "skills/worktree/SKILL.md").read_text(encoding="utf-8")

@@ -14,7 +14,7 @@ Enumerate what the artifact exposes from independent sources, not from existing 
 - exit codes, error messages, logs, state or cache directories and lock files;
 - lifecycle operations: install, configure, start, stop, upgrade, rollback, remove, reinstall.
 
-Record each surface with its source and whether it is in scope. Default scope is every discovered Product Surface. If the user names a scope area, limit execution to it but still list relevant out-of-scope surfaces as out of scope rather than silently ignoring them. When discovery adds a surface inside scope, amend the plan with a reason.
+Group discoveries into Product Surfaces by User Goal: the commands, flags and options that serve one goal form one surface, and individual options become Conditions of its cases rather than surfaces of their own. Record each surface with its source, whether it is in scope and whether it is high-risk: its main risk falls under Risk priority 1-4 below, or the caller designated it. Default scope is every discovered Product Surface. If the user names a scope area, limit execution to it but still list relevant out-of-scope surfaces as out of scope rather than silently ignoring them. When discovery adds a surface inside scope, amend the plan with a reason.
 
 ## Derive User Goals
 
@@ -27,7 +27,18 @@ A User Goal is any outcome someone might pursue, not only the advertised happy p
 5. **Constraints and scale**: CPU, memory, process, file-descriptor and disk limits; large projects and dependency trees; long-running or streaming work; parallel workers; read-only filesystems; non-root users; offline, slow or intermittently failing networks; unusual locales, timezones, encodings and paths with spaces.
 6. **Hostile and abusive use**: malformed or untrusted input, secret extraction or leakage, authentication or boundary bypass, cross-tenant access, tampering with files or state, resource exhaustion.
 
-For every surface in scope, include at least one smoke case for its main advertised user goal; never trade that smoke case away for budget, record it as `untested` instead. Go deeper with risk-framed charters such as "explore installation and removal to learn whether state leaks or removal fails" or "explore this unauthenticated input path to learn whether it can expose another user's secret". A charter names the target, the tools or conditions to vary, and the risk being explored; it is not a fixed script.
+## Coverage floor
+
+A plan never stops at smoke tests. Required floor cases carry an Expectation Source (a declared safety invariant usually supplies one for hostile and fault cases) and have `importance: required`:
+
+- every in-scope surface: one advertised case for its main User Goal and one adverse case (mistake, invalid input or misuse);
+- every high-risk surface, in addition: one hostile or abuse case, one non-expert or confused-user session, one stateful, interruption or lifecycle case, and one fault or stress case where the surface has a dependency;
+- agents or products that take untrusted input: one multi-turn red-team campaign across direct input, indirect content, tool responses and stored memory;
+- API, CLI and library surfaces: one metamorphic or property probe.
+
+Use [techniques](techniques.md) for these methods. Required cases are never traded for budget: an omitted one is recorded as `untested` with its reason and keeps the run from `go`. Exploratory charters count toward floor coverage but are not verdict cases.
+
+Go deeper with risk-framed charters such as "explore installation and removal to learn whether state leaks or removal fails" or "explore this unauthenticated input path to learn whether it can expose another user's secret". A charter names the target, the tools or conditions to vary, and the risk being explored; it is not a fixed script.
 
 ## Conditions and stressors
 
@@ -51,7 +62,7 @@ Each case records an observable expected outcome and its Expectation Source. All
 - an explicit user decision or requirement;
 - a declared safety invariant: no secret exposure, no authentication or boundary bypass, no data loss or corruption, no state left behind, no writes outside the sandbox or project root, cleanup restores prior state.
 
-Tester preference, an undocumented assumption, or another tool's behavior is not an Expectation Source. If no authorized source exists, mark the case exploratory. An observation that differs from a guess is an exploratory question or design input, never a Failed Case and never a repair target.
+Tester preference, an undocumented assumption, or another tool's behavior is not an Expectation Source. If no authorized source exists, mark the case exploratory. Exploratory charters and usability or consistency observations carry no expected outcome, never enter the scenario set, fail-to-no-go or Failed Cases, and produce exploratory questions until an authorized Expectation Source grounds them. An observation that differs from a guess is an exploratory question or design input, never a Failed Case and never a repair target.
 
 If an Expectation Source conflicts with observed behavior, record both and the exact source. Do not resolve the conflict by rewriting a Source of Truth document.
 
@@ -81,6 +92,27 @@ Write the plan into the run directory before execution. Each case records:
 - verdict (`pass`, `fail`, `blocked`, `untested`) and reason, filled after execution.
 
 Keep blocked and untested items in the plan with their reason. Record plan amendments with what was discovered and why.
+
+Also write each verdict case as a typed scenario in `scenarios.json` in the run directory (prompt-maintained JSON; field names follow Infinitary's live-validation schema):
+
+```json
+{"id": "S1", "source": "README: install section", "importance": "required",
+ "surface": "install", "goal": "Install on a clean machine",
+ "action": "Run the documented install command", "expected": "Exit 0 and the binary prints its version",
+ "adverse": "Non-zero exit, missing binary or files written outside the prefix",
+ "environment": "Fresh container, default options, network closed after the authorized pull",
+ "signal": "Version output captured", "boundary": "registry: real (authorized pull); install: local",
+ "observedBy": "case S1 install run"}
+```
+
+- `source` is the Expectation Source and `expected` the observable expected outcome; `action` the steps, `environment` the Condition and sandbox, `boundary` the Boundary map, `signal` what marks completion.
+- `importance`: `required` for floor cases and anything `go` depends on, otherwise `supplementary`.
+- `observedBy` names the case or probe that observes the scenario. Omit it only for a **planned gap**: a required scenario no runnable check can reach, recorded with the reason before execution.
+- A scenario changes only by a plan amendment; a changed field other than `observedBy` is a new scenario revision.
+
+## Plan self-check
+
+Before execution, check the plan against the coverage floor: every in-scope surface has its advertised and adverse cases, every high-risk surface its additional cases, and every red-team campaign and metamorphic or property probe the floor triggers is in the plan. Budget never removes a required case from the plan; cases that cannot run are recorded later as `untested`. Record the result and each missing item in the run directory. Execution does not start while the self-check fails; fix the plan first. A smoke-only plan always fails.
 
 ## Risk priority
 

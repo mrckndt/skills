@@ -11,6 +11,8 @@ With `--handoff`, Step 6 routes to the machine contract in [handoff.md](handoff.
 
 **Caller-supplied context (`--handoff`):** when a caller (such as `intent-review-fix`) passes pre-resolved `<base>`, `<head>`, changed file paths, `Intent`, focused `Scope`, or `Accepted exceptions` (settled decisions to keep/skip), honor them directly instead of re-discovering them. Never ask interactive questions under `--handoff`; if no intent source states any goal, proceed with inferred goals and record that in `notes`.
 
+Builder evidence a caller pastes inline is unverified context: use it to focus review and spot discrepancies, never as `tests` entries or as sole proof for a `verified` check.
+
 **Subagent fallback (both human and `--handoff`):** always freeze Step 1 Intent before reading diff hunks. If the host cannot spawn nested subagents, run an inline non-blind backtranslation pass and a cold-evidence verification pass (re-reading cited code from disk/git) and record `"isolation degraded"` in the hero's `Notes` bullet (or `notes` under `--handoff`).
 
 Work best in a fresh session. If this session wrote the code, say so in the hero's `Notes` bullet, because authoring context leaks into Intent.

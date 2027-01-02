@@ -11,10 +11,10 @@ flowchart LR
   W["worktree<br/>task checkout"] --> B["brainstorming-with-docs<br/>decisions, glossary, ADRs"]
   B --> P["to-plan<br/>reviewable plan"]
   P --> I["implement-fix<br/>build, review, repair"]
-  I -.-> S["simplify-code<br/>optional final cleanup"]
+  I -.-> F["field-test[-fix]<br/>high-risk proof"]
 ```
 
-`brainstorming-with-docs` settles the design and records domain decisions, `to-plan` writes a plan with observable goals and checks, and `implement-fix` runs `implement` to build it with TDD and clean up the implementation diff once with `simplify-code`, then `intent-review-fix` to review the branch independently, repair findings and re-review. `worktree` selects the task checkout automatically and the same checkout is reused throughout. The preferred workflow ends there; after it, run `simplify-code` on its own for an optional final cleanup, or continue with `bug-review`, `field-test[-fix]`, `diagnosing-bugs` or `explain-me` when needed.
+`brainstorming-with-docs` settles the design and records domain decisions, `to-plan` writes a plan with observable goals and checks, and `implement-fix` runs `implement` to build it with TDD and clean up the implementation diff once with `simplify-code`, then `intent-review-fix` to review the branch independently, repair findings and re-review. `worktree` selects the task checkout automatically and the same checkout is reused throughout. The preferred workflow ends there, with the reviewed head as the delivered head; any later edit needs another review round. High-risk work continues with `field-test[-fix]` and a final review (see [Workflow tiers](docs/workflows.md#workflow-tiers)); `diagnosing-bugs` and `explain-me` are there when needed.
 
 | Stage | Skill | Purpose |
 |---|---|---|

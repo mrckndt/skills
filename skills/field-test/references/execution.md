@@ -5,9 +5,10 @@ These rules keep user-facing tests realistic without touching the host or leakin
 ## Write scope and sandbox
 
 Working files, reports and project state stay under the project root (`<checkout>` per Checkout scope): run directory, report, clean source copy, build outputs, redirected caches and sandbox state. Read refs and copy the pinned commit from `<checkout>`'s repository. Never modify the original working tree, user home, host configuration, system services or unrelated repositories. Disposable sandbox guest state and container-engine managed storage are the only exception: keep them run-scoped, list them in the manifest and remove them with the run.
-- Prefer a disposable container or virtual machine when it suits the product. Host tools are allowed when a container is not sensible or available. For host-run cases, redirect `HOME`, `TMPDIR`, config, cache, data and install prefixes into the run directory or another project-root path. If a case unavoidably writes outside the project root on the host, run it in a container or VM; if that is not possible, mark it `blocked`. Do not fall back to writing on the host.
+- **Container first.** Run every case in a disposable Podman or Docker container when a runtime is available and the product fits one; use a disposable VM when the product needs a kernel, init system or device a container cannot provide. Give each run its own network, volume, labels and run id, record them in the cleanup manifest, pin images by digest (or tag plus digest), set CPU, memory and process limits, wait on readiness checks rather than sleeps, and capture logs before removal. Default the network to `none` or an internal network; do authorized pulls and builds before the run network closes, and open egress only through an authorized proxy when a case needs live access. Never mount the Podman or Docker socket into a sandbox.
+- **Host exception.** Run on the host only when no runtime is available or the product cannot be represented in a container or VM, and record which reason applies. Redirect `HOME`, `TMPDIR`, config, cache, data and install prefixes into the run directory or another project-root path. If a case unavoidably writes outside the project root on the host, mark it `blocked`. Do not fall back to writing on the host.
 - Container or VM guest state and container-engine managed storage are disposable sandbox internals. Mount no writable host path outside the project root, and never reuse or delete a pre-existing resource.
-- Treat network endpoints, package registries, proxies, DNS and remote services as dependencies: record each one in the Boundary map and the network condition in the case. Record any authorized external access, or use a local cache or mirror under the project root; state what network or cache access was used.
+- Treat network endpoints, package registries (including image pulls and caches), proxies, DNS and remote services as dependencies: record each one in the Boundary map and the network condition in the case. Record any authorized external access, or use a local cache or mirror under the project root; state what network or cache access was used.
 - Build and install from a clean copy of the pinned commit in the sandbox. Copy any supplied artifact into the sandbox and never run it from its original location. Follow the product's documented path and run the installed or packaged artifact through public entrypoints. Do not run the internal test harness as a substitute for installing and using the product.
 - If the build or installation fails, record a Failed Case grounded in the documented build/install path, then mark every case that depends on that artifact `blocked`. A failure of the sandbox itself is an environment failure, not a product defect.
 
@@ -36,7 +37,34 @@ Record each executed case in the run directory:
 - expected outcome, Expectation Source, actual outcome and verdict (`pass`, `fail`, `blocked`, `untested`);
 - for failures: minimized reproduction, environment differences and triage result.
 
-Capture the user-visible result, not internal function calls. An automated test run may be listed as supporting evidence for a case but does not replace a user-path case. Do not write a verdict without evidence; blocked and untested are legitimate verdicts.
+Capture the user-visible result, not internal function calls. An automated test run may be listed as supporting evidence for a case but does not replace a user-path case. Do not write a verdict without evidence; blocked and untested are legitimate verdicts. Before trusting an automated oracle, calibrate it per [techniques](techniques.md).
+
+## Run record
+
+After execution, write a typed run in `runs.json` in the run directory (prompt-maintained JSON; field names follow Infinitary's live-validation schema):
+
+```json
+{"id": "R1", "head": "<full commit or artifact digest>", "scenarioRevision": "<plan revision>",
+ "completion": "complete", "verdict": "inconclusive", "reason": "S4 could not reach the payment sandbox",
+ "evidence": [{"id": "E1", "path": "evidence/S1-install.log", "sha256": "..."}],
+ "observations": [
+   {"scenario": "S1", "result": "pass", "live": true, "actual": "Exit 0, version 2.1.0 printed",
+    "evidence": ["E1"], "standIns": [], "unproven": [], "attempted": []},
+   {"scenario": "S4", "result": "untested", "live": false, "actual": "No sandbox credentials",
+    "evidence": [], "standIns": ["contract twin for payments: leaves provider errors unproven"],
+    "unproven": ["provider error handling"], "attempted": ["provider sandbox", "contract twin"],
+    "missingCapability": "provider sandbox credentials", "reason": "Not authorized for this run"}
+ ]}
+```
+
+- `completion`: `complete`, `interrupted` or `unknown`. `result`: `pass`, `fail` or `untested`; a `pass` or `fail` cites evidence IDs from this run. Case verdicts `blocked` and `untested` map to `result: untested`, `live: false`, with `attempted`, `reason` and, when something was missing, `missingCapability`.
+- `standIns` name each fake, twin or substitute and what it leaves unproven; `unproven` lists claims the observation did not reach.
+- A carried observation is `{"scenario": "S1", "carriedFrom": "R1"}`: its evidence stays on that run and is never restated as observed at the new revision (see the caller's repair rules for when carrying is allowed).
+- **Verdict rules:** any `fail` observation, required or supplementary, makes the verdict `no-go`. `go` needs `completion: complete`, a non-empty scenario set and every required scenario passed with `live: true` and empty `unproven`. Otherwise the verdict is `inconclusive`. `no-surface` means there was nothing to run, never missing access, and contradicts any executed or live observation or any `missingCapability` or `unproven` entry.
+
+## Gaps
+
+A **planned gap** covers only a required scenario without `observedBy`. A **post-run gap** is recorded only after a run at that head tried the safe alternatives, with the attempted alternatives, missing capability, reason and remedies. Only the person accepts a gap, as a decision on the report after the run, never mid-run and never by a verifier or proof reader. An accepted gap leaves the observation `untested` and the verdict `inconclusive` (or `no-go` if another observation failed), is disclosed as proceeding without live proof, never covers a failing observation, never turns a budget-omitted required case into `go` and never grants resource or persistent-effect consent.
 
 ## Triage and optional verification
 
@@ -59,18 +87,24 @@ Never include the original tester's reasoning, proposed cause or conclusions. As
 
 Without `--verify-findings`, keep the result as a Failed Case. This skill does not diagnose or fix, so it never converts a Failed Case to a Confirmed Defect on its own. A caller may still diagnose an Unconfirmed case; reproduction then promotes it to Confirmed Defect.
 
+## Proof read
+
+For high-risk work (a high-risk surface in scope per [planning](planning.md), or caller-designated), once execution, triage and any verification are done, dispatch one fresh read-only proof-reader subagent before the report. Give it the plan, self-check, `scenarios.json`, `runs.json` and evidence paths, and the Checkout scope brief line; withhold the tester's reasoning. It runs nothing, edits nothing, repairs nothing, accepts no gap and calls no skill. It checks coverage against the floor, whether the evidence supports each observation and whether any claim exceeds what was observed, and returns `verdict` (`go`, `no-go`, `inconclusive`, `no-surface`), `coverage` (`complete` or `missing`) and `reason`. When its verdict differs from the run verdict, the reported verdict is `inconclusive` with both reasons. No report claims `go` or a clean outcome when the proof verdict is not `go` or coverage is `missing` outside gaps the person accepted.
+
 ## Report
 
 Write the report to `docs/reviews/YYYY-MM-DD-field-test-<slug>.md`. Never overwrite an existing report; append `-2`, `-3` and so on. Confirm `docs/reviews/` is git-ignored per Checkout scope; if it is not ignored, print the report in chat instead.
 
 Include:
 
-- **Outcome**: scope, tested revision and artifact digest, counts for pass, fail, blocked, untested, Failed Cases, Confirmed Defects, Unconfirmed and exploratory questions;
+- **Outcome**: scope, tested revision and artifact digest, run verdict and reason, proof-read verdict and coverage when one ran, counts for pass, fail, blocked, untested, Failed Cases, Confirmed Defects, Unconfirmed and exploratory questions;
 - **Artifact and provenance**: clean revision, build/install commands and digests, whether a supplied artifact was reproducible, and excluded uncommitted working-tree changes;
-- **Coverage**: every in-scope Product Surface with cases, main Goals and Conditions, and verdicts per observable surface;
+- **Coverage**: every in-scope Product Surface with cases, main Goals and Conditions, verdicts per observable surface, the plan self-check, and required cases left `untested` with reasons;
+- **Sandbox**: container, VM or host exception with its reason, images and digests, network mode and limits;
 - **Boundaries**: dependency-to-Boundary map and what each Boundary did not prove;
 - **Findings**: Failed Cases and Confirmed Defects with Expectation Source, minimized reproduction, expected versus actual and evidence paths; separate Unconfirmed and exploratory questions;
 - **Safety and cleanup**: authorization scope, resources removed or left, cleanup failures, residual secrets exposure if any;
+- **Gaps**: planned and post-run gaps with attempted alternatives and remedies, for the person to accept or reject;
 - **Residual risk**: untested planned items, unseen surfaces, blocked conditions and next checks.
 
 Stop only when every planned case has a verdict or the supplied scope or budget is exhausted. Report remaining plan items as untested rather than omitting them.
