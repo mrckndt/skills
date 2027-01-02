@@ -36,7 +36,7 @@ A plan never stops at smoke tests. Required floor cases carry an Expectation Sou
 - agents or products that take untrusted input: one multi-turn red-team campaign across direct input, indirect content, tool responses and stored memory;
 - API, CLI and library surfaces: one metamorphic or property probe.
 
-Use [techniques](techniques.md) for these methods. Required cases are never traded for budget: an omitted one is recorded as `untested` with its reason and keeps the run from `go`. Exploratory charters count toward floor coverage but are not verdict cases.
+Use [techniques](techniques.md) for these methods. Required cases are never traded for budget: an omitted one is recorded as `untested`, with the reason, and blocks a `go` verdict. Exploratory charters count toward floor coverage but are not verdict cases.
 
 Go deeper with risk-framed charters such as "explore installation and removal to learn whether state leaks or removal fails" or "explore this unauthenticated input path to learn whether it can expose another user's secret". A charter names the target, the tools or conditions to vary, and the risk being explored; it is not a fixed script.
 

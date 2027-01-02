@@ -22,7 +22,7 @@
 - `id`: unique in the ledger. Never reuse a finding ID as the match key; a fresh reviewer numbers its findings anew.
 - `decision`:
   - `declined`: the person declined this finding or remedy.
-  - `accepted_exception`: the person accepted this behavior or risk. For an outgrowth decision answered "go on as built", `claim` names the accepted size and machinery.
+  - `accepted_exception`: the person accepted this behavior or risk. When the person keeps the current design after an outgrowth decision, `claim` names the accepted size and machinery.
   - `human_direction`: an explicit scope or remedy instruction, such as a smaller step or simpler design.
 - `reason`, `source`: the person's reason and where the decision was given.
 - `claim`: the exact agreed issue or instruction, usually the finding's claim at decision time.
