@@ -8,14 +8,13 @@ The model-in-loop comparison has **not run yet**. It needs fresh sessions with t
 
 ## Automated checks (run 2027-01-02)
 
-The checks and the After word counts were measured at commit `0869bbbe14750ec33a51a539793988cd8f4cdbed`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
+The checks and the After word counts were measured at commit `a61b38d341270e6ba2a0c6fd09bba3690066b126`, except the 9-break figure (measured at `641ca46`). They hold for any later head that leaves the measured files and tests unchanged; after such an edit, re-measure and update this commit ID.
 
 | Check | Result |
 |---|---|
-| `python3 -I -S -B -X utf8 -m unittest discover -s tests` (Python 3.15, Homebrew, macOS) | 172 tests pass |
+| `python3 -I -S -B -X utf8 -m unittest discover -s tests` (Python 3.15, Homebrew, macOS) | 171 tests pass |
 | New distribution pins, each also run against a deliberate break of the pinned text | 9 breaks, 9 failures, all pass on the real files |
 | Pins added after `641ca46` (`test_wrappers_reject_unknown_flags`, the step 3 strip pin in `test_implement_fix_wrapper`), each run against a deliberate break | 4 breaks, 4 failures, all pass on the real files |
-| `test_skills_adopt_methodology_without_naming_its_source`, run against the previous head `c65ef95` | 8 failures there, passes at `0869bbb` |
 | `git diff --numstat` for `skills/intent-review/` | `review.md` only: 2 insertions, 0 deletions |
 
 ## Skill size (words, before and after)
