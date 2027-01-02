@@ -6,7 +6,7 @@ How the skills combine. Every skill is optional: use one on its own, chain a few
 
 Skills are designed to work together, though each is optional and some are alternatives to others at the same stage. A full engineering loop can combine the skills below; entries separated by `|` are alternatives and consecutive bracketed groups are optional or repeatable steps.
 
-[worktree] → [brainstorming-with-docs | brainstorming | domain-modeling | codebase-design | improve-codebase-architecture | openspec-explore] → [to-plan | openspec-propose] → [implement-fix | implement (with tdd) | openspec-apply-change] → [intent-review-fix] [intent-review] [bug-review] [explain-me] [field-test | field-test-fix] → [diagnosing-bugs] [simplify-code] → [openspec-archive-change]
+[worktree] → [brainstorming-with-docs | brainstorming | domain-modeling | codebase-design | improve-codebase-architecture | openspec-explore] → [to-plan | openspec-propose] → [implement-fix | implement (with tdd) | openspec-apply-change] → [simplify-code] → [intent-review-fix] [intent-review] [bug-review] [explain-me] [field-test | field-test-fix] → [diagnosing-bugs] → [openspec-archive-change]
 
 ## Preferred workflow
 
@@ -44,7 +44,7 @@ The delivered state counts as reviewed only when the last reviewed head equals t
 
 ```mermaid
 flowchart LR
-  S["Setup"] --> P["Plan"] --> PW["Plan write"] --> B["Build"] --> R["Review or field test"] --> F["Diagnose, cleanup or archive"]
+  S["Setup"] --> P["Plan"] --> PW["Plan write"] --> B["Build"] --> C["Cleanup"] --> R["Review or field test"] --> F["Diagnose or archive"]
 ```
 
 | Stage | Skills | What happens |
@@ -53,9 +53,9 @@ flowchart LR
 | Plan | `brainstorming`, `brainstorming-with-docs`, `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `openspec-explore` | Explore the problem, settle decisions, sharpen domain language and find module-deepening opportunities. Alternatives: plan mode, chat or OpenSpec explore. |
 | Plan write | `to-plan`, `openspec-propose` | Write one reviewable plan with goals and checks, or a native OpenSpec proposal. |
 | Build | `implement-fix`, `implement`, `openspec-apply-change` | Implement with TDD, simplify once and verify every requirement. `implement-fix` continues into review and repair. |
+| Cleanup | `simplify-code` | Behavior-preserving cleanup, called automatically by `implement` or run standalone on a change before the final review. |
 | Review and field test | `intent-review-fix`, `intent-review`, `bug-review`, `explain-me`, `field-test`, `field-test-fix` | Critique a plan or change, walk through it visually, test the artifact as a real user, or repair findings and defects. |
 | Diagnose | `diagnosing-bugs` | Find the root cause from a reported symptom, standalone or embedded in a fix skill. |
-| Cleanup | `simplify-code` | Behavior-preserving cleanup, called automatically by `implement` or run standalone on a change. |
 | Archive | `openspec-archive-change` | Archive a completed OpenSpec change. |
 | Any | `token-saver` | Manual toggle for telegraphic chat replies. |
 
